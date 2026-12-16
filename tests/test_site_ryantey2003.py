@@ -51,7 +51,10 @@ DOC = {
                                                          {"g": "N型183组件", "n": "单价（含税，元/W）", "c": 0.2615, "k": 1},
                                                          {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1}]},
                             {"n": "专业化（测试）", "rows": [{"g": "N型182组件", "n": "接线盒专业化测试", "c": 0.03, "a": 0}]}]},
-                        {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "tabs": [{"n": "日度模型", "rows": [{"n": "电池片", "c": 0.26, "a": 1}, {"n": "人工", "c": 0.02, "a": 0}, {"n": "总成本", "c": 0.28, "b": 1}]}]},
+                        {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "dl": "较 2026-12-15", "tabs": [{"n": "日度模型", "rows": [
+                            {"n": "电池片", "c": 0.26, "a": 1, "d": 0.002}, {"n": "人工", "c": 0.02, "a": 0, "d": 0.0}, {"n": "银浆", "c": 0.08, "a": 1, "d": -0.001}, {"n": "总成本", "c": 0.36, "b": 1, "d": 0.001}]}]},
+                        {"t": "table", "n": "本周编辑栏用的价格（测试）", "cols": ["价格", "本周", "上周定稿", "变化", "来源"], "chg": [3],
+                         "rows": [["测试硅料", 35.6, 35.95, -0.35, "SMM"], ["测试电价", 0.4, 0.4, 0.0, "手填"], ["测试银浆", 9809, 9500, 309, "SMM"]]},
                         {"t": "fall", "n": "从硅料到组件售价（测试）", "u": "元/W", "steps": [{"n": "硅料", "v": 0.053}, {"n": "硅片利润", "v": -0.031}, {"n": "组件材料与加工", "v": 0.67}], "total": {"n": "组件价格", "v": 0.6945}},
                         {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试组件A", "999001", 8.0]], "link": {"col": 0, "code": 1}}]}]}]}
 
@@ -191,13 +194,22 @@ class CostSiteTest(unittest.TestCase):
         for t in ("一体化（上周定稿）", "0.6990", "估算", "总成本与价格（测试）", "结构表（测试）", "从硅料到组件售价（测试）"):
             self.assertIn(t, v)
         self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
-        self.assertEqual(p.locator(".rz2003-tbl .rz2003-chip.auto").count(), 2)  # 铝边框 + 电池片
+        self.assertEqual(p.locator(".rz2003-tbl .rz2003-chip.auto").count(), 3)  # 铝边框 + 电池片 + 银浆
         # tabs: the second structure appears, the first hides
         self.assertTrue(p.is_hidden("text=接线盒专业化测试"))
         p.click("[data-tab$=':1']"); self.assertTrue(p.is_visible("text=接线盒专业化测试"))
         # bars only on the single-unit breakdown
         self.assertEqual(p.locator("[data-ryantey2003=breakdown]").nth(0).locator("td.bar").count(), 0)
-        self.assertEqual(p.locator("[data-ryantey2003=breakdown]").nth(1).locator("td.bar").count(), 3)
+        self.assertEqual(p.locator("[data-ryantey2003=breakdown]").nth(1).locator("td.bar").count(), 4)
+        # rises red, falls green (Ryan: 涨价、跌价用颜色标注): the change column, row markers, the weekly price table
+        bd = p.locator("[data-ryantey2003=breakdown]").nth(1)
+        self.assertIn("较 2026-12-15", bd.inner_text())
+        self.assertEqual(bd.locator("tr.up").count(), 2)   # 电池片 and 总成本 rose
+        self.assertEqual(bd.locator("tr.dn").count(), 1)   # 银浆 fell
+        self.assertIn("▼", bd.locator("tr.dn").inner_text())
+        wk = p.locator("[data-ryantey2003=table]").first
+        self.assertEqual(wk.locator("tr.dn").count(), 1); self.assertEqual(wk.locator("tr.up").count(), 1)
+        self.assertEqual(wk.locator("tr.up .rz2003-up").count(), 1)
         # company names link to the knowledge library's financial statements
         self.assertEqual(p.get_attribute("text=测试组件A", "href"), "https://ryanzy21.github.io/ryanzzy-research/#/f/c/999001")
         # range buttons redraw the chart
@@ -228,6 +240,8 @@ class CostSiteTest(unittest.TestCase):
         self.assertGreaterEqual(wb.count("<sheet "), 6)
         self.assertIn(RT2003, z.read("docProps/core.xml").decode())
         p.goto(self.srv.url + "#/i"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator(".rz2003-input-row.up").count(), 1)  # 测试多晶硅指数 rose on the last day
+        self.assertIn("▲", p.locator(".rz2003-input-row.up").inner_text())
         p.click("[data-input='0']"); p.wait_for_timeout(300)
         self.assertEqual(p.locator("#inputChart svg path.ln").count(), 1)
         self.assertIn("持稳", p.inner_text("#view"))

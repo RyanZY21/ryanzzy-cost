@@ -205,6 +205,11 @@ a{color:var(--blue)}
 .rz2003-tbl tr.g td{padding-top:.9rem;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line)}
 .rz2003-tbl tr.b td{font-weight:700;background:var(--bg)}
 .rz2003-tbl tr.k td{color:var(--ink-3);font-style:italic}
+/* ryantey2003 · rises red, falls green (Ryan, 2026-12-16: 涨价、跌价用点颜色标注，特别是联动的和底表模型) */
+.rz2003-tbl tr.up > td:first-child{box-shadow:inset 3px 0 0 var(--up)}
+.rz2003-tbl tr.dn > td:first-child{box-shadow:inset 3px 0 0 var(--down)}
+.rz2003-tbl tr.up td.cv{color:var(--up)}.rz2003-tbl tr.dn td.cv{color:var(--down)}
+.rz2003-tbl td .rz2003-up,.rz2003-tbl td .rz2003-dn{font-weight:600}
 .rz2003-tbl td.bar{width:16%;min-width:6rem}
 .rz2003-tbl td.bar span{display:block;height:.55rem;border-radius:2px;background:var(--accent-soft)}
 .rz2003-tbl td.bar span.a{background:color-mix(in srgb,var(--accent) 55%,transparent)}
@@ -451,21 +456,23 @@ function unhover(ev){
 }
 function breakHtml(b){
   const tabs = arr(b.tabs); if (!tabs.length) return "";
-  const id = reg({title: b.n, sheets: () => tabs.map(t => ({name: t.n.slice(0, 28), rows: [["分组", "项目", "价格", "单耗", "成本（" + (b.u || "") + "）", "来源"], ...t.rows.map(r => [r.g || "", r.n, r.p == null ? null : (isFinite(+r.p) ? +r.p : r.p), r.q == null ? null : r.q, r.c == null ? null : r.c, r.s || ""])], freeze: {r: 1, c: 2}}))});
+  const id = reg({title: b.n, sheets: () => tabs.map(t => ({name: t.n.slice(0, 28), rows: [["分组", "项目", "价格", "单耗", "成本（" + (b.u || "") + "）", b.dl || "较上期", "来源"], ...t.rows.map(r => [r.g || "", r.n, r.p == null ? null : (isFinite(+r.p) ? +r.p : r.p), r.q == null ? null : r.q, r.c == null ? null : r.c, typeof r.d === "number" ? r.d : null, r.s || ""])], freeze: {r: 1, c: 2}}))});
   const tabBar = tabs.length > 1 ? '<div class="rz2003-tabs" role="tablist">' + tabs.map((t, k) => '<button type="button" role="tab" data-tab="' + id + ":" + k + '" aria-selected="' + (k === 0) + '">' + esc(t.n) + "</button>").join("") + "</div>" : "";
   return '<section class="rz2003-block" data-ryantey2003="breakdown">' + blockHead(b.n, b.u, xlBtn(id)) + tabBar +
-    tabs.map((t, k) => '<div class="rz2003-tw" data-pane="' + id + ":" + k + '"' + (k ? " hidden" : "") + ">" + breakTable(t, b.u, b.bars) + "</div>").join("") + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+    tabs.map((t, k) => '<div class="rz2003-tw" data-pane="' + id + ":" + k + '"' + (k ? " hidden" : "") + ">" + breakTable(t, b.u, b.bars, b.dl) + "</div>").join("") + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
-function breakTable(t, u, bars){
-  const rows = arr(t.rows), hasP = rows.some(r => r.p != null), hasQ = rows.some(r => r.q != null);
+function breakTable(t, u, bars, dl){
+  const rows = arr(t.rows), hasP = rows.some(r => r.p != null), hasQ = rows.some(r => r.q != null), hasD = rows.some(r => r.d != null);
   const top = Math.max(...rows.filter(r => !r.k && !r.b && typeof r.c === "number").map(r => Math.abs(r.c)), 0) || 1;
-  let g = null, h = '<table class="rz2003-tbl"><thead><tr><th>项目</th>' + (hasP ? '<th class="num">价格</th>' : "") + (hasQ ? '<th class="num">单耗</th>' : "") + '<th class="num">成本</th>' + (bars ? "<th></th>" : "") + '<th>来源</th></tr></thead><tbody>';
-  const cols = 3 + !!bars + hasP + hasQ;
+  let g = null, h = '<table class="rz2003-tbl"><thead><tr><th>项目</th>' + (hasP ? '<th class="num">价格</th>' : "") + (hasQ ? '<th class="num">单耗</th>' : "") + '<th class="num">成本</th>' + (hasD ? '<th class="num">' + esc(dl || "较上期") + "</th>" : "") + (bars ? "<th></th>" : "") + '<th>来源</th></tr></thead><tbody>';
+  const cols = 3 + !!bars + hasP + hasQ + hasD;
   for (const r of rows) {
     if ((r.g || "") !== g) { g = r.g || ""; if (g) h += '<tr class="g"><td colspan="' + cols + '">' + esc(g) + "</td></tr>"; }
     const chip = r.b || r.k ? "" : r.a ? '<span class="rz2003-chip auto">SMM 自动</span>' : '<span class="rz2003-chip fix">持稳</span>';
-    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : "") + '"><td>' + esc(r.n) + "</td>" + (hasP ? '<td class="num">' + (r.p == null ? "" : esc(isFinite(+r.p) ? fmt(+r.p) : r.p)) + "</td>" : "") +
-      (hasQ ? '<td class="num">' + (r.q == null ? "" : fmt(r.q)) + "</td>" : "") + '<td class="num">' + fmt(r.c, u) + "</td>" +
+    const mv = typeof r.d === "number" && Math.abs(r.d) > 5e-7 ? (r.d > 0 ? " up" : " dn") : "";
+    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : "") + mv + '"><td>' + esc(r.n) + "</td>" + (hasP ? '<td class="num">' + (r.p == null ? "" : esc(isFinite(+r.p) ? fmt(+r.p) : r.p)) + "</td>" : "") +
+      (hasQ ? '<td class="num">' + (r.q == null ? "" : fmt(r.q)) + "</td>" : "") + '<td class="num cv">' + fmt(r.c, u) + "</td>" +
+      (hasD ? '<td class="num">' + (typeof r.d !== "number" ? "" : mv ? chg(r.d, u, r.c) : "0") + "</td>" : "") +
       (bars ? '<td class="bar">' + (r.b || r.k || typeof r.c !== "number" ? "" : '<span class="' + (r.a ? "a" : "") + '" style="width:' + Math.min(100, Math.abs(r.c) / top * 100).toFixed(1) + '%"></span>') + "</td>" : "") +
       "<td>" + chip + (r.s ? ' <span class="rz2003-note" style="margin:0">' + esc(r.s) + "</span>" : "") + "</td></tr>";
   }
@@ -490,7 +497,9 @@ function tableHtml(b){
   const isNum = c => rows.length && rows.every(r => r[c] == null || typeof r[c] === "number");
   const nc = cols.map((_, c) => isNum(c));
   return '<section class="rz2003-block" data-ryantey2003="table">' + blockHead(b.n, "", xlBtn(i)) + '<div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr>' + cols.map((c, k) => '<th class="' + (nc[k] ? "num" : "") + '">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
-    rows.map(r => "<tr>" + r.map((v, k) => '<td class="' + (nc[k] ? "num" : "") + '">' + (lk && k === lk.col && r[lk.code] ? '<a href="' + SITES.research + "#/f/c/" + encodeURIComponent(r[lk.code]) + '">' + esc(v) + "</a>" : typeof v === "number" ? fmt(v) : esc(v)) + "</td>").join("") + "</tr>").join("") +
+    rows.map(r => { const cc = arr(b.chg), mv = cc.map(k => r[k]).find(v => typeof v === "number" && Math.abs(v) > 5e-7);
+      return '<tr class="' + (mv > 0 ? "up" : mv < 0 ? "dn" : "") + '">' + r.map((v, k) => '<td class="' + (nc[k] ? "num" : "") + '">' + (lk && k === lk.col && r[lk.code] ? '<a href="' + SITES.research + "#/f/c/" + encodeURIComponent(r[lk.code]) + '">' + esc(v) + "</a>" :
+        cc.includes(k) && typeof v === "number" ? (Math.abs(v) > 5e-7 ? chg(v, "", r[k - 2]) : "0") : typeof v === "number" ? fmt(v) : esc(v)) + "</td>").join("") + "</tr>"; }).join("") +
     "</tbody></table></div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
 const BLOCKS = {kpi: kpiHtml, line: lineHtml, break: breakHtml, fall: fallHtml, table: tableHtml};
@@ -543,9 +552,11 @@ function inputsPage(){
     seriesSheet({n: "历史（一价一列）", s: inp.map(x => ({n: x.n, p: x.p}))})]});
   return '<div class="rz2003-head"><h1>模型用的 SMM 价格</h1><p>成本模型「SMM价格」表的 ' + inp.length + " 个价格，每个工作日从 SMM 自动取。某天 SMM 没有出价的，沿用上一天的价格（持稳）。点一行看走势。</p>" +
     '<div class="meta"><button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel（最新 + 历史）</button></div></div>' +
-    '<div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr><th>价格</th><th>SMM 编码</th><th>单位</th><th class="num">最新</th><th>日期</th><th>状态</th></tr></thead><tbody>' +
-    inp.map((x, k) => '<tr class="rz2003-input-row" data-input="' + k + '"><td>' + esc(x.n) + "</td><td>" + esc(x.code) + "</td><td>" + esc(x.u) + '</td><td class="num">' + fmt(x.last && x.last.v) + "</td><td>" + esc(x.last && x.last.d) + "</td><td>" +
-      (isHeld(x) ? '<span class="rz2003-chip fix">持稳' + (x.smm ? "（SMM 最近 " + esc(x.smm) + "）" : "") + "</span>" : '<span class="rz2003-chip auto">SMM 自动</span>') + "</td></tr>").join("") + "</tbody></table></div>" +
+    '<div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr><th>价格</th><th>SMM 编码</th><th>单位</th><th class="num">最新</th><th class="num">较上一日</th><th class="num">较一周前</th><th>日期</th><th>状态</th></tr></thead><tbody>' +
+    inp.map((x, k) => { const p = arr(x.p), v = p.length ? p[p.length - 1][1] : null, d1 = p.length > 1 ? v - p[p.length - 2][1] : null, d5 = p.length > 5 ? v - p[p.length - 6][1] : null;
+      const cell = d => d == null ? "" : Math.abs(d) > 1e-9 ? chg(d, x.u, v) : "0", mv = d1 && Math.abs(d1) > 1e-9 ? (d1 > 0 ? " up" : " dn") : "";
+      return '<tr class="rz2003-input-row' + mv + '" data-input="' + k + '"><td>' + esc(x.n) + "</td><td>" + esc(x.code) + "</td><td>" + esc(x.u) + '</td><td class="num cv">' + fmt(x.last && x.last.v) + '</td><td class="num">' + cell(d1) + '</td><td class="num">' + cell(d5) + "</td><td>" + esc(x.last && x.last.d) + "</td><td>" +
+      (isHeld(x) ? '<span class="rz2003-chip fix">持稳' + (x.smm ? "（SMM 最近 " + esc(x.smm) + "）" : "") + "</span>" : '<span class="rz2003-chip auto">SMM 自动</span>') + "</td></tr>"; }).join("") + "</tbody></table></div>" +
     '<div id="inputChart" style="margin-top:1.6rem"></div>';
 }
 
