@@ -275,7 +275,11 @@ a{color:var(--blue)}
 <script>
 {
 const RYANTEY2003 = "ryantey2003";
+// ryantey2003 · the encrypted data and the key live in the knowledge library's repository (one origin, ryanzy21.github.io):
+// the scheduled sync can push there, and the key there is always current (guest passwords). This site's own data/ is the
+// fallback (local tests, or before the first sync wrote the knowledge copy).
 const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/cost_" + RYANTEY2003 + ".enc"};
+const SHARED = "/ryanzzy-research/";
 // the same remembered key as the knowledge and trade libraries (one origin: ryanzy21.github.io), plus a per-tab copy so a link
 // from one library to another in the same tab needs no password even when "remember" was not ticked
 const STORE = "rz2003-research-key", SESSION = "rz2003-session-key";
@@ -290,7 +294,8 @@ const S = {doc: null, dataKey: null, kid: "", who: null, segs: new Map(), open: 
 /* ---------- crypto (same format as the knowledge library: PBKDF2-SHA256 → key-encryption key → AES-GCM data key) ---------- */
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const b64e = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
-async function fetchJson(path){ const r = await fetch(path + "?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); return r.json(); }
+async function fetchOne(path){ const r = await fetch(path + "?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); return r.json(); }
+async function fetchJson(path){ try { return await fetchOne(SHARED + path); } catch (e) { return fetchOne(path); } }
 async function kek(password, key){
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({name: "PBKDF2", salt: b64d(key.salt), iterations: key.iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);

@@ -11,7 +11,7 @@
 |---|---|
 | `index.html` | 整个网站：样式、解密、左侧目录（环节 → 产品）、总览、环节页、产品页、模型价格页、导出 Excel |
 | `data/key_ryantey2003.json` | 用密码包好的数据钥匙和访客槽位，**和知识库同一份**（同一个密码、同一个 `kid`）；没有原始钥匙 |
-| `data/cost_ryantey2003.enc` | 成本库全部数据：JSON → gzip → AES-GCM，由私有仓库 `tools/build_cost_lib_ryantey2003.py` 生成 |
+| `data/cost_ryantey2003.enc` | 成本库全部数据：JSON → gzip → AES-GCM，由私有仓库 `tools/build_cost_lib_ryantey2003.py` 生成。**线上页面先读知识库仓库里的那份** `/ryanzzy-research/data/cost_ryantey2003.enc` 和 `/ryanzzy-research/data/key_ryantey2003.json`（每小时同步只推得了知识库仓库），读不到才用本仓库 `data/`（本地测试、首次同步前） |
 | `tests/test_site_ryantey2003.py` | 浏览器测试，自带测试密码和测试数据，不碰 `data/` |
 | `.github/workflows/site-test_ryantey2003.yml` | 每次推送自动跑测试 |
 
@@ -36,3 +36,4 @@
 
 - 2026-12-16：建站（Ryan：「我想分为好几个线上网址的」「成本库……建议用环节区分开，里面点开再是子项看具体产品」「要链接 SMM MCP，自动更新每个内容的价格，SMM 没有的，就先持稳也 OK」）。
 - 2026-12-16：涨跌标颜色（Ryan：「涨价，跌价的内容，可以用点颜色标注一下，特别是那个联动的，以及底表模型」）：成本拆分表多一列「较 <上一交易日>」（行里的 `d`，块的 `dl`），涨的行左边红条、成本红字、▲ 红，跌的绿；表格块可带 `chg`（变化列号），周度编辑栏表是「本周 / 上周定稿 / 变化」；「模型用的 SMM 价格」加较上一日、较一周前。红涨绿跌和知识库一致。
+- 2026-12-17：数据改从知识库仓库读：定时同步对本仓库没有推送权限（12-16 补跑时被拒），所以同步把成本数据写到 `ryanzzy-research/data/cost_ryantey2003.enc`，页面先读 `/ryanzzy-research/data/`（同源），失败才用本仓库 `data/`；钥匙也用知识库那份，访客密码一改就同步。测试 `test_reads_data_from_the_knowledge_repository`。

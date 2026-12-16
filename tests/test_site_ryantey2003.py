@@ -131,6 +131,32 @@ class CostSiteTest(unittest.TestCase):
         p.press("#pw", "Enter")
         p.wait_for_selector("#app:not([hidden])", timeout=15000)
 
+    def test_reads_data_from_the_knowledge_repository(self):
+        """ryantey2003 · on ryanzy21.github.io the data and key come from /ryanzzy-research/data/ (the sync pushes there);
+        this site's own data/ is only the fallback."""
+        tmp = tempfile.mkdtemp()
+        try:
+            shutil.copy(os.path.join(ROOT, "index.html"), tmp)
+            make_data(tmp)                                    # stale local copy, another key
+            shared = os.path.join(tmp, "ryanzzy-research")
+            os.makedirs(shared)
+            global DOC
+            old = DOC
+            DOC = dict(old, updated="2026-12-17")
+            try:
+                make_data(shared, kid="sharedkid0001")        # the knowledge repository's copy
+            finally:
+                DOC = old
+            srv = Server(tmp)
+            try:
+                p = self.page(); p.goto(srv.url); self.unlock(p)
+                self.assertIn("2026-12-17", p.inner_text("#view"))
+                self.assertEqual(json.loads(p.evaluate("sessionStorage.getItem('rz2003-session-key')"))["kid"], "sharedkid0001")
+            finally:
+                srv.close()
+        finally:
+            shutil.rmtree(tmp)
+
     def test_wrong_password(self):
         p = self.page(); p.goto(self.srv.url)
         p.fill("#pw", "wrong-password-xx"); p.press("#pw", "Enter"); p.wait_for_timeout(2500)
