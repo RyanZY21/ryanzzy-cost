@@ -1,0 +1,37 @@
+<!-- ryantey2003 · project rules for Claude Code -->
+# Ryanzzy 成本库 · 加密网站（项目规则）
+
+本仓库是**公开**的 GitHub Pages 网站：https://ryanzy21.github.io/ryanzzy-cost/ 。页面是单文件 `index.html`，打开时要输入密码，数据在浏览器里解密。网站主人 Ryan 不熟悉终端和 git，**跟他说话用中文，一次只给一个命令，说明做什么、看到什么算成功**。
+
+三个库各一个网址：知识库 `ryanzzy-research`、贸易库 `ryanzzy-trade`、成本库（本仓库）。完整架构、同步流程和交接说明在私有仓库 `RyanZY21/smm-library_ryantey2003` 的 `CLAUDE.md`。
+
+## 文件
+
+| 路径 | 内容 |
+|---|---|
+| `index.html` | 整个网站：样式、解密、左侧目录（环节 → 产品）、总览、环节页、产品页、模型价格页、导出 Excel |
+| `data/key_ryantey2003.json` | 用密码包好的数据钥匙和访客槽位，**和知识库同一份**（同一个密码、同一个 `kid`）；没有原始钥匙 |
+| `data/cost_ryantey2003.enc` | 成本库全部数据：JSON → gzip → AES-GCM，由私有仓库 `tools/build_cost_lib_ryantey2003.py` 生成 |
+| `tests/test_site_ryantey2003.py` | 浏览器测试，自带测试密码和测试数据，不碰 `data/` |
+| `.github/workflows/site-test_ryantey2003.yml` | 每次推送自动跑测试 |
+
+`data/` 由云端定时任务（工作日 18:07 那一轮同步）写入，**不要手改**。开工前先 `git pull`。
+
+## 必须遵守
+
+1. **这个仓库是公开的。** 只能放网页代码和加密后的数据。原始钥匙 `k`、明文、模型 xlsx、mirror.json 都不能提交到这里。提交前用 `git diff --cached` 看一眼。
+2. **水印**：文件名和代码里带 `ryantey2003`，页面上看得见的文字里不出现（测试 `test_watermark`）。
+3. **Ryan 让改的，直接上线**：测试全部 ok、确认没有钥匙和明文，就推送 `main`，然后告诉他改了什么。
+4. **改完先跑测试**：`python3 -m unittest discover -s tests -v`。
+5. **配色是蓝色**：浅色 + 午夜蓝两套，强调色深蓝 #1F4FA3 / 钢蓝 #8DB6FF，和知识库同一套变量；主题存在 `rz2003-theme`（三个库共用）。
+
+## 页面
+
+- 登录：和知识库同一个密码和访客密码。解锁后钥匙存进 `sessionStorage` 的 `rz2003-session-key`（本标签页有效），勾「记住」再存 `localStorage` 的 `rz2003-research-key`（和知识库共用）。三个库都在 ryanzy21.github.io 下，同一标签页里从一个库点到另一个库不用重输密码；`kid` 变了、访客槽位没了或过期就作废。
+- 左侧：标志（副标题「光储 · 成本库」）、三个库的切换（知识库 / 贸易库 / 成本库，同一标签页打开）、目录（总览、模型用的 SMM 价格，光伏 / 储能各环节，点 › 展开该环节的产品）。
+- 网址：`#/` 总览；`#/i` 模型用的 SMM 价格；`#/p/<环节>` 环节页（环节 id 用三个库共用的产品编号，见私有仓库 `dims/products_ryantey2003.json`）；`#/p/<环节>/<产品>` 产品页；`#/p/<环节>/<ISO3>` 是某产品到某国（到岸成本还没做，先显示环节页并链到贸易库同一产品 × 国家）。没有成本数据的产品（如 inverter）显示提示和知识库链接。
+- 产品页由数据里的 `blocks` 拼成：`kpi`（数字卡，`live` 标「估算」）、`line`（走势图，日度 / 周度有 3 个月 / 6 个月 / 1 年 / 全部）、`break`（成本拆分表：价格、单耗、成本、来源，`a` = SMM 自动更新 / 否则「持稳」，`b` 小计，`k` 参数行，`bars` 时画占比条，多张 `tabs`）、`fall`（从硅料到组件售价的瀑布）、`table`（`link` 指向知识库财报 `#/f/c/<代码>`）。每块有「导出 Excel」，产品页有「整页导出 Excel」（`XL2003`，复制自知识库 index.html，两边一起改）。
+
+## 改动记录
+
+- 2026-12-16：建站（Ryan：「我想分为好几个线上网址的」「成本库……建议用环节区分开，里面点开再是子项看具体产品」「要链接 SMM MCP，自动更新每个内容的价格，SMM 没有的，就先持稳也 OK」）。

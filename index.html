@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="generator" content="ryantey2003-cost-library">
+<title>Ryanzzy 成本库</title>
+<script>/* ryantey2003 · saved light / blue choice (shared with the knowledge and trade libraries), applied before the first paint */try{var t=localStorage.getItem("rz2003-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700;900&display=swap">
+<style>
+/* ryantey2003 · Ryanzzy 成本库 (cost library)
+   Ryan's PV cost model, kept current with SMM prices every weekday, plus SMM cost series and listed companies' margins.
+   Same password, colours and lockup as the knowledge library (ryanzzy-research); everything readable is AES-GCM encrypted. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F6F7F9,#0B1424);--surface:light-dark(#FFFFFF,#101C30);--surface-2:light-dark(#ECEEF1,#16253D);--line:light-dark(#DCE0E5,#22334F);--grid:light-dark(#E8EBEE,#1A2A44);
+  --line-2:light-dark(#C9CED5,#2D4267);--cur:light-dark(#E8EAED,#1B2D4C);
+  --ink:light-dark(#1D2127,#E9EEF6);--ink-2:light-dark(#4A5260,#B4C2D7);--ink-3:light-dark(#626B79,#8597B2);--ink-4:light-dark(#B5BCC6,#4A5D7C);
+  --accent:light-dark(#1F4FA3,#8DB6FF);--accent-ink:light-dark(#173E86,#B3CDFF);--accent-soft:light-dark(#E6EDF8,#1C3157);
+  --blue:light-dark(#1E5FB3,#8DB6FF);--amber:light-dark(#B7791F,#E3B866);--amber-soft:light-dark(#FBF1E1,#2E2A1E);
+  --up:light-dark(#A8302C,#F08C84);--down:light-dark(#1F7A4D,#5FC99A);--warn:light-dark(#7E5300,#E8C46E);
+  --pv:light-dark(#956616,#E3B866);--ess:light-dark(#1E5FB3,#8DB6FF);--on-c:light-dark(#FFFFFF,#0B1424);
+  --r2:light-dark(#2F7D6B,#6CC5AE);--r3:light-dark(#7A4FA0,#B7A3EE);--r4:light-dark(#5E6C80,#A3B4CE);--r5:light-dark(#A8302C,#F08C84);
+  --f-body:"MiSans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
+  --f-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --rz2003-gut:clamp(1rem,3vw,3.6rem);--rz2003-side:clamp(240px,17rem,300px);
+  font-size:clamp(13px,min(0.5vw + 8.6px,1.65vh + 1.5px),24px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rz2003-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:32px;padding:.26rem .85rem;border-radius:4px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.86rem;line-height:1.2;text-decoration:none;color:var(--ink)}
+.rz2003-btn:hover{background:var(--surface-2)}
+/* brand lockup (same as the knowledge library), slogan names this library */
+.rz2003-logo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:.16em;font-size:1.6rem;line-height:1;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.rz2003-word{display:flex;align-items:flex-start;gap:.07em}
+.rz2003-wm{font:400 1em/1 Georgia,"Times New Roman","Noto Serif SC",serif;letter-spacing:.03em;text-transform:uppercase}
+.rz2003-wm small{font-size:.78em;letter-spacing:.05em}
+.rz2003-tile{display:flex;flex:none;gap:.06em;margin-top:-.24em;font-size:.4em}
+.rz2003-tile > span{width:1.95em;height:2.05em;border-radius:.26em;display:flex;align-items:center;justify-content:center;font:700 1em/1 var(--f-body);color:#fff}
+.rz2003-tile > .si{background:#A8302C}.rz2003-tile > .li{background:#1E5FB3}
+.rz2003-slogan{font:400 .5em/1.3 var(--f-serif);letter-spacing:.16em;color:var(--ink-2)}
+/* lock screen */
+.rz2003-lock{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(26rem,1fr);background:var(--surface)}
+.rz2003-lock-brand{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;padding:clamp(28px,4vw,72px);background:#0B1424;color:#fff}
+.rz2003-lock-brand::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(70% 60% at 88% 105%,rgba(60,110,210,.5),transparent 70%),radial-gradient(50% 45% at -5% -10%,rgba(30,95,179,.28),transparent 70%)}
+.rz2003-lock-brand .rz2003-logo{font-size:clamp(1.7rem,2.3vw,2.4rem);color:#fff}
+.rz2003-lock-brand .rz2003-slogan{color:#AEB5C0}
+.rz2003-lock-copy{max-width:34rem}
+.rz2003-lock-copy h1{margin:0 0 1rem;font:900 clamp(2.5rem,4.2vw,4.4rem)/1.08 var(--f-serif);letter-spacing:.02em}
+.rz2003-lock-copy p{margin:0;font-size:1.08rem;line-height:1.75;color:#C3CAD4}
+.rz2003-lock-feats{list-style:none;margin:2.4rem 0 0;padding:0;display:grid;gap:1.15rem;max-width:30rem}
+.rz2003-lock-feats li{display:grid;grid-template-columns:2.4rem 1fr;gap:.2rem .9rem;padding-top:1.15rem;border-top:1px solid rgba(255,255,255,.12)}
+.rz2003-lock-feats i{grid-row:span 2;font:600 .95rem/1.5 var(--f-num);font-style:normal;color:#8DB6FF}
+.rz2003-lock-feats b{font-weight:600;line-height:1.45}
+.rz2003-lock-feats span{font-size:.9rem;line-height:1.55;color:#AEB6C2}
+.rz2003-lock-foot{font:600 .7rem/1.5 var(--f-num);letter-spacing:.16em;color:#8A93A0}
+.rz2003-lock-pane{display:grid;place-items:center;padding:clamp(28px,4vw,72px);background:var(--surface)}
+.rz2003-lock form{width:min(25rem,100%)}
+.rz2003-lock h2{margin:0;font:700 1.85rem/1.25 var(--f-body)}
+.rz2003-lock .sub{margin:.45rem 0 2.1rem;color:var(--ink-3)}
+.rz2003-lock .lbl{display:block;margin:0 0 .5rem;font-size:.9rem;font-weight:500;color:var(--ink-2)}
+.rz2003-field{position:relative}
+.rz2003-field input{width:100%;height:2.65rem;padding:0 4.4rem 0 2.6rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:.98rem;letter-spacing:.04em}
+.rz2003-field input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+.rz2003-field > svg{position:absolute;left:.9rem;top:50%;width:1rem;height:1rem;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
+.rz2003-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:.35rem;min-height:2rem;padding:0 .6rem;border:0;border-radius:4px;background:none;color:var(--ink-2);font-size:.8rem;cursor:pointer}
+.rz2003-eye:hover{background:var(--surface-2)}
+.rz2003-eye svg{width:1rem;height:1rem}
+.rz2003-lock .remember{display:flex;align-items:center;gap:.55rem;margin:1.15rem 0 0;font-size:.92rem;color:var(--ink-2);cursor:pointer}
+.rz2003-lock .remember input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--accent)}
+.rz2003-lock .remember small{color:var(--ink-3);font-size:.82rem}
+.rz2003-go{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;height:2.65rem;margin-top:1.4rem;border:0;border-radius:6px;background:var(--accent);color:var(--on-c);font-size:.95rem;font-weight:600;letter-spacing:.06em;cursor:pointer}
+.rz2003-go:hover{background:var(--accent-ink)}
+.rz2003-go[disabled]{cursor:progress}
+.rz2003-lock .msg{min-height:1.5rem;margin-top:.85rem;font-size:.9rem;color:var(--accent)}
+.rz2003-lock-note{display:flex;gap:.7rem;margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid var(--grid);font-size:.84rem;line-height:1.6;color:var(--ink-3)}
+@media (max-width:860px){
+  .rz2003-lock{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .rz2003-lock-brand{gap:1.4rem;padding:24px 20px 30px}
+  .rz2003-lock-copy h1{margin:.6rem 0;font-size:2.1rem}
+  .rz2003-lock-feats,.rz2003-lock-foot{display:none}
+  .rz2003-lock-pane{place-items:start center;padding:28px 20px 40px}
+}
+/* app shell */
+#app{display:grid;grid-template-columns:var(--rz2003-side) minmax(0,1fr);min-height:100vh}
+.rz2003-side{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-right:1px solid var(--line);padding:2rem 1.1rem 1.4rem;display:flex;flex-direction:column;gap:1.3rem;container-type:inline-size}
+.rz2003-side .rz2003-logo{font-size:clamp(.8rem,calc((100cqi - 1rem) / 6.1),1.95rem)}
+/* the three libraries: knowledge · trade · cost; links open in this tab so the unlocked key comes along */
+.rz2003-libs{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.rz2003-libs a{display:flex;align-items:center;justify-content:center;min-height:2rem;border-radius:4px;font-size:clamp(12px,.84rem,14px);color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.rz2003-libs a:hover{background:var(--surface-2);color:var(--ink)}
+.rz2003-libs a[aria-current=page]{background:var(--accent);color:var(--on-c);font-weight:700}
+.rz2003-nav{display:flex;flex-direction:column;gap:.1rem}
+.rz2003-nav h4{margin:.9rem .7rem .25rem;font-size:clamp(11px,.72rem,12px);font-weight:700;color:var(--ink-3);letter-spacing:.1em}
+.rz2003-nav a{display:flex;align-items:center;gap:.75rem;min-height:clamp(32px,2.25rem,38px);padding:.3rem .7rem;border-radius:5px;color:var(--ink);text-decoration:none;font-size:clamp(13px,.92rem,15px)}
+.rz2003-nav a em{font:normal 500 clamp(11px,.74rem,12px)/1 var(--f-serif);color:var(--ink-3);min-width:1.3em}
+.rz2003-nav a span{flex:1}
+.rz2003-nav a:hover{background:var(--surface-2)}
+.rz2003-nav a[aria-current=page]{background:var(--cur);color:var(--accent);font-weight:700}
+.rz2003-seg .row{display:flex;align-items:center;gap:.1rem}
+.rz2003-seg .row > a{flex:1 1 auto}
+.rz2003-caret{flex:none;display:grid;place-items:center;width:1.75rem;height:1.75rem;border:0;border-radius:4px;background:none;color:var(--ink-3);cursor:pointer}
+.rz2003-caret:hover{background:var(--surface-2);color:var(--ink)}
+.rz2003-caret svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.rz2003-caret[aria-expanded=true] svg{transform:rotate(90deg)}
+.rz2003-seg .kids{display:flex;flex-direction:column;gap:1px;margin:.1rem 0 .4rem 1.45rem;padding-left:.55rem;border-left:1px solid var(--line)}
+.rz2003-nav a.kid{min-height:clamp(28px,1.9rem,33px);padding:.18rem .6rem;font-size:clamp(12.5px,.84rem,14px);color:var(--ink-2)}
+.rz2003-seg.in > .row > a:not([aria-current]){color:var(--accent)}
+.rz2003-side-foot{margin-top:auto;padding:1rem .8rem 0;border-top:1px solid var(--line);font-size:clamp(12px,.82rem,13.5px);color:var(--ink-3);display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
+.rz2003-side-foot .acts{display:flex;gap:.4rem}
+.rz2003-side-foot .rz2003-btn{min-height:28px;padding:.12rem .7rem;font-size:.8rem}
+.rz2003-pane{min-width:0}
+.rz2003-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;min-height:4.6rem;padding:.8rem var(--rz2003-gut);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.rz2003-crumb{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;color:var(--ink-3)}
+.rz2003-crumb a{color:var(--ink-2);text-decoration:none}
+.rz2003-crumb a:hover{color:var(--accent)}
+.rz2003-crumb i{font-style:normal;margin:0 .45rem;color:var(--ink-4)}
+.rz2003-theme{display:inline-flex;align-items:center;justify-content:center;flex:none;width:2.5rem;height:2.5rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.rz2003-theme svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rz2003-menu{display:none;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;flex:none;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--ink)}
+.rz2003-menu svg{width:1.35rem;height:1.35rem;stroke:currentColor}
+.rz2003-scrim{position:fixed;inset:0;z-index:35;background:rgba(20,22,26,.32)}
+.rz2003-main{max-width:140rem;padding:1.6rem var(--rz2003-gut) 6rem}
+@media (max-width:960px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  .rz2003-side{position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(86vw,300px);transform:translateX(-102%);transition:transform .2s}
+  body.rz2003-drawer .rz2003-side{transform:none}
+  .rz2003-menu{display:inline-flex}
+}
+/* page parts */
+.rz2003-head{margin:.4rem 0 1.6rem}
+.rz2003-head h1{margin:0;font:700 clamp(1.7rem,2.2vw,2.3rem)/1.25 var(--f-body);letter-spacing:.01em}
+.rz2003-head p{margin:.55rem 0 0;max-width:62rem;color:var(--ink-2)}
+.rz2003-head .meta{margin-top:.6rem;font-size:.86rem;color:var(--ink-3)}
+.rz2003-links{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:.8rem;font-size:.9rem}
+.rz2003-links a{color:var(--accent);text-decoration:none}
+.rz2003-links a:hover{text-decoration:underline}
+.rz2003-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.05rem .5rem;border-radius:3px;font-size:.76rem;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.rz2003-chip.auto{background:var(--accent-soft);color:var(--accent-ink)}
+.rz2003-chip.fix{background:var(--surface-2);color:var(--ink-2)}
+.rz2003-chip.live{background:var(--amber-soft);color:var(--warn)}
+.rz2003-chip.src{border:1px solid var(--line);color:var(--ink-3);font-weight:500}
+.rz2003-sec{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin:2.4rem 0 .9rem;padding-top:.9rem;border-top:3px solid var(--accent)}
+.rz2003-sec.pv{border-top-color:var(--pv)}.rz2003-sec.ess{border-top-color:var(--ess)}
+.rz2003-sec h2{margin:0;font-size:1.3rem}
+.rz2003-sec span{color:var(--ink-3);font-size:.9rem}
+.rz2003-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.rz2003-card{display:flex;flex-direction:column;gap:.35rem;padding:1.1rem 1.2rem 1.2rem;background:var(--surface);text-decoration:none;color:var(--ink);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rz2003-card:hover{background:var(--bg)}
+.rz2003-card b{font-size:1.05rem}
+.rz2003-card p{margin:0;font-size:.88rem;color:var(--ink-2);line-height:1.6}
+.rz2003-card .k{display:flex;align-items:baseline;gap:.45rem;margin-top:auto;padding-top:.5rem;font-size:.86rem;color:var(--ink-3)}
+.rz2003-card .k strong{font:600 1.3rem/1.1 var(--f-num);color:var(--ink)}
+.rz2003-card ul{margin:.2rem 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.88rem}
+.rz2003-card ul a{color:var(--accent);text-decoration:none}
+.rz2003-card ul a:hover{text-decoration:underline}
+/* blocks */
+.rz2003-block{margin:0 0 2.2rem}
+.rz2003-bh{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin:0 0 .7rem}
+.rz2003-bh h3{margin:0;font-size:1.08rem}
+.rz2003-bh .u{color:var(--ink-3);font-size:.86rem}
+.rz2003-bh .acts{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
+.rz2003-xl{border:0;background:none;padding:.1rem .2rem;color:var(--accent);font-size:.86rem;cursor:pointer}
+.rz2003-xl:hover{text-decoration:underline}
+.rz2003-note{margin:.5rem 0 0;font-size:.84rem;color:var(--ink-3);line-height:1.6}
+.rz2003-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.rz2003-kpi{padding:.9rem 1rem 1rem;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rz2003-kpi .n{font-size:.86rem;color:var(--ink-2);display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.rz2003-kpi .v{margin-top:.3rem;font:600 1.7rem/1.1 var(--f-num);font-variant-numeric:tabular-nums}
+.rz2003-kpi .v small{margin-left:.3rem;font:500 .8rem/1 var(--f-body);color:var(--ink-3)}
+.rz2003-kpi .d{margin-top:.35rem;font-size:.8rem;color:var(--ink-3)}
+.rz2003-up{color:var(--up)}.rz2003-dn{color:var(--down)}
+.rz2003-chart{position:relative;border:1px solid var(--line);padding:.6rem .6rem .2rem;background:var(--surface)}
+.rz2003-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.rz2003-chart .ax{font:500 11px/1 var(--f-num);fill:var(--ink-3)}
+.rz2003-chart .gl{stroke:var(--grid);stroke-width:1}
+.rz2003-chart .zero{stroke:var(--line-2);stroke-width:1}
+.rz2003-chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rz2003-chart .hv{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.rz2003-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.2rem .3rem .5rem;font-size:.84rem;color:var(--ink-2)}
+.rz2003-legend i{display:inline-block;width:.9rem;height:3px;margin-right:.35rem;vertical-align:middle;border-radius:2px}
+.rz2003-tip{position:absolute;z-index:5;pointer-events:none;min-width:9rem;padding:.45rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);box-shadow:0 6px 18px rgba(6,14,28,.14);font-size:.8rem;line-height:1.55}
+.rz2003-tip b{display:block;margin-bottom:.15rem;font-family:var(--f-num)}
+.rz2003-tip span{display:flex;gap:.5rem;justify-content:space-between}
+.rz2003-tip span em{font-style:normal;font-family:var(--f-num)}
+.rz2003-range{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:4px}
+.rz2003-range button{border:0;background:none;padding:.1rem .55rem;border-radius:3px;font-size:.8rem;color:var(--ink-2);cursor:pointer}
+.rz2003-range button[aria-pressed=true]{background:var(--surface-2);color:var(--ink);font-weight:600}
+.rz2003-tabs{display:flex;flex-wrap:wrap;gap:.3rem;margin:0 0 .6rem}
+.rz2003-tabs button{border:1px solid var(--line);background:var(--surface);padding:.25rem .8rem;border-radius:4px;font-size:.86rem;color:var(--ink-2);cursor:pointer}
+.rz2003-tabs button[aria-selected=true]{border-color:var(--accent);background:var(--accent);color:var(--on-c);font-weight:600}
+.rz2003-tw{overflow-x:auto;border-top:1px solid var(--line-2)}
+.rz2003-tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.rz2003-tbl th{position:sticky;top:0;padding:.5rem .6rem;border-bottom:1px solid var(--line-2);background:var(--surface);color:var(--ink-3);font-weight:600;font-size:.8rem;text-align:left;white-space:nowrap}
+.rz2003-tbl td{padding:.42rem .6rem;border-bottom:1px solid var(--grid);vertical-align:top}
+.rz2003-tbl td.num,.rz2003-tbl th.num{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rz2003-tbl tr.g td{padding-top:.9rem;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.rz2003-tbl tr.b td{font-weight:700;background:var(--bg)}
+.rz2003-tbl tr.k td{color:var(--ink-3);font-style:italic}
+.rz2003-tbl td.bar{width:16%;min-width:6rem}
+.rz2003-tbl td.bar span{display:block;height:.55rem;border-radius:2px;background:var(--accent-soft)}
+.rz2003-tbl td.bar span.a{background:color-mix(in srgb,var(--accent) 55%,transparent)}
+.rz2003-tbl a{color:var(--accent);text-decoration:none}
+.rz2003-tbl a:hover{text-decoration:underline}
+.rz2003-empty{padding:3rem 1rem;text-align:center;color:var(--ink-3)}
+.rz2003-input-row{cursor:pointer}
+.rz2003-input-row:hover td{background:var(--bg)}
+</style>
+</head>
+<body data-page="lock">
+<div class="rz2003-lock" id="lock" data-ryantey2003="lock">
+<section class="rz2003-lock-brand" aria-label="网站介绍">
+  <div class="rz2003-logo" data-ryantey2003="brand"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 成本库</span></div>
+  <div class="rz2003-lock-copy">
+    <h1>光储·成本库</h1>
+    <p>光伏成本模型每个工作日按 SMM 价格自动重算：硅片、电池片、组件的完全成本、利润和周度成本指数；另有工业硅、胶膜、锂盐、正极材料、储能电芯的 SMM 成本数据。</p>
+    <ol class="rz2003-lock-feats">
+      <li><i>01</i><b>按环节，再到产品</b><span>工业硅到组件、锂盐到储能电芯，每个环节下面是具体规格</span></li>
+      <li><i>02</i><b>成本拆到每一项</b><span>价格 × 单耗 = 成本，标出哪些价格随 SMM 自动更新、哪些是调研数持稳</span></li>
+      <li><i>03</i><b>和知识库、贸易库连通</b><span>同一个密码，三个库之间点链接直接过去</span></li>
+    </ol>
+  </div>
+  <div class="rz2003-lock-foot">RYANZZY · PV &amp; ESS COST LIBRARY</div>
+</section>
+<div class="rz2003-lock-pane">
+<form id="lockForm" autocomplete="on" data-ryantey2003="unlock-form">
+  <h2>欢迎回来</h2>
+  <p class="sub">输入访问密码，进入成本库。<br>和知识库是同一个密码。</p>
+  <input type="text" name="username" value="ryanzzy-research" autocomplete="username" hidden>
+  <label class="lbl" for="pw">访问密码</label>
+  <div class="rz2003-field">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+    <input id="pw" type="password" autocomplete="current-password" required aria-describedby="lockMsg">
+    <button class="rz2003-eye" id="pwToggle" type="button" aria-pressed="false" aria-controls="pw"><span>显示</span></button>
+  </div>
+  <label class="remember"><input type="checkbox" id="remember"> 在这台设备记住 <small>（公用电脑不要勾）</small></label>
+  <button class="rz2003-go" id="goBtn" type="submit"><span class="txt">进入成本库</span><span aria-hidden="true">→</span></button>
+  <div class="msg" id="lockMsg" role="status"></div>
+  <div class="rz2003-lock-note"><span>资料以 AES-256 加密存放。密码只在你的浏览器里用来解密，不会发送到任何服务器。</span></div>
+</form>
+</div>
+</div>
+
+<div id="app" hidden data-ryantey2003="app">
+<aside class="rz2003-side" id="side" data-ryantey2003="sidebar">
+  <a class="rz2003-logo" href="#/" aria-label="RYANZZY 成本库 · 总览"><span class="rz2003-word"><span class="rz2003-wm">R<small>yanzz</small>y</span><span class="rz2003-tile" aria-hidden="true"><span class="si">Si</span><span class="li">Li</span></span></span><span class="rz2003-slogan">光储 · 成本库</span></a>
+  <nav class="rz2003-libs" id="libs" aria-label="切换资料库" data-ryantey2003="libs"></nav>
+  <nav class="rz2003-nav" id="nav" aria-label="目录" data-ryantey2003="nav"></nav>
+  <div class="rz2003-side-foot"><div id="who" hidden data-ryantey2003="visitor"></div><div id="synced"></div><span class="acts"><button class="rz2003-btn" id="refreshBtn" type="button" title="重新读取最新数据">刷新</button><button class="rz2003-btn" id="lockBtn" type="button">锁定</button></span></div>
+</aside>
+<div class="rz2003-scrim" id="scrim" hidden></div>
+<div class="rz2003-pane">
+  <header class="rz2003-bar">
+    <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
+    <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
+  </header>
+  <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
+</div>
+</div>
+
+<script>
+{
+const RYANTEY2003 = "ryantey2003";
+const FILES = {key: "data/key_" + RYANTEY2003 + ".json", data: "data/cost_" + RYANTEY2003 + ".enc"};
+// the same remembered key as the knowledge and trade libraries (one origin: ryanzy21.github.io), plus a per-tab copy so a link
+// from one library to another in the same tab needs no password even when "remember" was not ticked
+const STORE = "rz2003-research-key", SESSION = "rz2003-session-key";
+const GUEST_RE = /^([a-z2-9]{4})-[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/;
+const SITES = {research: "https://ryanzy21.github.io/ryanzzy-research/", trade: "https://ryanzy21.github.io/ryanzzy-trade/", cost: "https://ryanzy21.github.io/ryanzzy-cost/"};
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const $ = id => document.getElementById(id);
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const arr = v => Array.isArray(v) ? v : [];
+const S = {doc: null, dataKey: null, kid: "", who: null, segs: new Map(), open: new Set()};
+
+/* ---------- crypto (same format as the knowledge library: PBKDF2-SHA256 → key-encryption key → AES-GCM data key) ---------- */
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+async function fetchJson(path){ const r = await fetch(path + "?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw new Error("http " + r.status); return r.json(); }
+async function kek(password, key){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt: b64d(key.salt), iterations: key.iter, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+}
+async function unseal(k, box){
+  const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(box.iv)}, k, b64d(box.ct));
+  return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
+async function openData(rawKey){
+  const k = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+  const box = await fetchJson(FILES.data);
+  const doc = JSON.parse(await unseal(k, box));
+  S.dataKey = k; S.kid = box.kid || "";
+  return doc;
+}
+async function openWrap(password, salt, iter, iv, w){
+  try { return new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64d(iv)}, await kek(password, {salt, iter}), b64d(w))); } catch (e) { return null; }
+}
+const fail = (why, x) => { const err = new Error(why); err[why] = x || true; return err; };
+function keep(store, rec){ try { store.setItem(store === localStorage ? STORE : SESSION, JSON.stringify(rec)); } catch (e) {} }
+async function unlockWithPassword(password, remember){
+  const key = await fetchJson(FILES.key);
+  const g = password.replace(/\s+/g, "").toLowerCase().match(GUEST_RE);
+  const slot = g && arr(key.slots).find(s => s.id === g[1]);
+  let raw = null, who = null;
+  if (slot) {
+    const p = await openWrap(g[0], slot.salt, key.iter, slot.iv, slot.w);
+    let m = null; try { m = p && JSON.parse(new TextDecoder().decode(p)); } catch (e) {}
+    if (m && typeof m.k === "string") {
+      if (m.x && m.x < today()) throw fail("expired", m.x);
+      raw = b64d(m.k); who = {s: slot.id, n: String(m.n || ""), x: String(m.x || "")};
+    }
+  }
+  if (!raw && (raw = await openWrap(password, key.salt, key.iter, key.wrapIv, key.wrapped))) who = {s: "owner", n: "", x: ""};
+  if (!raw) throw fail(g && !slot ? "gone" : "bad");
+  const doc = await openData(raw);
+  S.who = who;
+  const rec = {kid: key.kid, k: b64e(raw), s: who.s, n: who.n, x: who.x};
+  keep(sessionStorage, rec);
+  if (remember) keep(localStorage, rec);
+  return doc;
+}
+async function unlockRemembered(){
+  const key = await fetchJson(FILES.key);
+  for (const [store, name] of [[sessionStorage, SESSION], [localStorage, STORE]]) {
+    let saved = null; try { saved = JSON.parse(store.getItem(name) || "null"); } catch (e) {}
+    if (!saved || !saved.k) continue;
+    const forget = () => { try { store.removeItem(name); } catch (e) {} };
+    if (key.kid !== saved.kid) { forget(); continue; }
+    if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) { forget(); continue; }
+    try {
+      const doc = await openData(b64d(saved.k));
+      S.who = {s: saved.s || "owner", n: saved.n || "", x: saved.x || ""};
+      if (store === localStorage) keep(sessionStorage, saved);
+      return doc;
+    } catch (e) { forget(); }
+  }
+  return null;
+}
+
+/* ---------- numbers and dates ---------- */
+function fmt(v, u){
+  if (v == null || typeof v !== "number" || !isFinite(v)) return "—";
+  const a = Math.abs(v);
+  if (u === "%") return v.toFixed(a >= 100 ? 0 : 1);
+  if (a >= 1000) return v.toLocaleString("en-US", {maximumFractionDigits: a >= 100000 ? 0 : 1});
+  if (a >= 100) return v.toFixed(1);
+  if (a >= 10) return v.toFixed(2);
+  if (a >= 1) return v.toFixed(3);
+  if (a === 0) return "0";
+  if (a >= 0.001) return v.toFixed(4);
+  if (a >= 1e-4) return String(+v.toPrecision(3));
+  return v.toExponential(2);
+}
+// a change shown with as many decimals as the value it belongs to (9,355.7 → ▼0.4, 0.6990 → ▼0.0060)
+function fmtAs(v, ref, u){
+  const s = fmt(ref, u); if (/e/.test(s) || v == null) return fmt(v, u);
+  const m = s.match(/\.(\d+)$/), dec = m ? m[1].length : 0;
+  return v.toLocaleString("en-US", {minimumFractionDigits: dec, maximumFractionDigits: dec});
+}
+const sign = v => v > 0 ? "▲" : v < 0 ? "▼" : "";
+const chg = (v, u, ref) => v == null ? "" : '<span class="' + (v > 0 ? "rz2003-up" : v < 0 ? "rz2003-dn" : "") + '">' + sign(v) + (ref == null ? fmt(Math.abs(v), u) : fmtAs(Math.abs(v), ref, u)) + "</span>";
+// "2026", "2026-11", "2026-12-15", "2026Q3" → a time (ms)
+function tOf(d){
+  const s = String(d), m = s.match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
+  if (m) return Date.UTC(+m[1], m[2] ? +m[2] - 1 : 6, m[3] ? +m[3] : m[2] ? 15 : 1);
+  const q = s.match(/^(\d{4})Q(\d)$/); if (q) return Date.UTC(+q[1], +q[2] * 3 - 2, 15);
+  return NaN;
+}
+const PAL = ["var(--accent)", "var(--amber)", "var(--r2)", "var(--r3)", "var(--r5)", "var(--r4)", "var(--pv)"];
+
+/* ---------- registry of what the current page can export / redraw (cleared on every route) ---------- */
+let REG = [];
+function reg(o){ REG.push(o); return REG.length - 1; }
+
+/* ---------- blocks ---------- */
+function blockHead(title, unit, acts){ return '<div class="rz2003-bh"><h3>' + esc(title) + "</h3>" + (unit ? '<span class="u">' + esc(unit) + "</span>" : "") + '<span class="acts">' + (acts || "") + "</span></div>"; }
+const xlBtn = i => '<button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button>';
+function kpiHtml(b){
+  const i = reg({title: "要点", sheets: [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期"], ...b.items.map(x => [x.n, x.v, x.u || "", x.d || "", x.c5 == null ? null : x.c5])]}]});
+  return '<section class="rz2003-block" data-ryantey2003="kpi">' + (b.n ? blockHead(b.n, "", xlBtn(i)) : "") + '<div class="rz2003-kpis">' + b.items.map(x =>
+    '<div class="rz2003-kpi"><div class="n">' + esc(x.n) + (x.live ? '<span class="rz2003-chip live">估算</span>' : "") + '</div><div class="v">' + fmt(x.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
+    '<div class="d">' + esc(x.d || "") + (x.c5 != null ? " · 较 " + esc(x.c5d || "上一期") + " " + chg(x.c5, x.u, x.v) : "") + "</div></div>").join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+}
+function lineHtml(b){
+  const daily = b.f === "日" || b.f === "周";
+  const i = reg({b, range: daily ? 365 : 0, title: b.n, sheets: () => [seriesSheet(b)]});
+  const ranges = daily ? '<span class="rz2003-range" role="group" aria-label="时间范围">' + [[90, "3个月"], [182, "6个月"], [365, "1年"], [0, "全部"]].map(([d, t]) =>
+    '<button type="button" data-range="' + i + ":" + d + '" aria-pressed="' + (d === 365) + '">' + t + "</button>").join("") + "</span>" : "";
+  return '<section class="rz2003-block" data-ryantey2003="chart">' + blockHead(b.n, b.u, ranges + xlBtn(i)) +
+    '<div class="rz2003-chart" id="ch' + i + '">' + chartSvg(i) + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+}
+function seriesSheet(b){
+  const dates = [...new Set(b.s.flatMap(s => s.p.map(p => p[0])))].sort();
+  const maps = b.s.map(s => new Map(s.p));
+  return {name: b.n.slice(0, 28), rows: [["日期", ...b.s.map(s => s.n + (b.u ? "（" + b.u + "）" : ""))], ...dates.map(d => [d, ...maps.map(m => m.has(d) ? m.get(d) : null)])], freeze: {r: 1, c: 1}};
+}
+function chartSvg(i){
+  const o = REG[i], b = o.b, W = 760, H = 250, L = 58, R = 14, T = 10, B = 26;
+  let ser = b.s.map((s, k) => ({n: s.n, c: PAL[k % PAL.length], p: s.p.map(([d, v]) => [tOf(d), v, d]).filter(p => isFinite(p[0]) && typeof p[1] === "number")}));
+  const all = ser.flatMap(s => s.p.map(p => p[0]));
+  if (!all.length) return '<div class="rz2003-empty">没有数据</div>';
+  const tmax = Math.max(...all), tmin0 = Math.min(...all), cut = o.range ? tmax - o.range * 864e5 : -Infinity;
+  ser = ser.map(s => ({...s, p: s.p.filter(p => p[0] >= cut)})).filter(s => s.p.length);
+  const ts = ser.flatMap(s => s.p.map(p => p[0])), vs = ser.flatMap(s => s.p.map(p => p[1]));
+  let t0 = Math.max(Math.min(...ts), tmin0), t1 = Math.max(...ts); if (t1 === t0) { t0 -= 864e5 * 15; t1 += 864e5 * 15; }
+  let v0 = Math.min(...vs), v1 = Math.max(...vs); if (v0 > 0 && v0 < (v1 - v0) * 0.6) v0 = 0; if (v1 === v0) { v1 = v0 + (Math.abs(v0) || 1) * 0.1; v0 -= (Math.abs(v0) || 1) * 0.1; }
+  const step = nice((v1 - v0) / 4), lo = Math.floor(v0 / step) * step, hi = Math.ceil(v1 / step) * step;
+  const x = t => L + (t - t0) / (t1 - t0) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  o.geo = {x, y, t0, t1, L, R, W, H, T, B, ser, u: b.u};
+  let g = "";
+  const dec = Math.max(0, Math.ceil(-Math.log10(step) - 1e-9) + (Math.abs(step * Math.pow(10, Math.max(0, Math.ceil(-Math.log10(step) - 1e-9))) % 1) > 1e-6 ? 1 : 0));
+  const tick = v => (Math.abs(v) < step / 1e6 ? 0 : v).toLocaleString("en-US", {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  for (let v = lo; v <= hi + step / 2; v += step) g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/><text class="ax" x="' + (L - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + tick(v) + "</text>";
+  if (lo < 0 && hi > 0) g += '<line class="zero" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>';
+  const span = (t1 - t0) / 864e5, n = 6;
+  for (let k = 0; k <= n; k++) { const t = t0 + (t1 - t0) * k / n, d = new Date(t), lab = span > 800 ? d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") : span > 120 ? String(d.getUTCFullYear()).slice(2) + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") : String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0");
+    g += '<text class="ax" x="' + x(t).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? "start" : k === n ? "end" : "middle") + '">' + lab + "</text>"; }
+  const paths = ser.map(s => s.p.length === 1 ? '<circle cx="' + x(s.p[0][0]).toFixed(1) + '" cy="' + y(s.p[0][1]).toFixed(1) + '" r="3.5" fill="' + s.c + '"/>' :
+    '<path class="ln" stroke="' + s.c + '" d="' + s.p.map((p, k) => (k ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1)).join("") + '"/>' +
+    (s.p.length < 40 ? s.p.map(p => '<circle cx="' + x(p[0]).toFixed(1) + '" cy="' + y(p[1]).toFixed(1) + '" r="2.4" fill="' + s.c + '"/>').join("") : "")).join("");
+  const legend = ser.length > 1 || b.s.length > 1 ? '<div class="rz2003-legend">' + ser.map(s => '<span><i style="background:' + s.c + '"></i>' + esc(s.n) + "</span>").join("") + "</div>" : "";
+  return legend + '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(b.n) + '" data-chart="' + i + '">' + g + paths + '<line class="hv" hidden x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '"/><rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"/></svg><div class="rz2003-tip" hidden></div>';
+}
+function nice(r){ const p = Math.pow(10, Math.floor(Math.log10(r || 1))), f = r / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function hover(ev){
+  const svg = ev.target.closest && ev.target.closest("svg[data-chart]"); if (!svg) return;
+  const o = REG[+svg.dataset.chart]; if (!o || !o.geo) return;
+  const g = o.geo, box = svg.getBoundingClientRect(), px = (ev.clientX - box.left) / box.width * g.W;
+  const t = g.t0 + (px - g.L) / (g.W - g.L - g.R) * (g.t1 - g.t0);
+  let best = null;
+  for (const s of g.ser) for (const p of s.p) if (!best || Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+  if (!best) return;
+  const line = svg.querySelector(".hv"), tip = svg.parentNode.querySelector(".rz2003-tip");
+  line.removeAttribute("hidden"); line.setAttribute("x1", g.x(best[0])); line.setAttribute("x2", g.x(best[0]));
+  const rows = g.ser.map(s => { const q = s.p.find(p => p[2] === best[2]); return q ? "<span>" + esc(s.n) + "<em>" + fmt(q[1], g.u) + "</em></span>" : ""; }).join("");
+  tip.innerHTML = "<b>" + esc(best[2]) + "</b>" + rows; tip.hidden = false;
+  const left = g.x(best[0]) / g.W * box.width; tip.style.left = Math.min(Math.max(left + 12, 0), box.width - tip.offsetWidth) + "px"; tip.style.top = "2.2rem";
+}
+function unhover(ev){
+  const svg = ev.target.closest && ev.target.closest("svg[data-chart]"); if (!svg) return;
+  const l = svg.querySelector(".hv"); if (l) l.setAttribute("hidden", ""); const tip = svg.parentNode.querySelector(".rz2003-tip"); if (tip) tip.hidden = true;
+}
+function breakHtml(b){
+  const tabs = arr(b.tabs); if (!tabs.length) return "";
+  const id = reg({title: b.n, sheets: () => tabs.map(t => ({name: t.n.slice(0, 28), rows: [["分组", "项目", "价格", "单耗", "成本（" + (b.u || "") + "）", "来源"], ...t.rows.map(r => [r.g || "", r.n, r.p == null ? null : (isFinite(+r.p) ? +r.p : r.p), r.q == null ? null : r.q, r.c == null ? null : r.c, r.s || ""])], freeze: {r: 1, c: 2}}))});
+  const tabBar = tabs.length > 1 ? '<div class="rz2003-tabs" role="tablist">' + tabs.map((t, k) => '<button type="button" role="tab" data-tab="' + id + ":" + k + '" aria-selected="' + (k === 0) + '">' + esc(t.n) + "</button>").join("") + "</div>" : "";
+  return '<section class="rz2003-block" data-ryantey2003="breakdown">' + blockHead(b.n, b.u, xlBtn(id)) + tabBar +
+    tabs.map((t, k) => '<div class="rz2003-tw" data-pane="' + id + ":" + k + '"' + (k ? " hidden" : "") + ">" + breakTable(t, b.u, b.bars) + "</div>").join("") + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+}
+function breakTable(t, u, bars){
+  const rows = arr(t.rows), hasP = rows.some(r => r.p != null), hasQ = rows.some(r => r.q != null);
+  const top = Math.max(...rows.filter(r => !r.k && !r.b && typeof r.c === "number").map(r => Math.abs(r.c)), 0) || 1;
+  let g = null, h = '<table class="rz2003-tbl"><thead><tr><th>项目</th>' + (hasP ? '<th class="num">价格</th>' : "") + (hasQ ? '<th class="num">单耗</th>' : "") + '<th class="num">成本</th>' + (bars ? "<th></th>" : "") + '<th>来源</th></tr></thead><tbody>';
+  const cols = 3 + !!bars + hasP + hasQ;
+  for (const r of rows) {
+    if ((r.g || "") !== g) { g = r.g || ""; if (g) h += '<tr class="g"><td colspan="' + cols + '">' + esc(g) + "</td></tr>"; }
+    const chip = r.b || r.k ? "" : r.a ? '<span class="rz2003-chip auto">SMM 自动</span>' : '<span class="rz2003-chip fix">持稳</span>';
+    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : "") + '"><td>' + esc(r.n) + "</td>" + (hasP ? '<td class="num">' + (r.p == null ? "" : esc(isFinite(+r.p) ? fmt(+r.p) : r.p)) + "</td>" : "") +
+      (hasQ ? '<td class="num">' + (r.q == null ? "" : fmt(r.q)) + "</td>" : "") + '<td class="num">' + fmt(r.c, u) + "</td>" +
+      (bars ? '<td class="bar">' + (r.b || r.k || typeof r.c !== "number" ? "" : '<span class="' + (r.a ? "a" : "") + '" style="width:' + Math.min(100, Math.abs(r.c) / top * 100).toFixed(1) + '%"></span>') + "</td>" : "") +
+      "<td>" + chip + (r.s ? ' <span class="rz2003-note" style="margin:0">' + esc(r.s) + "</span>" : "") + "</td></tr>";
+  }
+  return h + "</tbody></table>";
+}
+function fallHtml(b){
+  const steps = arr(b.steps), W = 760, rowH = 30, L = 230, R = 70, H = (steps.length + 1) * rowH + 16;
+  let acc = 0; const pts = steps.map(s => { const a = acc; acc += s.v || 0; return [s, a, acc]; });
+  const vmax = Math.max(acc, b.total ? b.total.v : 0, ...pts.map(p => Math.max(p[1], p[2]))), vmin = Math.min(0, ...pts.map(p => Math.min(p[1], p[2])));
+  const x = v => L + (v - vmin) / (vmax - vmin || 1) * (W - L - R);
+  let g = "";
+  pts.forEach(([s, a, z], k) => { const y = 8 + k * rowH, x0 = x(Math.min(a, z)), w = Math.max(1, Math.abs(x(z) - x(a)));
+    g += '<text class="ax" x="' + (L - 8) + '" y="' + (y + 18) + '" text-anchor="end" style="font-size:12px;fill:var(--ink-2)">' + esc(s.n) + '</text><rect x="' + x0.toFixed(1) + '" y="' + (y + 5) + '" width="' + w.toFixed(1) + '" height="' + (rowH - 10) + '" fill="' + (s.v < 0 ? "var(--down)" : /利润/.test(s.n) ? "var(--amber)" : "var(--accent)") + '" opacity=".85"/>' +
+      '<text class="ax" x="' + (Math.max(x(a), x(z)) + 6).toFixed(1) + '" y="' + (y + 18) + '">' + (s.v > 0 ? "+" : "") + fmt(s.v, b.u) + "</text>"; });
+  if (b.total) { const y = 8 + steps.length * rowH; g += '<text class="ax" x="' + (L - 8) + '" y="' + (y + 18) + '" text-anchor="end" style="font-size:12px;font-weight:700;fill:var(--ink)">' + esc(b.total.n) + '</text><rect x="' + x(0).toFixed(1) + '" y="' + (y + 5) + '" width="' + (x(b.total.v) - x(0)).toFixed(1) + '" height="' + (rowH - 10) + '" fill="var(--ink-2)"/><text class="ax" x="' + (x(b.total.v) + 6).toFixed(1) + '" y="' + (y + 18) + '" style="font-weight:700;fill:var(--ink)">' + fmt(b.total.v, b.u) + "</text>"; }
+  const i = reg({title: b.n, sheets: [{name: "环节", rows: [["环节", "金额（" + (b.u || "") + "）"], ...steps.map(s => [s.n, s.v]), ...(b.total ? [[b.total.n, b.total.v]] : [])]}]});
+  return '<section class="rz2003-block" data-ryantey2003="waterfall">' + blockHead(b.n, b.u, xlBtn(i)) + '<div class="rz2003-chart"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(b.n) + '">' + g + "</svg></div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+}
+function tableHtml(b){
+  const cols = arr(b.cols), rows = arr(b.rows), lk = b.link;
+  const i = reg({title: b.n, sheets: [{name: b.n.slice(0, 28), rows: [cols, ...rows]}]});
+  const isNum = c => rows.length && rows.every(r => r[c] == null || typeof r[c] === "number");
+  const nc = cols.map((_, c) => isNum(c));
+  return '<section class="rz2003-block" data-ryantey2003="table">' + blockHead(b.n, "", xlBtn(i)) + '<div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr>' + cols.map((c, k) => '<th class="' + (nc[k] ? "num" : "") + '">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map(r => "<tr>" + r.map((v, k) => '<td class="' + (nc[k] ? "num" : "") + '">' + (lk && k === lk.col && r[lk.code] ? '<a href="' + SITES.research + "#/f/c/" + encodeURIComponent(r[lk.code]) + '">' + esc(v) + "</a>" : typeof v === "number" ? fmt(v) : esc(v)) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+}
+const BLOCKS = {kpi: kpiHtml, line: lineHtml, break: breakHtml, fall: fallHtml, table: tableHtml};
+const blocksHtml = bs => arr(bs).map(b => (BLOCKS[b.t] || (() => ""))(b)).join("");
+
+/* ---------- pages ---------- */
+const chainName = c => c === "ess" ? "储能" : "光伏";
+const prodInfo = k => arr(S.doc.products).find(p => p.id === k);
+// a model price SMM did not publish on the model's latest day: the previous day's price carried forward (持稳)
+const isHeld = x => !!(x.last && arr(x.held).includes(x.last.d));
+function crossLinks(seg){
+  const p = prodInfo(seg.k), out = [];
+  if (p && p.node) out.push('<a href="' + SITES.research + "#/n/" + encodeURIComponent(p.node) + '">在知识库看「' + esc(p.zh) + "」的价格、资料和核心数据 →</a>");
+  if (p) out.push('<a href="' + SITES.trade + "#/p/" + encodeURIComponent(p.id) + '">在贸易库看「' + esc(p.zh) + "」的进出口 →</a>");
+  return out.length ? '<div class="rz2003-links">' + out.join("") + "</div>" : "";
+}
+function firstKpi(p){ const b = arr(p.blocks).find(b => b.t === "kpi"); return b && b.items[0]; }
+function srcChip(p){ return p.src === "模型" ? '<span class="rz2003-chip auto">成本模型</span>' : p.src === "SMM" ? '<span class="rz2003-chip src">SMM 成本数据</span>' : '<span class="rz2003-chip src">' + esc(p.src || "") + "</span>"; }
+function home(){
+  const d = S.doc, inp = arr(d.inputs), held = inp.filter(isHeld).length;
+  let h = '<div class="rz2003-head"><h1>成本库</h1><p>光伏成本模型每个工作日按 SMM 价格自动重算，SMM 没有的价格（石墨、开方线、焊带、接线盒、电力人工折旧等）保持上一次的数。另有 SMM 发布的工业硅、胶膜、锂盐、正极材料、储能电芯成本，以及各环节上市公司毛利率。先选环节，再看具体产品。</p>' +
+    '<div class="meta">模型价格更新到 ' + esc(d.updated) + " · " + inp.length + ' 个 SMM 价格自动更新' + (held ? "，其中 " + held + " 个 SMM 当天未出价、沿用上一天" : "") + ' · <a href="#/i">看模型用的价格 →</a></div></div>';
+  for (const ch of ["pv", "ess"]) {
+    const segs = d.segments.filter(s => s.chain === ch); if (!segs.length) continue;
+    h += '<div class="rz2003-sec ' + ch + '"><h2>' + chainName(ch) + "</h2><span>" + segs.length + " 个环节</span></div><div class=\"rz2003-cards\">" + segs.map(s => {
+      const k = s.products.map(firstKpi).find(Boolean);
+      return '<a class="rz2003-card" href="#/p/' + esc(s.k) + '" data-seg="' + esc(s.k) + '"><b>' + esc(s.n) + "</b><p>" + s.products.map(p => esc(p.n)).join(" · ") + "</p>" +
+        (k ? '<div class="k">' + esc(k.n) + " <strong>" + fmt(k.v, k.u) + "</strong>" + esc(k.u || "") + " · " + esc(k.d || "") + "</div>" : "") + "</a>"; }).join("") + "</div>";
+  }
+  return h;
+}
+function segPage(seg, iso){
+  let h = '<div class="rz2003-head"><h1>' + esc(seg.n) + "</h1><p>" + seg.products.length + " 个产品。点进去看成本拆分、走势和利润。</p>" + crossLinks(seg) + "</div>";
+  if (iso) h += '<p class="rz2003-note">到某个国家的到岸成本（' + esc(iso) + "）还在做：先看这里的中国成本，再到贸易库看该国进口单价：" +
+    '<a href="' + SITES.trade + "#/p/" + encodeURIComponent(seg.k) + "/" + encodeURIComponent(iso) + '">贸易库 · ' + esc(seg.n) + " × " + esc(iso) + " →</a></p>";
+  h += '<div class="rz2003-cards">' + seg.products.map(p => { const k = firstKpi(p);
+    return '<a class="rz2003-card" href="#/p/' + esc(seg.k) + "/" + esc(p.k) + '" data-prod="' + esc(p.k) + '"><b>' + esc(p.n) + "</b>" + srcChip(p) + "<p>" + esc(p.lead || "") + "</p>" +
+      (k ? '<div class="k">' + esc(k.n) + " <strong>" + fmt(k.v, k.u) + "</strong>" + esc(k.u || "") + " · " + esc(k.d || "") + "</div>" : "") + "</a>"; }).join("") + "</div>";
+  return h;
+}
+function prodPage(seg, p){
+  const all = reg({title: seg.n + " · " + p.n, sheets: () => REG.filter(o => o && o.sheets && o !== REG[all]).flatMap(o => typeof o.sheets === "function" ? o.sheets() : o.sheets)});
+  return '<div class="rz2003-head"><h1>' + esc(p.n) + "</h1><p>" + esc(p.lead || "") + '</p><div class="meta">' + srcChip(p) + " " + esc(seg.n) + (p.unit ? " · 单位 " + esc(p.unit) : "") +
+    ' · <button class="rz2003-xl" type="button" data-xl="' + all + '">整页导出 Excel</button></div>' + crossLinks(seg) +
+    (p.tree ? '<div class="rz2003-links"><a href="' + SITES.research + esc(p.tree) + '" data-ryantey2003="cost-tree">在知识库看这条成本树，改价格做联动测算 →</a></div>' : "") + "</div>" + blocksHtml(p.blocks);
+}
+function inputsPage(){
+  const inp = arr(S.doc.inputs);
+  const i = reg({title: "模型用的 SMM 价格", sheets: () => [{name: "最新", rows: [["价格", "SMM 编码", "单位", "最新值", "日期", "SMM 最近出价日"], ...inp.map(x => [x.n, x.code, x.u, x.last && x.last.v, x.last && x.last.d, x.smm || ""])]},
+    seriesSheet({n: "历史（一价一列）", s: inp.map(x => ({n: x.n, p: x.p}))})]});
+  return '<div class="rz2003-head"><h1>模型用的 SMM 价格</h1><p>成本模型「SMM价格」表的 ' + inp.length + " 个价格，每个工作日从 SMM 自动取。某天 SMM 没有出价的，沿用上一天的价格（持稳）。点一行看走势。</p>" +
+    '<div class="meta"><button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel（最新 + 历史）</button></div></div>' +
+    '<div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr><th>价格</th><th>SMM 编码</th><th>单位</th><th class="num">最新</th><th>日期</th><th>状态</th></tr></thead><tbody>' +
+    inp.map((x, k) => '<tr class="rz2003-input-row" data-input="' + k + '"><td>' + esc(x.n) + "</td><td>" + esc(x.code) + "</td><td>" + esc(x.u) + '</td><td class="num">' + fmt(x.last && x.last.v) + "</td><td>" + esc(x.last && x.last.d) + "</td><td>" +
+      (isHeld(x) ? '<span class="rz2003-chip fix">持稳' + (x.smm ? "（SMM 最近 " + esc(x.smm) + "）" : "") + "</span>" : '<span class="rz2003-chip auto">SMM 自动</span>') + "</td></tr>").join("") + "</tbody></table></div>" +
+    '<div id="inputChart" style="margin-top:1.6rem"></div>';
+}
+
+/* ---------- directory ---------- */
+const caret = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function renderLibs(){
+  $("libs").innerHTML = [["research", "知识库"], ["trade", "贸易库"], ["cost", "成本库"]].map(([k, n]) =>
+    '<a href="' + (k === "cost" ? "#/" : SITES[k]) + '"' + (k === "cost" ? ' aria-current="page"' : "") + ' data-lib="' + k + '">' + n + "</a>").join("");
+}
+function renderNav(cur){
+  const d = S.doc; let n = 0, h = "";
+  const a = (href, label, curK) => '<a href="' + href + '"' + (cur === curK ? ' aria-current="page"' : "") + "><em>" + String(++n).padStart(2, "0") + "</em><span>" + esc(label) + "</span></a>";
+  h += a("#/", "总览", "home") + a("#/i", "模型用的 SMM 价格", "inputs");
+  for (const ch of ["pv", "ess"]) {
+    const segs = d.segments.filter(s => s.chain === ch); if (!segs.length) continue;
+    h += "<h4>" + chainName(ch) + "</h4>";
+    for (const s of segs) {
+      const open = S.open.has(s.k) || (cur || "").split("/")[0] === s.k, inSeg = (cur || "").split("/")[0] === s.k;
+      h += '<div class="rz2003-seg' + (inSeg ? " in" : "") + '"><div class="row">' + a("#/p/" + s.k, s.n, s.k) + '<button class="rz2003-caret" type="button" data-fold="' + esc(s.k) + '" aria-expanded="' + open + '" aria-label="展开' + esc(s.n) + '的产品">' + caret + "</button></div>" +
+        '<div class="kids"' + (open ? "" : " hidden") + ">" + s.products.map(p => '<a class="kid" href="#/p/' + esc(s.k) + "/" + esc(p.k) + '"' + (cur === s.k + "/" + p.k ? ' aria-current="page"' : "") + ">" + esc(p.n) + "</a>").join("") + "</div></div>";
+    }
+  }
+  $("nav").innerHTML = h;
+}
+function crumb(parts){ $("crumb").innerHTML = '<a href="#/">成本库</a>' + parts.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join(""); }
+
+function route(){
+  if (!S.doc) return;
+  REG = [];
+  const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), parts = hash.split("/").filter(Boolean);
+  let h = "", cur = "home";
+  if (parts[0] === "i") { h = inputsPage(); cur = "inputs"; crumb([["模型用的 SMM 价格"]]); }
+  else if (parts[0] === "p" && parts[1]) {
+    const seg = S.doc.segments.find(s => s.k === parts[1]);
+    if (!seg) {
+      const pi = prodInfo(parts[1]);
+      h = '<div class="rz2003-empty">' + (pi ? "「" + esc(pi.zh) + "」还没有成本数据。" : "找不到这个环节。") + '<br><br><a href="#/">回到成本库总览</a>' +
+        (pi ? ' · <a href="' + SITES.research + "#/n/" + encodeURIComponent(pi.node) + '">在知识库看「' + esc(pi.zh) + "」→</a>" : "") + "</div>";
+      crumb([[pi ? pi.zh : parts[1]]]);
+    } else if (parts[2] && !/^[A-Z]{3}$/.test(parts[2])) {
+      const p = seg.products.find(x => x.k === parts[2]);
+      h = p ? prodPage(seg, p) : segPage(seg); cur = p ? seg.k + "/" + p.k : seg.k;
+      crumb([[seg.n, "#/p/" + seg.k], [p ? p.n : "?"]]);
+    } else { h = segPage(seg, parts[2]); cur = seg.k; crumb([[seg.n]]); }
+  } else { h = home(); crumb([["总览"]]); }
+  $("view").innerHTML = h;
+  document.body.dataset.page = cur === "home" ? "home" : "view";
+  renderNav(cur);
+  document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true;
+  if (!location.hash.includes("/i")) window.scrollTo(0, 0);
+}
+
+/* ---------- Excel ---------- */
+/* ryantey2003 · copied from the knowledge library (ryanzzy-research index.html, XL2003): keep the two in step */
+/* ryantey2003 · Excel export: builds a real .xlsx (zip + SpreadsheetML) in the browser, no library.
+   XL2003.build({title, src, sheets: [{name, rows: [[cell…]…], freeze: {r: 1, c: 0}}]}) → Promise<Blob>
+   cell: number · "2026-12-15" (a date) · "2026-12" (a month) · text · {v: 0.026, f: "pct"} · null (empty). Row 1 of every sheet is the header. */
+const XL2003 = (() => {
+  const enc = new TextEncoder(), RT = "ryantey2003";
+  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  async function deflate(b){
+    if (typeof CompressionStream === "undefined") return null;
+    try { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); } catch (e) { return null; }
+  }
+  async function zip(files){
+    const parts = [], central = []; let off = 0;
+    const d = new Date(), tm = (d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1) & 0xFFFF, dy = ((d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate()) & 0xFFFF;
+    for (const [name, text] of files) {
+      const raw = enc.encode(text), nm = enc.encode(name), crc = crc32(raw), z = await deflate(raw), m = z && z.length < raw.length ? 8 : 0, data = m ? z : raw;
+      const h = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, m, 2], [10, tm, 2], [12, dy, 2], [14, crc, 4], [18, data.length, 4], [22, raw.length, 4], [26, nm.length, 2]].forEach(([o, v, s]) => s === 4 ? h.setUint32(o, v, true) : h.setUint16(o, v, true));
+      const c = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [8, 0x0800, 2], [10, m, 2], [12, tm, 2], [14, dy, 2], [16, crc, 4], [20, data.length, 4], [24, raw.length, 4], [28, nm.length, 2], [42, off, 4]].forEach(([o, v, s]) => s === 4 ? c.setUint32(o, v, true) : c.setUint16(o, v, true));
+      parts.push(new Uint8Array(h.buffer), nm, data); central.push(new Uint8Array(c.buffer), nm);
+      off += 30 + nm.length + data.length;
+    }
+    const size = central.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...central, new Uint8Array(e.buffer)], {type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  }
+  const x = s => { s = String(s); if (s.toWellFormed) s = s.toWellFormed(); return s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+  const col = n => { let s = ""; for (n++; n; n = (n - 1) / 26 | 0) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+  const serial = (y, m, d) => (Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 864e5;
+  const wide = s => [...String(s)].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2E7F ? 2 : 1), 0);
+  // a cell → [xml body, style, display width]; styles: 0 plain, 1 header, 2 date, 3 month, 4 percent, 5 bold
+  function cell(v, head){
+    if (v == null || v === "" || (typeof v === "number" && !isFinite(v))) return null;
+    if (head) return ['t="inlineStr"><is><t xml:space="preserve">' + x(v) + "</t></is>", 1, wide(v)];
+    if (typeof v === "object" && v.f === "pct") return isFinite(+v.v) && v.v !== null ? ["><v>" + +v.v + "</v>", 4, 8] : null;
+    if (typeof v === "object" && v.f === "b") return ['t="inlineStr"><is><t xml:space="preserve">' + x(v.v) + "</t></is>", 5, wide(v.v)];
+    if (typeof v === "number") return ["><v>" + v + "</v>", 0, String(+v.toPrecision(10)).length];
+    const s = String(v); let m;
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)) && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) return ["><v>" + serial(+m[1], +m[2], +m[3]) + "</v>", 2, 10];
+    if ((m = /^(\d{4})-(\d{2})$/.exec(s)) && +m[2] >= 1 && +m[2] <= 12) return ["><v>" + serial(+m[1], +m[2], 1) + "</v>", 3, 7];
+    const t = s.length > 32000 ? s.slice(0, 32000) : s;
+    return ['t="inlineStr"><is><t xml:space="preserve">' + x(t) + "</t></is>", 0, Math.max(...t.split("\n").map(wide))];
+  }
+  function sheetXml(sh){
+    const rows = sh.rows || [], fr = sh.freeze || {r: 1, c: 0}, ws = [];
+    const body = rows.map((r, i) => '<row r="' + (i + 1) + '">' + (r || []).map((v, j) => {
+      const c = cell(v, i === 0 && fr.r >= 1); if (!c) return "";
+      ws[j] = Math.max(ws[j] || 0, Math.min(c[2], 60)); return '<c r="' + col(j) + (i + 1) + '"' + (c[1] ? ' s="' + c[1] + '"' : "") + (c[0].startsWith(">") ? "" : " ") + c[0] + "</c>"; }).join("") + "</row>").join("");
+    const pane = fr.r || fr.c ? '<pane' + (fr.c ? ' xSplit="' + fr.c + '"' : "") + (fr.r ? ' ySplit="' + fr.r + '"' : "") + ' topLeftCell="' + col(fr.c || 0) + ((fr.r || 0) + 1) + '" activePane="' + (fr.r && fr.c ? "bottomRight" : fr.r ? "bottomLeft" : "topRight") + '" state="frozen"/>' : "";
+    const cols = ws.length ? "<cols>" + ws.map((w, j) => '<col min="' + (j + 1) + '" max="' + (j + 1) + '" width="' + Math.max(8, Math.min(62, (w || 6) * 1.1 + 2)).toFixed(1) + '" customWidth="1"/>').join("") + "</cols>" : "";
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheetViews><sheetView workbookViewId="0">' + pane + "</sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>" + cols + "<sheetData>" + body + "</sheetData></worksheet>";
+  }
+  const STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<numFmts count="3"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="yyyy-mm"/><numFmt numFmtId="166" formatCode="0.0#%"/></numFmts>' +
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts>' +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6EDF8"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  function names(sheets){
+    const used = new Set();
+    return sheets.map((s, i) => { let n = String(s.name || "Sheet" + (i + 1)).replace(/[\[\]:*?\/\\]/g, " ").replace(/^'+|'+$/g, "").replace(/\s+/g, " ").trim().slice(0, 31) || "Sheet" + (i + 1), base = n, k = 2;
+      while (used.has(n.toLowerCase())) { const tail = " " + k++; n = base.slice(0, 31 - tail.length) + tail; }
+      used.add(n.toLowerCase()); return n; });
+  }
+  async function build(book){
+    const now = new Date(), stamp = now.toISOString().replace(/\.\d+Z$/, "Z");
+    const sheets = (book.sheets || []).filter(s => s && arr2(s.rows).length);
+    if (!sheets.length) sheets.push({name: "数据", rows: [["没有可导出的数据"]]});
+    if (book.title || book.src) sheets.push({name: "说明", freeze: {r: 0, c: 0}, rows: [[{v: book.title || "", f: "b"}], ["来源", book.src || ""], ["导出时间", now.toLocaleString("zh-CN", {hour12: false})], book.url ? ["网址", book.url] : null].filter(Boolean)});
+    const nm = names(sheets), files = [];
+    files.push(["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + sheets.map((_, i) => '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("") +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>']);
+    files.push(["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>']);
+    files.push(["docProps/core.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+      "<dc:title>" + x(book.title || "") + "</dc:title><dc:creator>RYANZZY</dc:creator><cp:keywords>" + RT + "</cp:keywords><cp:lastModifiedBy>RYANZZY</cp:lastModifiedBy>" +
+      '<dcterms:created xsi:type="dcterms:W3CDTF">' + stamp + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + stamp + "</dcterms:modified></cp:coreProperties>"]);
+    files.push(["docProps/app.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>RYANZZY</Application><Company>' + RT + "</Company></Properties>"]);
+    files.push(["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>' +
+      nm.map((n, i) => '<sheet name="' + x(n) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>').join("") + "</sheets></workbook>"]);
+    files.push(["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      sheets.map((_, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>').join("") +
+      '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']);
+    files.push(["xl/styles.xml", STYLES]);
+    sheets.forEach((s, i) => files.push(["xl/worksheets/sheet" + (i + 1) + ".xml", sheetXml(s)]));
+    return zip(files);
+  }
+  const arr2 = a => Array.isArray(a) ? a : [];
+  // a file name the OS accepts: title_YYYYMMDD_ryantey2003.xlsx
+  const fileName = t => String(t || "数据").replace(/[\\\/:*?"<>|\u0000-\u001F]+/g, "_").replace(/\s+/g, " ").trim().slice(0, 80) + "_" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + "_" + RT + ".xlsx";
+  // a table on the page → rows: numbers become numbers ("1,234.5" "▼2.6%" "-9.8%"), dashes become empty, columns with no text (sparklines) are dropped
+  function num(s){
+    const t = String(s).replace(/[\s, ]/g, ""); if (!t || /^[—–-]+$/.test(t)) return null;
+    const m = /^([▲▼+\-−]?)(\d+(?:\.\d+)?|\.\d+)(%?)$/.exec(t); if (!m) return undefined;
+    let v = +m[2]; if (m[1] === "▼" || m[1] === "-" || m[1] === "−") v = -v;
+    return m[3] ? {v: +(v / 100).toPrecision(12), f: "pct"} : v;
+  }
+  function tableRows(table){
+    const trs = [...table.rows], grid = trs.map(tr => [...tr.cells].map(td => { const s = (td.innerText || td.textContent || "").replace(/\s*\n\s*/g, " ").trim(); return s; }));
+    const n = Math.max(0, ...grid.map(r => r.length)), keep = [...Array(n).keys()].filter(j => grid.some((r, i) => i > 0 && r[j]));
+    return grid.map((r, i) => keep.map(j => { const s = r[j] == null ? "" : r[j]; if (i === 0) return s; const v = num(s); return v === undefined ? s : v; }));
+  }
+  return {build, fileName, tableRows, num};
+})();
+
+async function xlSave(book, btn){
+  const was = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "正在生成…"; }
+  try {
+    const sheets = typeof book.sheets === "function" ? book.sheets() : book.sheets;
+    const blob = await XL2003.build({title: book.title, src: "RYANZZY 成本库：Ryan 的光伏成本模型（SMM 价格每日更新）、SMM 成本数据、A 股财报", url: location.href, sheets});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = XL2003.fileName(book.title); a.hidden = true; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 6000);
+    if (btn) btn.textContent = "已下载";
+  } catch (e) { if (btn) btn.textContent = "导出失败"; }
+  if (btn) setTimeout(() => { btn.disabled = false; btn.textContent = was; }, 1400);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-xl],[data-range],[data-tab],[data-fold],[data-input]"); if (!t) return;
+  if (t.dataset.xl != null) { const o = REG[+t.dataset.xl]; if (o) xlSave(o, t); return; }
+  if (t.dataset.range) { const [i, d] = t.dataset.range.split(":").map(Number); REG[i].range = d; $("ch" + i).innerHTML = chartSvg(i);
+    t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === t))); return; }
+  if (t.dataset.tab) { const [i] = t.dataset.tab.split(":"); t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b === t)));
+    document.querySelectorAll('[data-pane^="' + i + ':"]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.tab; }); return; }
+  if (t.dataset.fold) { const k = t.dataset.fold, kids = t.closest(".rz2003-seg").querySelector(".kids"), open = kids.hidden; kids.hidden = !open; t.setAttribute("aria-expanded", String(open)); open ? S.open.add(k) : S.open.delete(k); return; }
+  if (t.dataset.input != null) { const x = S.doc.inputs[+t.dataset.input]; $("inputChart").innerHTML = lineHtml({n: x.n + "（" + x.code + "）", u: x.u, f: "日", s: [{n: x.n, p: x.p}]}); $("inputChart").scrollIntoView({behavior: "smooth", block: "nearest"}); }
+});
+document.addEventListener("mousemove", hover);
+document.addEventListener("mouseout", unhover);
+window.addEventListener("hashchange", route);
+$("menuBtn").addEventListener("click", () => { document.body.classList.add("rz2003-drawer"); $("scrim").hidden = false; });
+$("scrim").addEventListener("click", () => { document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true; });
+$("pwToggle").addEventListener("click", () => { const on = $("pw").type === "password"; $("pw").type = on ? "text" : "password"; $("pwToggle").setAttribute("aria-pressed", String(on)); $("pwToggle").querySelector("span").textContent = on ? "隐藏" : "显示"; });
+$("lockBtn").addEventListener("click", () => { try { sessionStorage.removeItem(SESSION); localStorage.removeItem(STORE); } catch (e) {} location.reload(); });
+$("refreshBtn").addEventListener("click", async () => { const b = $("refreshBtn"); b.disabled = true; try { const doc = await unlockRemembered(); if (doc) { S.doc = doc; show(); } } finally { b.disabled = false; } });
+const THEME_KEY = "rz2003-theme", darkMQ = matchMedia("(prefers-color-scheme: dark)");
+const themeNow = () => document.documentElement.dataset.theme || (darkMQ.matches ? "dark" : "light");
+const THEME_ICON = {dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+                    light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" style="fill:#1E5FB3;stroke:#1E5FB3"/><path d="M12 4a8 8 0 0 1 0 16Z" style="fill:#8DB6FF;stroke:none"/></svg>'};
+function themeBtn(){ const d = themeNow() === "dark", b = $("themeBtn"); b.innerHTML = THEME_ICON[d ? "dark" : "light"]; b.setAttribute("aria-pressed", String(d)); b.title = d ? "换成浅色" : "换成蓝色"; b.setAttribute("aria-label", "蓝色模式"); }
+$("themeBtn").addEventListener("click", () => { const t = themeNow() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} themeBtn(); });
+darkMQ.addEventListener("change", themeBtn); themeBtn();
+
+function show(){
+  $("lock").hidden = true; $("app").hidden = false;
+  renderLibs();
+  const w = S.who || {};
+  $("who").hidden = !(w.s && w.s !== "owner");
+  if (w.s && w.s !== "owner") $("who").innerHTML = "访客 <b>" + esc(w.n || "") + "</b>" + (w.x ? " · 密码有效至 " + esc(w.x) : "");
+  $("synced").textContent = "模型价格更新到 " + (S.doc.updated || "");
+  route();
+}
+$("lockForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const pw = $("pw").value.trim(); if (!pw) return;
+  $("goBtn").disabled = true; $("lockMsg").textContent = "正在解密…";
+  try { S.doc = await unlockWithPassword(pw, $("remember").checked); $("lockMsg").textContent = ""; show(); }
+  catch (e) { $("lockMsg").textContent = e.expired ? "这个访问密码已在 " + e.expired + " 到期，请找 Ryan 续期。" : e.gone ? "这个访问密码已停用。" : e.message && e.message.startsWith("http") ? "数据还没准备好，请稍后再试。" : "密码不对，请再试一次。"; }
+  finally { $("goBtn").disabled = false; }
+});
+(async () => {
+  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === "undefined") { $("lockMsg").textContent = "这个浏览器太旧，打不开加密资料，请换用新版 Chrome、Safari 或 Edge。"; return; }
+  try { const doc = await unlockRemembered(); if (doc) { S.doc = doc; show(); return; } } catch (e) {}
+  $("pw").focus();
+})();
+}
+</script>
+</body>
+</html>

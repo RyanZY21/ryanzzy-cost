@@ -1,0 +1,265 @@
+"""Browser tests for the Ryanzzy cost library website (ryantey2003).
+
+Run from the repository root:  python3 -m unittest discover -s tests -v
+Needs:  pip3 install cryptography playwright  &&  python3 -m playwright install chromium
+
+The tests build their own encrypted test data with a test password in a temporary folder; they never read the real data/.
+"""
+import base64
+import functools
+import gzip
+import hashlib
+import http.server
+import json
+import os
+import shutil
+import tempfile
+import threading
+import unittest
+import zipfile
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RT2003 = "ryantey2003"
+PASSWORD = "test-Password-2026"
+GUEST, GUEST_NAME = "tst2-abcd-efgh-jkmn", "测试访客"
+DAYS = ["2026-12-%02d" % d for d in (1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16)]
+DOC = {
+    "generator": RT2003 + "-cost-library", "updated": "2026-12-16", "model": "光伏成本模型",
+    "sites": {"research": "https://ryanzy21.github.io/ryanzzy-research/", "trade": "https://ryanzy21.github.io/ryanzzy-trade/", "cost": "https://ryanzy21.github.io/ryanzzy-cost/"},
+    "products": [{"id": "module", "zh": "组件", "node": "pv:module", "chain": "pv", "hs": ["854143"], "fin": [], "x": "module"},
+                 {"id": "silicon", "zh": "工业硅", "node": "pv:silicon", "chain": "pv", "hs": [], "fin": [], "x": "silicon"},
+                 {"id": "inverter", "zh": "逆变器", "node": "pv:bos", "chain": "pv", "hs": ["850440"], "fin": ["逆变器"], "x": "inverter"}],
+    "inputs": [{"col": "B", "code": "SMM-T-1", "n": "测试多晶硅指数", "u": "元/千克", "last": {"d": "2026-12-16", "v": 35.6}, "smm": "2026-12-16", "p": [[d, 35 + i * 0.05] for i, d in enumerate(DAYS)]},
+               {"col": "C", "code": "SMM-T-2", "n": "测试银浆", "u": "元/千克", "last": {"d": "2026-12-16", "v": 9800}, "smm": "2026-12-14", "held": ["2026-12-15", "2026-12-16"], "p": [[d, 9800] for d in DAYS]}],
+    "segments": [
+        {"k": "silicon", "n": "工业硅", "chain": "pv", "node": "pv:silicon", "products": [
+            {"k": "553", "n": "553# 工业硅成本（测试）", "unit": "元/吨", "src": "SMM", "lead": "测试：月度成本。",
+             "blocks": [{"t": "kpi", "items": [{"n": "全国平均成本", "v": 9355.7, "u": "元/吨", "d": "2026-10", "c5": -0.4, "c5d": "2026-09"}]},
+                        {"t": "line", "n": "553# 平均成本（测试）", "u": "元/吨", "f": "月", "s": [{"n": "全国", "p": [["2026-08", 9400], ["2026-09", 9356.1], ["2026-10", 9355.7]]}]}]}]},
+        {"k": "module", "n": "组件", "chain": "pv", "node": "pv:module", "products": [
+            {"k": "topcon-183", "n": "TOPCon 183 组件（测试）", "unit": "元/W", "src": "模型", "lead": "测试：周度成本指数和日度模型。", "tree": "#/k/183/module",
+             "blocks": [{"t": "kpi", "items": [{"n": "一体化（上周定稿）", "v": 0.699, "u": "元/W", "d": "2026-12-11", "c5": -0.006, "c5d": "2026-12-04"},
+                                               {"n": "一体化（本周估算）", "v": 0.6881, "u": "元/W", "d": "2026-12-16", "live": 1}], "note": "测试说明"},
+                        {"t": "line", "n": "总成本与价格（测试）", "u": "元/W", "f": "日", "s": [{"n": "总成本", "p": [[d, 0.63 - i * 0.001] for i, d in enumerate(DAYS)]},
+                                                                                       {"n": "SMM 价格", "p": [[d, 0.6945] for d in DAYS]}]},
+                        {"t": "break", "n": "结构表（测试）", "u": "元/W", "tabs": [
+                            {"n": "一体化（测试）", "rows": [{"g": "N型183组件", "n": "铝边框（元/W）", "p": "22176.7", "q": 0.0039, "c": 0.0865, "a": 1, "s": "SMM 光伏边框"},
+                                                         {"g": "N型183组件", "n": "焊带（元/W）", "p": "100.07", "q": 0.00033, "c": 0.033, "a": 0, "s": "调研"},
+                                                         {"g": "N型183组件", "n": "单价（含税，元/W）", "c": 0.2615, "k": 1},
+                                                         {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1}]},
+                            {"n": "专业化（测试）", "rows": [{"g": "N型182组件", "n": "接线盒专业化测试", "c": 0.03, "a": 0}]}]},
+                        {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "tabs": [{"n": "日度模型", "rows": [{"n": "电池片", "c": 0.26, "a": 1}, {"n": "人工", "c": 0.02, "a": 0}, {"n": "总成本", "c": 0.28, "b": 1}]}]},
+                        {"t": "fall", "n": "从硅料到组件售价（测试）", "u": "元/W", "steps": [{"n": "硅料", "v": 0.053}, {"n": "硅片利润", "v": -0.031}, {"n": "组件材料与加工", "v": 0.67}], "total": {"n": "组件价格", "v": 0.6945}},
+                        {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试组件A", "999001", 8.0]], "link": {"col": 0, "code": 1}}]}]}]}
+
+
+def b64(x):
+    return base64.b64encode(x).decode()
+
+
+def guest_slot(password, raw, name, last_day):
+    salt, iv = os.urandom(16), os.urandom(12)
+    kek = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 600000, 32)
+    body = json.dumps({"k": b64(raw), "n": name, "x": last_day}, ensure_ascii=False).encode()
+    return {"id": password[:4], "salt": b64(salt), "iv": b64(iv), "w": b64(AESGCM(kek).encrypt(iv, body, None))}
+
+
+def make_data(folder, kid="testkid00001"):
+    """data/ in the format tools/build_cost_lib_ryantey2003.py writes (private repo), with PASSWORD and one guest."""
+    raw, salt, wrap_iv, iv = os.urandom(32), os.urandom(16), os.urandom(12), os.urandom(12)
+    kek = hashlib.pbkdf2_hmac("sha256", PASSWORD.encode(), salt, 600000, 32)
+    key = {"generator": RT2003 + "-research-site", "v": 1, "kid": kid, "kdf": "PBKDF2-SHA256", "iter": 600000,
+           "salt": b64(salt), "wrapIv": b64(wrap_iv), "wrapped": b64(AESGCM(kek).encrypt(wrap_iv, raw, None)),
+           "slots": [guest_slot(GUEST, raw, GUEST_NAME, "2099-12-31")]}
+    plain = json.dumps(DOC, ensure_ascii=False).encode()
+    box = {"generator": RT2003 + "-cost-library", "v": 1, "kid": kid, "iv": b64(iv), "ct": b64(AESGCM(raw).encrypt(iv, gzip.compress(plain), None))}
+    os.makedirs(os.path.join(folder, "data"), exist_ok=True)
+    with open(os.path.join(folder, "data", "key_" + RT2003 + ".json"), "w") as f:
+        json.dump(key, f)
+    with open(os.path.join(folder, "data", "cost_" + RT2003 + ".enc"), "w") as f:
+        json.dump(box, f)
+    return raw
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+class Server:
+    def __init__(self, folder):
+        self.httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(QuietHandler, directory=folder))
+        self.url = "http://127.0.0.1:%d/index.html" % self.httpd.server_address[1]
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+class CostSiteTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        shutil.copy(os.path.join(ROOT, "index.html"), cls.tmp)
+        cls.raw = make_data(cls.tmp)
+        cls.srv = Server(cls.tmp)
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.srv.close()
+        shutil.rmtree(cls.tmp)
+
+    def page(self, width=1440, height=900, ctx=None):
+        p = ctx.new_page() if ctx else self.browser.new_page(viewport={"width": width, "height": height}, accept_downloads=True)
+        p.errors = []
+        p.on("pageerror", lambda e: p.errors.append(str(e)))
+        return p
+
+    def unlock(self, p, password=PASSWORD):
+        p.fill("#pw", password)
+        p.press("#pw", "Enter")
+        p.wait_for_selector("#app:not([hidden])", timeout=15000)
+
+    def test_wrong_password(self):
+        p = self.page(); p.goto(self.srv.url)
+        p.fill("#pw", "wrong-password-xx"); p.press("#pw", "Enter"); p.wait_for_timeout(2500)
+        self.assertIn("密码不对", p.inner_text("#lockMsg"))
+        self.assertTrue(p.is_hidden("#app"))
+        self.assertEqual(p.errors, [])
+
+    def test_home_segments_and_libraries(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        self.assertEqual(p.locator(".rz2003-card[data-seg]").count(), 2)
+        self.assertIn("2026-12-16", p.inner_text("#view"))
+        self.assertIn("1 个 SMM 当天未出价", p.inner_text("#view"))  # SMM-T-2: SMM's last price 12-14, the model 12-16
+        libs = {a.get_attribute("data-lib"): a for a in p.locator("#libs a").all()}
+        self.assertEqual(libs["research"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/")
+        self.assertEqual(libs["trade"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-trade/")
+        self.assertEqual(libs["cost"].get_attribute("aria-current"), "page")
+        self.assertIsNone(libs["research"].get_attribute("target"))  # same tab: the unlocked key comes along
+        self.assertEqual(p.errors, [])
+
+    def test_session_key_survives_reload_and_lock_clears_it(self):
+        ctx = self.browser.new_context()
+        p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
+        saved = json.loads(p.evaluate("sessionStorage.getItem('rz2003-session-key')"))
+        self.assertEqual(saved["kid"], "testkid00001")
+        self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-research-key')"))  # "remember" not ticked
+        p.reload(); p.wait_for_selector("#app:not([hidden])", timeout=15000)
+        p.click("#lockBtn"); p.wait_for_timeout(1500)
+        self.assertTrue(p.is_visible("#lock"))
+        self.assertIsNone(p.evaluate("sessionStorage.getItem('rz2003-session-key')"))
+        ctx.close()
+
+    def test_remembered_key_from_knowledge_site(self):
+        """A key the knowledge library remembered (same origin) opens this site too; a stale kid is dropped."""
+        ctx = self.browser.new_context()
+        p = self.page(ctx=ctx); p.goto(self.srv.url)
+        p.evaluate("k => localStorage.setItem('rz2003-research-key', JSON.stringify({kid: 'testkid00001', k, s: 'owner', n: '', x: ''}))", b64(self.raw))
+        p.reload(); p.wait_for_selector("#app:not([hidden])", timeout=15000)
+        p.evaluate("sessionStorage.clear(); localStorage.setItem('rz2003-research-key', JSON.stringify({kid: 'old', k: 'AAAA', s: 'owner'}))")
+        p.reload(); p.wait_for_timeout(2000)
+        self.assertTrue(p.is_visible("#lock"))
+        self.assertIsNone(p.evaluate("localStorage.getItem('rz2003-research-key')"))
+        ctx.close()
+
+    def test_guest_password(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p, GUEST)
+        self.assertIn(GUEST_NAME, p.inner_text("#who"))
+
+    def test_segment_and_product_pages(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator(".rz2003-card[data-prod]").count(), 1)
+        links = p.inner_html(".rz2003-links")
+        self.assertIn("ryanzzy-research/#/n/pv%3Amodule", links)
+        self.assertIn("ryanzzy-trade/#/p/module", links)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        self.assertEqual(p.get_attribute("[data-ryantey2003=cost-tree]", "href"), "https://ryanzy21.github.io/ryanzzy-research/#/k/183/module")
+        p.goto(self.srv.url + "#/p/module"); p.wait_for_timeout(300)
+        p.click(".rz2003-card[data-prod]"); p.wait_for_timeout(400)
+        self.assertIn("#/p/module/topcon-183", p.url)
+        v = p.inner_text("#view")
+        for t in ("一体化（上周定稿）", "0.6990", "估算", "总成本与价格（测试）", "结构表（测试）", "从硅料到组件售价（测试）"):
+            self.assertIn(t, v)
+        self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
+        self.assertEqual(p.locator(".rz2003-tbl .rz2003-chip.auto").count(), 2)  # 铝边框 + 电池片
+        # tabs: the second structure appears, the first hides
+        self.assertTrue(p.is_hidden("text=接线盒专业化测试"))
+        p.click("[data-tab$=':1']"); self.assertTrue(p.is_visible("text=接线盒专业化测试"))
+        # bars only on the single-unit breakdown
+        self.assertEqual(p.locator("[data-ryantey2003=breakdown]").nth(0).locator("td.bar").count(), 0)
+        self.assertEqual(p.locator("[data-ryantey2003=breakdown]").nth(1).locator("td.bar").count(), 3)
+        # company names link to the knowledge library's financial statements
+        self.assertEqual(p.get_attribute("text=测试组件A", "href"), "https://ryanzy21.github.io/ryanzzy-research/#/f/c/999001")
+        # range buttons redraw the chart
+        p.click("[data-range$=':90']"); self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
+        # the directory opens the segment and marks the product
+        self.assertEqual(p.inner_text(".rz2003-nav a.kid[aria-current=page]"), "TOPCon 183 组件（测试）")
+        self.assertEqual(p.errors, [])
+
+    def test_chart_hover(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        box = p.locator("svg[data-chart]").first.bounding_box()
+        p.mouse.move(box["x"] + box["width"] * 0.98, box["y"] + box["height"] * 0.5); p.wait_for_timeout(100)
+        tip = p.locator(".rz2003-tip").first
+        self.assertTrue(tip.is_visible())
+        self.assertIn("2026-12-16", tip.inner_text())
+
+    def test_excel_export(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        with p.expect_download() as dl:
+            p.click("text=整页导出 Excel")
+        path = dl.value.path()
+        self.assertTrue(dl.value.suggested_filename.endswith("_" + RT2003 + ".xlsx"))
+        z = zipfile.ZipFile(path)
+        wb = z.read("xl/workbook.xml").decode()
+        self.assertIn("说明", wb)
+        self.assertGreaterEqual(wb.count("<sheet "), 6)
+        self.assertIn(RT2003, z.read("docProps/core.xml").decode())
+        p.goto(self.srv.url + "#/i"); p.wait_for_timeout(300)
+        p.click("[data-input='0']"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("#inputChart svg path.ln").count(), 1)
+        self.assertIn("持稳", p.inner_text("#view"))
+
+    def test_product_without_cost_data(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/inverter"); p.wait_for_timeout(300)
+        self.assertIn("还没有成本数据", p.inner_text("#view"))
+        self.assertIn("ryanzzy-research/#/n/pv%3Abos", p.inner_html("#view"))
+        p.goto(self.srv.url + "#/p/module/IND"); p.wait_for_timeout(300)
+        self.assertIn("ryanzzy-trade/#/p/module/IND", p.inner_html("#view"))
+
+    def test_theme_is_shared(self):
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.click("#themeBtn")
+        t = p.evaluate("document.documentElement.dataset.theme")
+        self.assertEqual(p.evaluate("localStorage.getItem('rz2003-theme')"), t)
+
+    def test_phone_layout(self):
+        p = self.page(390, 844); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 391)
+        p.click("#menuBtn"); p.wait_for_timeout(300)
+        self.assertTrue(p.is_visible("#nav"))
+
+    def test_watermark(self):
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+        self.assertGreater(html.count(RT2003), 10)
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        self.assertNotIn(RT2003, p.inner_text("body"))
+
+
+if __name__ == "__main__":
+    unittest.main()
