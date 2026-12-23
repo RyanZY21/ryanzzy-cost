@@ -46,24 +46,27 @@ DOC = {
                         {"t": "line", "n": "利润率", "u": "%", "f": "日", "s": [{"n": "利润率", "p": [[d, -26 + i] for i, d in enumerate(DAYS)]}]},
                         {"t": "break", "n": "成本拆分（非一体化 183，2026-12-16）", "u": "元/片", "bars": 1, "tabs": [{"n": "硅片表", "rows": [
                             {"g": "方棒环节非硅成本", "n": "方棒环节合计", "c": 0.37, "b": 1}, {"g": "方棒环节非硅成本", "n": "电力", "p": "0.33", "q": 0.274, "c": 0.09, "a": 0},
-                            {"g": "汇总", "n": "完全成本", "c": 0.977, "b": 1}, {"g": "汇总", "n": "现金成本", "c": 0.769, "b": 1}]}]},
-                        {"t": "kpi", "n": "日度模型（TOPCon 183 硅片，元/W）", "items": [{"n": "总成本", "v": 0.1307, "u": "元/W", "d": "2026-12-16"}, {"n": "现金成本", "v": 0.1027, "u": "元/W", "d": "2026-12-16"}, {"n": "SMM 价格", "v": 0.1006, "u": "元/W", "d": "2026-12-16"}, {"n": "利润", "v": -0.0301, "u": "元/W", "d": "2026-12-16"}]},
+                            {"g": "", "n": "单片用量（g/片）", "c": 20, "k": 1, "a": 0, "id": "参数!E39", "ed": {"k": "参数!E39", "f": "c", "x0": 20, "e": 1, "yv": 1, "dp": [["硅片!AU9", 0.5], ["硅片!F9", 0.5]], "d": "2026-12-16"}},
+                            {"g": "", "n": "投料", "c": 0.5, "a": 1, "ids": ["硅片!AU9", "参数!E48"]},
+                            {"g": "汇总", "n": "完全成本", "c": 0.977, "b": 1, "id": "硅片!F9"}, {"g": "汇总", "n": "现金成本", "c": 0.769, "b": 1},
+                            {"g": "汇总", "n": "完全成本（含税）", "c": 1.104, "b": 1, "aid": "硅片!F9", "am": 1.13}]}]},
+                        {"t": "kpi", "n": "日度模型（TOPCon 183 硅片，元/W）", "items": [{"n": "总成本", "v": 0.1307, "u": "元/W", "d": "2026-12-16", "smm": {"v": 0.1305, "d": "2026-12-15", "diff": 0.0002}}, {"n": "现金成本", "v": 0.1027, "u": "元/W", "d": "2026-12-16"}, {"n": "SMM 价格", "v": 0.1006, "u": "元/W", "d": "2026-12-16"}, {"n": "利润", "v": -0.0301, "u": "元/W", "d": "2026-12-16"}]},
                         {"t": "line", "n": "TOPCon 183 硅片：总成本与 SMM 价格（日度模型）", "u": "元/W", "f": "日", "s": [{"n": "总成本", "p": [[d, 0.13] for d in DAYS]}, {"n": "SMM 价格", "p": [[d, 0.1] for d in DAYS]}]},
                         {"t": "line", "n": "TOPCon 183 硅片：利润（价格 − 总成本）", "u": "元/W", "f": "日", "s": [{"n": "利润", "p": [[d, -0.03] for d in DAYS]}]},
                         {"t": "break", "n": "成本拆分（TOPCon 183 硅片，2026-12-16）", "u": "元/W", "bars": 1, "tabs": [{"n": "日度模型", "rows": [{"n": "硅料成本", "c": 0.05, "a": 1}, {"n": "硅片总成本", "c": 0.1307, "b": 1}]}]}]}]},
         {"k": "module", "n": "组件", "chain": "pv", "node": "pv:module", "products": [
             {"k": "topcon-183", "n": "TOPCon 183 组件（测试）", "unit": "元/W", "src": "模型", "lead": "测试：周度成本指数和日度模型。", "tree": "#/k/183/module",
-             "blocks": [{"t": "kpi", "items": [{"n": "一体化（上周定稿）", "v": 0.699, "u": "元/W", "d": "2026-12-11", "c5": -0.006, "c5d": "2026-12-04"},
+             "blocks": [{"t": "kpi", "items": [{"n": "一体化（上周）", "v": 0.699, "u": "元/W", "d": "2026-12-11", "c5": -0.006, "c5d": "2026-12-04", "smm": {"v": 0.712, "d": "2026-12-11", "diff": -0.013}},
                                                {"n": "一体化（本周估算）", "v": 0.6881, "u": "元/W", "d": "2026-12-16", "live": 1, "id": "工作表10!N3", "cash": 0.6237}], "note": "测试说明"},
                         {"t": "line", "n": "总成本与价格（测试）", "u": "元/W", "f": "日", "s": [{"n": "总成本", "p": [[d, 0.63 - i * 0.001] for i, d in enumerate(DAYS)]},
                                                                                        {"n": "SMM 价格", "p": [[d, 0.6945] for d in DAYS]}]},
                         {"t": "break", "n": "结构表（测试）", "u": "元/W", "tabs": [
                             {"n": "一体化（测试）", "rows": [{"g": "N型183组件", "n": "铝边框（元/W）", "p": "22176.7", "q": 0.0039, "c": 0.0865, "a": 1, "s": "SMM 光伏边框", "id": "工作表9!F48",
                                                           "ed": {"k": "工作表9!E48", "f": "q", "x0": 0.0039, "e": 1, "yv": 0.0865, "dp": [["工作表9!F48", 1.0], ["工作表9!F59", 1.0], ["工作表10!N3", 1.0]]}},
-                                                         {"g": "BC电池片", "n": "主栅银（元/W）", "p": "10596.4", "q": 24.55, "c": 0.0264, "a": 0, "id": "工作表6!F34",
-                                                          "ed": {"k": "工作表6!E34", "f": "q", "x0": 24.55, "e": 1, "yv": 0.0264, "dp": [["工作表6!F34", 1.0]]}},
-                                                         {"g": "BC电池片", "n": "副栅银（元/W）", "p": "9293.5", "q": 52.6, "c": 0.0496, "a": 0, "id": "工作表6!F35",
-                                                          "ed": {"k": "工作表6!E35", "f": "q", "x0": 52.6, "e": 1, "yv": 0.0496, "dp": [["工作表6!F35", 1.0]]}},
+                                                         {"g": "BC电池片", "n": "主栅银（元/W）", "p": "10596.4", "q": 30, "c": 0.0264, "a": 0, "id": "工作表6!F34",
+                                                          "ed": {"k": "工作表6!E34", "f": "q", "x0": 30, "e": 1, "yv": 0.0264, "dp": [["工作表6!F34", 1.0]]}},
+                                                         {"g": "BC电池片", "n": "副栅银（元/W）", "p": "9293.5", "q": 70, "c": 0.0496, "a": 0, "id": "工作表6!F35",
+                                                          "ed": {"k": "工作表6!E35", "f": "q", "x0": 70, "e": 1, "yv": 0.0496, "dp": [["工作表6!F35", 1.0]]}},
                                                          {"g": "N型183组件", "n": "焊带（元/W）", "p": "100.07", "q": 0.00033, "c": 0.033, "a": 0, "s": "调研"},
                                                          {"g": "N型183组件", "n": "单价（含税，元/W）", "c": 0.2615, "k": 1},
                                                          {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1, "id": "工作表9!F59"},
@@ -71,7 +74,7 @@ DOC = {
                             {"n": "专业化（测试）", "rows": [{"g": "N型182组件", "n": "接线盒专业化测试", "c": 0.03, "a": 0}]}]},
                         {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "dl": "较 2026-12-15", "tabs": [{"n": "日度模型", "rows": [
                             {"n": "电池片", "c": 0.26, "a": 1, "d": 0.002}, {"n": "人工", "c": 0.02, "a": 0, "d": 0.0}, {"n": "银浆", "c": 0.08, "a": 1, "d": -0.001}, {"n": "总成本", "c": 0.36, "b": 1, "d": 0.001}]}]},
-                        {"t": "table", "n": "本周编辑栏用的价格（测试）", "cols": ["价格", "本周", "上周定稿", "变化", "来源"], "chg": [3],
+                        {"t": "table", "n": "本周编辑栏用的价格（测试）", "cols": ["价格", "本周", "上周", "变化", "来源"], "chg": [3],
                          "rows": [["测试硅料", 35.6, 35.95, -0.35, "SMM"], ["测试电价", 0.4, 0.4, 0.0, "手填"], ["测试银浆", 9809, 9500, 309, "SMM"]]},
                         {"t": "fall", "n": "从硅料到组件售价（测试）", "u": "元/W", "steps": [{"n": "硅料", "v": 0.053}, {"n": "硅片利润", "v": -0.031}, {"n": "组件材料与加工", "v": 0.67}], "total": {"n": "组件价格", "v": 0.6945}},
                         {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试组件A", "999001", 8.0]], "link": {"col": 0, "code": 1}}]}]}]}
@@ -187,7 +190,7 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(p.locator("#view tbody[data-seg]").count(), 3)   # home is one cost sheet, grouped by segment
         self.assertIn("2026-12-16", p.inner_text("#view"))
         # one line per product: cost, cash cost, SMM price, profit and profit ÷ cost, from the daily model where there is one
-        self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:7], ["0.1307", "0.1027", "0.1006", "-0.0301", "-23.0%", "元/W"])
+        self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:8], ["0.1307", "0.1027", "0.1305", "0.1006", "-0.0301", "-23.0%", "元/W"])
         self.assertIn("一体化 · 本周估算", p.inner_text("#view tr[data-prod=topcon-183]"))
         # this library's own look: the seal, the tab icon, its colour on the sidebar and the switcher
         self.assertEqual(p.inner_text("[data-ryantey2003=sign]").replace("\n", ""), "成成本库")
@@ -244,7 +247,7 @@ class CostSiteTest(unittest.TestCase):
         self.assertIn("#/p/module/topcon-183", p.url)
         v = p.inner_text("#view")
         # key numbers first (a week's estimate and last week's final figure share one card), one chart, the cost details, the rest folded
-        for t in ("本周估算", "上周定稿 0.6990", "现金成本 0.6237", "总成本与价格", "成本细则", "从硅料到组件售价（测试）"):
+        for t in ("本周估算", "上周 0.6990", "SMM 发布 0.7120（2026-12-11），模型低 0.0130", "现金成本 0.6237", "总成本与价格", "成本细则", "从硅料到组件售价（测试）"):
             self.assertIn(t, v)
         self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
         self.assertEqual(p.locator(".rz2003-tbl .rz2003-chip.auto").count(), 3)  # 铝边框 + 电池片 + 银浆
@@ -285,13 +288,16 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(p.locator("svg[data-chart] circle.ed:visible").count(), 3)   # a dot only at each line's end
         # cost blue, SMM price orange, cash cost green, in every chart
         self.assertEqual(p.evaluate("[...document.querySelectorAll('svg[data-chart] path.ln')].map(x => x.style.stroke)")[:3], ["var(--c1)", "var(--c2)", "var(--c3)"])
-        self.assertEqual(p.inner_text("tr.key:visible td:first-child"), "完全成本"); self.assertEqual(p.inner_text("tr.cash:visible td:first-child"), "现金成本")
+        self.assertEqual(p.locator("tr.key:visible td:first-child").all_inner_texts(), ["完全成本", "完全成本（含税）"]); self.assertEqual(p.inner_text("tr.cash:visible td:first-child"), "现金成本")
         self.assertEqual(p.locator("tr.gh:visible").count(), 1); self.assertNotIn("方棒环节非硅成本", p.inner_text("#view"))  # the subtotal is the heading
         p.click("[data-ctab$=':1']"); p.wait_for_timeout(200)
         self.assertEqual(p.locator("svg[data-chart] text.el:visible").all_text_contents(), ["-15.0"])
         p.click("[data-view$=':day']"); p.wait_for_timeout(200)
         self.assertEqual(vis(".rz2003-kpi .v")[0], "0.1307元/W"); self.assertEqual(vis("[data-ctab]"), ["总成本与 SMM 价格", "利润"])
+        self.assertEqual(vis("[data-ryantey2003=smm]"), ["SMM 发布 0.1305（2026-12-15），和模型一样"])   # within 0.0005
         self.assertEqual(p.inner_text("tr.key:visible td:first-child"), "硅片总成本")
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(200)   # the overview has SMM's figure next to the cost
+        self.assertEqual([p.locator('[data-prod="%s"] td' % k).nth(3).inner_text() for k in ("n-183", "topcon-183")], ["0.1305", "0.7120"])
         self.assertEqual(p.errors, [])
 
     def test_edit_consumption(self):
@@ -311,8 +317,10 @@ class CostSiteTest(unittest.TestCase):
             if req.headers.get("authorization") != "Bearer 9999999999.t":
                 return route.fulfill(status=401, headers=h, body="{}")
             if req.method == "POST":
-                for k, v in json.loads(req.post_data)["set"].items():
+                put = {k: v for k, v in json.loads(req.post_data)["set"].items() if v["v"] < 1e6}   # the Worker refuses some
+                for k, v in put.items():
                     store["edits"][k] = dict(v, t="2026-12-23T04:%02d:00.000Z" % len(calls))
+                return route.fulfill(status=200, headers=h, body=json.dumps(dict(store, saved=list(put))))
             return route.fulfill(status=200, headers=h, body=json.dumps(store))
 
         ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
@@ -326,7 +334,7 @@ class CostSiteTest(unittest.TestCase):
         p.fill("#edPw", "admin-pw"); p.press("#edPw", "Enter"); p.wait_for_timeout(400)
         self.assertEqual(p.locator("input.rz2003-ed").count(), 3)
         self.assertIn("主栅约占 30%", p.inner_text("tr.hint"))
-        self.assertIn("合计 77.15 mg/片，主栅占 32%", p.inner_text("tr.hint"))
+        self.assertIn("合计 100.0 mg/片，主栅占 30%", p.inner_text("tr.hint"))
         box = p.locator('input.rz2003-ed[data-ek="工作表9!E48"]'); box.fill("0.0042"); box.press("Enter"); p.wait_for_timeout(500)
         # Δ = 0.0865 × (0.0042 / 0.0039 − 1) = 0.006654: the row, the total and the week's estimate all move by it
         self.assertEqual(est().replace("元/W", ""), "0.6948")
@@ -338,9 +346,22 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(store["edits"]["工作表9!E48"]["v"], 0.0042)
         self.assertEqual(store["edits"]["工作表9!E48"]["was"], 0.0039)
         self.assertIn(":", p.inner_text("#edState"))
+        # a wafer-model input (「参数」): the item, the full cost and the full cost with VAT move together
+        p.goto(self.srv.url + "#/p/wafer/n-183"); p.wait_for_timeout(300)
+        box = p.locator('input.rz2003-ed[data-ek="参数!E39"]'); box.fill("22"); box.press("Enter"); p.wait_for_timeout(400)   # +10% → +0.05 元/片
+        cv = lambda n: p.locator("tr", has=p.locator("td:first-child", has_text=n)).locator("td.cv:visible").first.inner_text()
+        self.assertEqual([cv("投料"), p.locator("tr.key td.cv:visible").nth(0).inner_text(), p.locator("tr.key td.cv:visible").nth(1).inner_text()], ["0.5500", "1.027", "1.161"])
+        self.assertEqual((store["edits"]["参数!E39"]["v"], store["edits"]["参数!E39"]["d"]), (22, "2026-12-16"))
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
         # bad input is refused and nothing is saved
         n = len(calls); box = p.locator('input.rz2003-ed[data-ek="工作表6!E34"]'); box.fill("abc"); box.press("Enter"); p.wait_for_timeout(300)
         self.assertIn("大于 0", p.inner_text("#edState")); self.assertEqual(len(calls), n)
+        box = p.locator('input.rz2003-ed[data-ek="工作表6!E34"]'); box.fill("0"); box.press("Enter"); p.wait_for_timeout(300)
+        self.assertIn("大于 0", p.inner_text("#edState")); self.assertEqual(len(calls), n)
+        # the server refuses one: said on the page, the old number is back, nothing is shown as edited
+        box = p.locator('input.rz2003-ed[data-ek="工作表6!E34"]'); box.fill("2000000"); box.press("Enter"); p.wait_for_timeout(500)
+        self.assertIn("没保存上", p.inner_text("#edState")); self.assertNotIn("工作表6!E34", store["edits"])
+        self.assertEqual(p.locator('input.rz2003-ed[data-ek="工作表6!E34"]').input_value(), "30")
         # back from the cloud after a reload, shown without editing mode
         p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(600)
         self.assertEqual(est().replace("元/W", ""), "0.6948")
