@@ -39,6 +39,18 @@ DOC = {
             {"k": "553", "n": "553# 工业硅成本（测试）", "unit": "元/吨", "src": "SMM", "lead": "测试：月度成本。",
              "blocks": [{"t": "kpi", "items": [{"n": "全国平均成本", "v": 9355.7, "u": "元/吨", "d": "2026-10", "c5": -0.4, "c5d": "2026-09"}]},
                         {"t": "line", "n": "553# 平均成本（测试）", "u": "元/吨", "f": "月", "s": [{"n": "全国", "p": [["2026-08", 9400], ["2026-09", 9356.1], ["2026-10", 9355.7]]}]}]}]},
+        {"k": "wafer", "n": "硅片", "chain": "pv", "node": "pv:wafer", "products": [
+            {"k": "n-183", "n": "N型 183 硅片（测试）", "unit": "元/片", "src": "模型", "lead": "测试",
+             "blocks": [{"t": "kpi", "items": [{"n": "完全成本", "v": 0.977, "u": "元/片", "d": "2026-12-16"}, {"n": "现金成本", "v": 0.769, "u": "元/片", "d": "2026-12-16"}]},
+                        {"t": "line", "n": "完全成本与售价（183，元/片）", "u": "元/片", "f": "日", "s": [{"n": "完全成本", "p": [[d, 0.98 - i * 0.001] for i, d in enumerate(DAYS)]}, {"n": "SMM 售价（不含税）", "p": [[d, 0.72] for d in DAYS]}, {"n": "现金成本", "p": [[d, 0.77] for d in DAYS]}]},
+                        {"t": "line", "n": "利润率", "u": "%", "f": "日", "s": [{"n": "利润率", "p": [[d, -26 + i] for i, d in enumerate(DAYS)]}]},
+                        {"t": "break", "n": "成本拆分（非一体化 183，2026-12-16）", "u": "元/片", "bars": 1, "tabs": [{"n": "硅片表", "rows": [
+                            {"g": "方棒环节非硅成本", "n": "方棒环节合计", "c": 0.37, "b": 1}, {"g": "方棒环节非硅成本", "n": "电力", "p": "0.33", "q": 0.274, "c": 0.09, "a": 0},
+                            {"g": "汇总", "n": "完全成本", "c": 0.977, "b": 1}, {"g": "汇总", "n": "现金成本", "c": 0.769, "b": 1}]}]},
+                        {"t": "kpi", "n": "日度模型（TOPCon 183 硅片，元/W）", "items": [{"n": "总成本", "v": 0.1307, "u": "元/W", "d": "2026-12-16"}, {"n": "现金成本", "v": 0.1027, "u": "元/W", "d": "2026-12-16"}, {"n": "SMM 价格", "v": 0.1006, "u": "元/W", "d": "2026-12-16"}, {"n": "利润", "v": -0.0301, "u": "元/W", "d": "2026-12-16"}]},
+                        {"t": "line", "n": "TOPCon 183 硅片：总成本与 SMM 价格（日度模型）", "u": "元/W", "f": "日", "s": [{"n": "总成本", "p": [[d, 0.13] for d in DAYS]}, {"n": "SMM 价格", "p": [[d, 0.1] for d in DAYS]}]},
+                        {"t": "line", "n": "TOPCon 183 硅片：利润（价格 − 总成本）", "u": "元/W", "f": "日", "s": [{"n": "利润", "p": [[d, -0.03] for d in DAYS]}]},
+                        {"t": "break", "n": "成本拆分（TOPCon 183 硅片，2026-12-16）", "u": "元/W", "bars": 1, "tabs": [{"n": "日度模型", "rows": [{"n": "硅料成本", "c": 0.05, "a": 1}, {"n": "硅片总成本", "c": 0.1307, "b": 1}]}]}]}]},
         {"k": "module", "n": "组件", "chain": "pv", "node": "pv:module", "products": [
             {"k": "topcon-183", "n": "TOPCon 183 组件（测试）", "unit": "元/W", "src": "模型", "lead": "测试：周度成本指数和日度模型。", "tree": "#/k/183/module",
              "blocks": [{"t": "kpi", "items": [{"n": "一体化（上周定稿）", "v": 0.699, "u": "元/W", "d": "2026-12-11", "c5": -0.006, "c5d": "2026-12-04"},
@@ -172,8 +184,16 @@ class CostSiteTest(unittest.TestCase):
 
     def test_home_segments_and_libraries(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
-        self.assertEqual(p.locator(".rz2003-card[data-seg]").count(), 2)
+        self.assertEqual(p.locator("#view tbody[data-seg]").count(), 3)   # home is one cost sheet, grouped by segment
         self.assertIn("2026-12-16", p.inner_text("#view"))
+        # one line per product: cost, cash cost, SMM price, profit and profit ÷ cost, from the daily model where there is one
+        self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:7], ["0.1307", "0.1027", "0.1006", "-0.0301", "-23.0%", "元/W"])
+        self.assertIn("一体化 · 本周估算", p.inner_text("#view tr[data-prod=topcon-183]"))
+        # this library's own look: the seal, the tab icon, its colour on the sidebar and the switcher
+        self.assertEqual(p.inner_text("[data-ryantey2003=sign]").replace("\n", ""), "成成本库")
+        self.assertIn("%E6%88%90", p.get_attribute("link[rel=icon]", "href"))
+        self.assertTrue(p.title().startswith("成本库"))
+        self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('#side')).backgroundColor"), "rgb(59, 36, 20)")
         self.assertIn("1 个 SMM 当天未出价", p.inner_text("#view"))  # SMM-T-2: SMM's last price 12-14, the model 12-16
         libs = {a.get_attribute("data-lib"): a for a in p.locator("#libs a").all()}
         self.assertEqual(libs["research"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/")
@@ -213,17 +233,18 @@ class CostSiteTest(unittest.TestCase):
     def test_segment_and_product_pages(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/module"); p.wait_for_timeout(300)
-        self.assertEqual(p.locator(".rz2003-card[data-prod]").count(), 1)
+        self.assertEqual(p.locator("#view tr[data-prod]").count(), 1)
         links = p.inner_html(".rz2003-links")
         self.assertIn("ryanzzy-research/#/n/pv%3Amodule", links)
         self.assertIn("ryanzzy-trade/#/p/module", links)
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
         self.assertEqual(p.get_attribute("[data-ryantey2003=cost-tree]", "href"), "https://ryanzy21.github.io/ryanzzy-research/#/k/183/module")
         p.goto(self.srv.url + "#/p/module"); p.wait_for_timeout(300)
-        p.click(".rz2003-card[data-prod]"); p.wait_for_timeout(400)
+        p.click("#view tr[data-prod] a"); p.wait_for_timeout(400)
         self.assertIn("#/p/module/topcon-183", p.url)
         v = p.inner_text("#view")
-        for t in ("一体化（上周定稿）", "0.6990", "估算", "现金成本 0.6237", "总成本与价格（测试）", "结构表（测试）", "从硅料到组件售价（测试）"):
+        # key numbers first (a week's estimate and last week's final figure share one card), one chart, the cost details, the rest folded
+        for t in ("本周估算", "上周定稿 0.6990", "现金成本 0.6237", "总成本与价格", "成本细则", "从硅料到组件售价（测试）"):
             self.assertIn(t, v)
         self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
         self.assertEqual(p.locator(".rz2003-tbl .rz2003-chip.auto").count(), 3)  # 铝边框 + 电池片 + 银浆
@@ -248,6 +269,29 @@ class CostSiteTest(unittest.TestCase):
         p.click("[data-range$=':90']"); self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
         # the directory opens the segment and marks the product
         self.assertEqual(p.inner_text(".rz2003-nav a.kid[aria-current=page]"), "TOPCon 183 组件（测试）")
+        self.assertEqual(p.errors, [])
+
+    def test_views_chart_tabs_and_marked_rows(self):
+        """ryantey2003 · a product with a sheet per wafer and a daily model per W shows one at a time; charts are tabs;
+        the full cost row is the darkest, cash cost next; lines end in their name and latest value"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/wafer/n-183"); p.wait_for_timeout(300)
+        self.assertEqual([x.replace("\n", "") for x in p.locator("[data-view]").all_inner_texts()], ["硅片表元/片", "日度模型元/W"])
+        vis = lambda sel: [x.inner_text() for x in p.locator(sel).all() if x.is_visible()]
+        self.assertEqual(vis(".rz2003-kpi .v"), ["0.9770元/片", "0.7690元/片"])
+        self.assertEqual(vis("[data-ctab]"), ["完全成本与售价", "利润率"])
+        self.assertEqual(p.locator("svg[data-chart]:visible").count(), 1)
+        self.assertEqual(p.locator("svg[data-chart] text.el:visible").all_text_contents(), ["完全成本 0.9690", "现金成本 0.7700", "SMM 售价（不含税） 0.7200"])
+        self.assertEqual(p.locator("svg[data-chart] circle.ed:visible").count(), 3)   # a dot only at each line's end
+        # cost blue, SMM price orange, cash cost green, in every chart
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('svg[data-chart] path.ln')].map(x => x.style.stroke)")[:3], ["var(--c1)", "var(--c2)", "var(--c3)"])
+        self.assertEqual(p.inner_text("tr.key:visible td:first-child"), "完全成本"); self.assertEqual(p.inner_text("tr.cash:visible td:first-child"), "现金成本")
+        self.assertEqual(p.locator("tr.gh:visible").count(), 1); self.assertNotIn("方棒环节非硅成本", p.inner_text("#view"))  # the subtotal is the heading
+        p.click("[data-ctab$=':1']"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("svg[data-chart] text.el:visible").all_text_contents(), ["-15.0"])
+        p.click("[data-view$=':day']"); p.wait_for_timeout(200)
+        self.assertEqual(vis(".rz2003-kpi .v")[0], "0.1307元/W"); self.assertEqual(vis("[data-ctab]"), ["总成本与 SMM 价格", "利润"])
+        self.assertEqual(p.inner_text("tr.key:visible td:first-child"), "硅片总成本")
         self.assertEqual(p.errors, [])
 
     def test_edit_consumption(self):
@@ -275,7 +319,7 @@ class CostSiteTest(unittest.TestCase):
         ctx.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)
         p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
-        est = lambda: p.locator(".rz2003-kpi").nth(1).locator(".v").inner_text()
+        est = lambda: p.locator(".rz2003-kpi").nth(0).locator(".v").inner_text()
         self.assertEqual(p.locator("input.rz2003-ed").count(), 0)
         p.click("[data-edit]"); p.fill("#edPw", "wrong"); p.press("#edPw", "Enter"); p.wait_for_timeout(300)
         self.assertIn("管理密码不对", p.inner_text("#edState"))
@@ -286,7 +330,7 @@ class CostSiteTest(unittest.TestCase):
         box = p.locator('input.rz2003-ed[data-ek="工作表9!E48"]'); box.fill("0.0042"); box.press("Enter"); p.wait_for_timeout(500)
         # Δ = 0.0865 × (0.0042 / 0.0039 − 1) = 0.006654: the row, the total and the week's estimate all move by it
         self.assertEqual(est().replace("元/W", ""), "0.6948")
-        self.assertIn("现金成本 0.6304", p.locator(".rz2003-kpi").nth(1).inner_text())   # cash moves with the full cost
+        self.assertIn("现金成本 0.6304", p.locator(".rz2003-kpi").nth(0).inner_text())   # cash moves with the full cost
         self.assertIn("0.6267", p.locator("[data-ryantey2003=breakdown]").first.inner_text())
         self.assertIn("已改 · 原 0.0039", p.inner_text("tr.ed"))
         self.assertIn("0.6967", p.locator("[data-ryantey2003=breakdown]").first.inner_text())
