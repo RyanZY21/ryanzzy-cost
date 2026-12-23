@@ -26,14 +26,44 @@ RT2003 = "ryantey2003"
 PASSWORD = "test-Password-2026"
 GUEST, GUEST_NAME = "tst2-abcd-efgh-jkmn", "测试访客"
 DAYS = ["2026-12-%02d" % d for d in (1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16)]
+
+
+def bom_product():
+    """A bill of materials (invented numbers): 1,000 Wh a set, one item that follows SMM, two with a price of their own."""
+    u, dp = "元/Wh 不含税", lambda *x: [["储能!" + i, 1] for i in x] + [["储能!GAP", -1]]
+    ed = lambda k, f, x0, yv, ids, **more: dict({"k": "储能!" + k, "f": f, "x0": x0, "e": 1, "yv": yv, "m": "储能!" + ids[0], "dp": dp(*ids), "d": "2026-12-11"}, **more)
+    kp = lambda n, v, i, **more: dict({"n": n, "v": v, "u": u, "d": "2026-12-11", "id": "储能!" + i, "c5": -0.01, "c5d": "2026-12-04"}, **more)
+    box, cab = ["C2", "G1", "DC"], ["C3", "G2", "DC", "S1"]
+    rows = [{"g": "电池", "n": "电池合计", "c": 0.6, "d": -0.01, "b": 1, "id": "储能!G1"},
+            {"g": "电池", "n": "测试电芯", "p": 0.5, "q": 1000, "qu": "Wh", "c": 0.5, "d": -0.01, "a": 1, "id": "储能!C1", "pid": "储能!PP1", "s": "SMM 测试电芯价 ÷ 1.13"},
+            {"g": "电池", "n": "价格系数（测试）", "c": 1, "k": 1, "ed": ed("K1", "c", 1, 0.5, ["C1", "G1", "DC"], lim=[0.1, 10], px=["储能!PP1", 0.5])},
+            {"g": "电池", "n": "测试箱体", "p": 50, "q": 2, "qu": "件", "c": 0.1, "d": 0, "a": 0, "id": "储能!C2", "ed": ed("Q2", "q", 2, 0.1, box), "ep": ed("P2", "p", 50, 0.1, box)},
+            {"g": "舱体", "n": "舱体合计", "c": 0.0002, "d": 0, "b": 1, "id": "储能!G2"},
+            {"g": "舱体", "n": "其中：测试小计（1 项）", "c": 0.0002, "d": 0, "k": 1, "m": 1, "id": "储能!S1"},
+            {"g": "舱体", "n": "测试标签", "p": 0.2, "q": 1, "qu": "套", "c": 0.0002, "d": 0, "a": 0, "id": "储能!C3", "ed": ed("Q3", "q", 1, 0.0002, cab), "ep": ed("P3", "p", 0.2, 0.0002, cab)},
+            {"g": "汇总", "n": "直流侧总成本（设备材料）", "c": 0.6002, "d": -0.01, "b": 1, "id": "储能!DC"},
+            {"g": "汇总", "n": "折含税（× 1.13）", "c": 0.678226, "k": 1, "aid": "储能!DC", "am": 1.13}]
+    first = [{"g": "电池", "n": "电池合计", "c": 0.7, "b": 1}, {"g": "电池", "n": "测试电芯", "p": 0.6, "q": 1000, "qu": "Wh", "c": 0.6, "a": 1, "s": "测试规格"},
+             {"g": "汇总", "n": "直流侧总成本（设备材料）", "c": 0.7, "b": 1}]
+    head = {"ph": "单价（元）", "qh": "数量", "m": 1000, "mh": "每套（元）"}
+    return {"k": "bom", "n": "测试直流舱", "unit": u, "src": "模型", "blocks": [
+        {"t": "kpi", "items": [kp("直流侧总成本（设备材料）", 0.6002, "DC", tax=1.13), {"n": "SMM 价格（测试直流舱）", "v": 0.6005, "u": u, "d": "2026-12-11", "tax": 1.13}, kp("价格 − 设备材料成本", 0.0003, "GAP", np=1)]},
+        {"t": "line", "n": "成本和价格（测试）", "u": u, "f": "周", "s": [{"n": "直流侧总成本", "p": [["2026-12-04", 0.6102], ["2026-12-11", 0.6002]]}]},
+        {"t": "break", "n": "成本拆分（测试，2026-12-11）", "u": u, "bars": 1, "dl": "较 2026-12-04", "tabs": [
+            dict({"n": "最新（测试）", "rows": rows, "fold": "t"}, **head), dict({"n": "原表（测试）", "rows": first, "fold": "t0", "plain": 1, "sh": "规格"}, **head)]}]}
+
+
+BOM_PRODUCT = bom_product()
 DOC = {
     "generator": RT2003 + "-cost-library", "updated": "2026-12-16", "model": "光伏成本模型", "applied": {"工作表6!E35": "2026-12-23T03:00:00.000Z"},
     "sites": {"research": "https://ryanzy21.github.io/ryanzzy-research/", "trade": "https://ryanzy21.github.io/ryanzzy-trade/", "cost": "https://ryanzy21.github.io/ryanzzy-cost/"},
     "products": [{"id": "module", "zh": "组件", "node": "pv:module", "chain": "pv", "hs": ["854143"], "fin": [], "x": "module"},
                  {"id": "silicon", "zh": "工业硅", "node": "pv:silicon", "chain": "pv", "hs": [], "fin": [], "x": "silicon"},
-                 {"id": "inverter", "zh": "逆变器", "node": "pv:bos", "chain": "pv", "hs": ["850440"], "fin": ["逆变器"], "x": "inverter"}],
+                 {"id": "inverter", "zh": "逆变器", "node": "pv:bos", "chain": "pv", "hs": ["850440"], "fin": ["逆变器"], "x": "inverter"},
+                 {"id": "system", "zh": "储能系统", "node": "ess:system", "chain": "ess", "hs": [], "fin": [], "x": "", "trade": False}],
     "inputs": [{"col": "B", "code": "SMM-T-1", "n": "测试多晶硅指数", "u": "元/千克", "last": {"d": "2026-12-16", "v": 35.6}, "smm": "2026-12-16", "p": [[d, 35 + i * 0.05] for i, d in enumerate(DAYS)]},
-               {"col": "C", "code": "SMM-T-2", "n": "测试银浆", "u": "元/千克", "last": {"d": "2026-12-16", "v": 9800}, "smm": "2026-12-14", "held": ["2026-12-15", "2026-12-16"], "p": [[d, 9800] for d in DAYS]}],
+               {"col": "C", "code": "SMM-T-2", "n": "测试银浆", "u": "元/千克", "last": {"d": "2026-12-16", "v": 9800}, "smm": "2026-12-14", "held": ["2026-12-15", "2026-12-16"], "p": [[d, 9800] for d in DAYS]},
+               {"code": "SMM-T-3", "n": "测试周价", "u": "元/Wh", "last": {"d": "2026-12-11", "v": 0.34}, "smm": "2026-12-11", "p": [["2026-11-%02d" % d, 0.4] for d in (6, 13, 20, 27)] + [["2026-12-04", 0.35], ["2026-12-11", 0.34]]}],
     "segments": [
         {"k": "silicon", "n": "工业硅", "chain": "pv", "node": "pv:silicon", "products": [
             {"k": "553", "n": "553# 工业硅成本（测试）", "unit": "元/吨", "src": "SMM", "lead": "测试：月度成本。",
@@ -77,7 +107,8 @@ DOC = {
                         {"t": "table", "n": "本周编辑栏用的价格（测试）", "cols": ["价格", "本周", "上周", "变化", "来源"], "chg": [3],
                          "rows": [["测试硅料", 35.6, 35.95, -0.35, "SMM"], ["测试电价", 0.4, 0.4, 0.0, "手填"], ["测试银浆", 9809, 9500, 309, "SMM"]]},
                         {"t": "fall", "n": "从硅料到组件售价（测试）", "u": "元/W", "steps": [{"n": "硅料", "v": 0.053}, {"n": "硅片利润", "v": -0.031}, {"n": "组件材料与加工", "v": 0.67}], "total": {"n": "组件价格", "v": 0.6945}},
-                        {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试组件A", "999001", 8.0]], "link": {"col": 0, "code": 1}}]}]}]}
+                        {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试组件A", "999001", 8.0]], "link": {"col": 0, "code": 1}}]}]},
+        {"k": "system", "n": "储能系统", "chain": "ess", "node": "ess:system", "products": [BOM_PRODUCT]}]}
 
 
 def b64(x):
@@ -187,7 +218,7 @@ class CostSiteTest(unittest.TestCase):
 
     def test_home_segments_and_libraries(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
-        self.assertEqual(p.locator("#view tbody[data-seg]").count(), 3)   # home is one cost sheet, grouped by segment
+        self.assertEqual(p.locator("#view tbody[data-seg]").count(), 4)   # home is one cost sheet, grouped by segment
         self.assertIn("2026-12-16", p.inner_text("#view"))
         # one line per product: cost, cash cost, SMM price, profit and profit ÷ cost, from the daily model where there is one
         self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:8], ["0.1307", "0.1027", "0.1305", "0.1006", "-0.0301", "-23.0%", "元/W"])
@@ -300,12 +331,10 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual([p.locator('[data-prod="%s"] td' % k).nth(3).inner_text() for k in ("n-183", "topcon-183")], ["0.1305", "0.7120"])
         self.assertEqual(p.errors, [])
 
-    def test_edit_consumption(self):
-        """ryantey2003 · Ryan (only on his own login) changes a 单耗 on the page: it is saved through the Worker
-        (mocked here), the row, its subtotal and the week's estimate move at once, a reload brings it back from the
-        cloud, 撤销 sets the model's number back, and a guest sees no editing at all."""
-        # an edit the model already has (written at or after its time: DOC["applied"]) is not shown as pending
-        store, calls = {"edits": {"工作表6!E35": {"v": 50, "t": "2026-12-23T03:00:00.000Z"}}}, []
+    @staticmethod
+    def cloud(edits):
+        """A stand-in for the Worker that keeps the edits: (route handler, its store, the calls it got)."""
+        store, calls = {"edits": dict(edits)}, []
 
         def api(route):
             req = route.request
@@ -322,7 +351,79 @@ class CostSiteTest(unittest.TestCase):
                     store["edits"][k] = dict(v, t="2026-12-23T04:%02d:00.000Z" % len(calls))
                 return route.fulfill(status=200, headers=h, body=json.dumps(dict(store, saved=list(put))))
             return route.fulfill(status=200, headers=h, body=json.dumps(store))
+        return api, store, calls
 
+    def test_bill_of_materials(self):
+        """ryantey2003 · a storage system: groups folded to subtotals, cost per set and share, the figure with VAT; Ryan
+        changes a price, a quantity and the factor on an SMM price, and every total follows exactly."""
+        api, store, calls = self.cloud({})
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+        ctx.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)
+        p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/system/bom"); p.wait_for_timeout(300)
+        kpi = lambda i: p.locator(".rz2003-kpi").nth(i).inner_text()
+        row = lambda n: p.locator("tr:visible", has=p.locator("td:first-child", has_text=n)).first
+        cells = lambda n: [x.strip() for x in row(n).locator("td").all_inner_texts()]
+        self.assertIn("0.6002", kpi(0)); self.assertIn("含税 0.6782", kpi(0)); self.assertIn("0.0003", kpi(2)); self.assertNotIn("\n含税", kpi(2))
+        self.assertEqual(p.locator("#view a[data-lib=trade]").count(), 0)   # the trade library has no page for a storage system
+        self.assertEqual(p.locator("tr.sub:visible").count(), 0)
+        self.assertEqual(cells("电池合计")[3:6], ["0.6000", "600", "▼0.0100"]); self.assertIn("100%", cells("电池合计")[6]); self.assertIn("含 SMM 自动", cells("电池合计")[7])
+        p.click("[data-foldg='t:电池']"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 3)
+        self.assertEqual(p.get_attribute("[data-foldg='t:电池']", "aria-expanded"), "true")
+        p.click("[data-foldall]"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 5)
+        self.assertEqual(cells("测试标签")[1:5], ["0.2", "1套", "0.00020", "0"])
+        self.assertEqual(cells("其中：测试小计")[3:5], ["0.00020", "0"]); self.assertEqual(cells("价格系数")[4], "")   # a subtotal has an amount per set, a factor has none
+        p.click("[data-foldall]"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 0)
+        p.evaluate("location.hash = '#/p/system'"); p.wait_for_timeout(300)
+        self.assertIn("0.6005", p.inner_text("tr[data-prod=bom]")); self.assertNotIn("0.0003", p.inner_text("tr[data-prod=bom]"))   # np: not listed as a profit
+        p.go_back(); p.wait_for_timeout(300)
+        # the numbers of the original sheet, without inputs or source chips
+        p.locator(".rz2003-tabs [data-tab]").nth(1).click(); p.wait_for_timeout(200)
+        self.assertIn("0.7000", cells("直流侧总成本")[3]); self.assertEqual(p.locator(".rz2003-chip:visible").count(), 0)
+        # editing, started from the read-only sheet: the tab with the inputs comes up, everything open, price and quantity both change, the item's cost is exactly price × quantity
+        p.click("[data-edit]"); p.fill("#edPw", "admin-pw"); p.press("#edPw", "Enter"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 5)
+        self.assertEqual(p.locator("input.rz2003-ed").count(), 5)
+        def put(k, v):
+            box = p.locator('input.rz2003-ed[data-ek="储能!%s"]' % k); box.fill(v); box.press("Enter"); p.wait_for_timeout(350)
+        put("P2", "60"); put("Q2", "3")                     # 60 × 3 = 180 a set: +0.08 元/Wh
+        self.assertEqual(cells("测试箱体")[3:6], ["0.1800", "180", "▲0.0800"])
+        self.assertIn("单价已改 · 原 50", cells("测试箱体")[0]); self.assertIn("数量已改 · 原 2", cells("测试箱体")[0])
+        self.assertIn("0.6802", kpi(0)); self.assertIn("含税 0.7686", kpi(0)); self.assertIn("-0.0797", kpi(2))
+        put("K1", "90")                                     # a percentage typed into a factor
+        self.assertIn("0.1 到 10", p.inner_text("#edState")); self.assertNotIn("储能!K1", store["edits"])
+        put("K1", "0.9")                                    # the SMM price × 0.9: −0.05 元/Wh, the price shown follows
+        self.assertEqual(cells("测试电芯")[1:4], ["0.45", "1,000Wh", "0.4500"])
+        self.assertEqual(cells("电池合计")[3], "0.6300"); self.assertIn("0.6302", kpi(0))
+        self.assertEqual({k: (e["v"], e["d"]) for k, e in store["edits"].items()}, {"储能!P2": (60, "2026-12-11"), "储能!Q2": (3, "2026-12-11"), "储能!K1": (0.9, "2026-12-11")})
+        self.assertIn("单价", store["edits"]["储能!P2"]["n"])
+        p.click("[data-undo='储能!P2']"); p.wait_for_timeout(350)
+        self.assertEqual(cells("测试箱体")[3], "0.1500")      # 50 × 3
+        p.click("[data-edit]"); p.wait_for_timeout(200)       # done: back to how the groups were left (folded, by hand)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 0)
+        p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(500)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 3)   # untouched: the group that holds a change is open
+        self.assertIn("数量已改 · 原 2", cells("测试箱体")[0])
+        p.click("[data-foldg='t:电池']"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 0)   # and can still be folded
+        with p.expect_download() as d:
+            p.locator(".rz2003-block", has=p.locator("table.bom")).locator("[data-xl]").first.click()
+        with zipfile.ZipFile(d.value.path()) as z:
+            text = "".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
+        for x in ("每套（元）", "单价（元）", "测试标签", "测试规格"):
+            self.assertIn(x, text)
+        self.assertEqual(p.errors, [])
+        ctx.close()
+
+    def test_edit_consumption(self):
+        """ryantey2003 · Ryan (only on his own login) changes a 单耗 on the page: it is saved through the Worker
+        (mocked here), the row, its subtotal and the week's estimate move at once, a reload brings it back from the
+        cloud, 撤销 sets the model's number back, and a guest sees no editing at all."""
+        # an edit the model already has (written at or after its time: DOC["applied"]) is not shown as pending
+        api, store, calls = self.cloud({"工作表6!E35": {"v": 50, "t": "2026-12-23T03:00:00.000Z"}})
         ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
         ctx.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)
         p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
@@ -401,6 +502,8 @@ class CostSiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/i"); p.wait_for_timeout(300)
         self.assertEqual(p.locator(".rz2003-input-row.up").count(), 1)  # 测试多晶硅指数 rose on the last day
         self.assertIn("▲", p.locator(".rz2003-input-row.up").inner_text())
+        week = p.locator(".rz2003-input-row", has_text="测试周价").locator("td").all_inner_texts()
+        self.assertEqual([x.strip() for x in week[4:6]], ["▼0.0100", "▼0.0100"])   # a weekly price: a week ago is the point before, not five points back
         p.click("[data-input='0']"); p.wait_for_timeout(300)
         self.assertEqual(p.locator("#inputChart svg path.ln").count(), 1)
         self.assertIn("持稳", p.inner_text("#view"))
