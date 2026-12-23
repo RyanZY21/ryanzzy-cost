@@ -212,6 +212,21 @@ a{color:var(--blue)}
 .rz2003-tbl td .rz2003-up,.rz2003-tbl td .rz2003-dn{font-weight:600}
 .rz2003-tbl td.bar{width:16%;min-width:6rem}
 .rz2003-tbl td.bar span{display:block;height:.55rem;border-radius:2px;background:var(--accent-soft)}
+/* ryantey2003 · 单耗 editing (Ryan's own login only) */
+.rz2003-edbar{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin-top:.9rem;font-size:.9rem}
+.rz2003-edbtn{border:1px solid var(--accent);border-radius:4px;background:var(--surface);color:var(--accent);padding:.25rem .8rem;font-size:.88rem;font-weight:600;cursor:pointer}
+.rz2003-edbtn[aria-pressed=true]{background:var(--accent);color:var(--on-c)}
+#edState{color:var(--ink-3);font-size:.86rem}#edState.err{color:var(--up)}
+.rz2003-edlogin{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.rz2003-edlogin input{height:2rem;padding:0 .6rem;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font-size:.9rem}
+.rz2003-tbl input.rz2003-ed{width:7rem;height:1.8rem;padding:0 .45rem;border:1px solid var(--accent);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
+.rz2003-tbl input.rz2003-ed:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.rz2003-tbl tr.ed td.qv{background:var(--amber-soft)}
+.rz2003-tbl td.edm,.rz2003-kpi .v.edm{text-decoration:underline dotted var(--amber);text-underline-offset:3px}
+.rz2003-chip.edc{background:var(--amber-soft);color:var(--warn);margin-left:.4rem}
+.rz2003-undo{border:0;background:none;color:var(--accent);cursor:pointer;font-size:.82rem;padding:0 .25rem}
+.rz2003-tbl tr.hint td{padding:.35rem .6rem;color:var(--ink-2);font-size:.84rem;background:var(--accent-soft)}
+.rz2003-edinfo{max-width:62rem;margin:.8rem 0 0;padding:.6rem .85rem;border-left:3px solid var(--amber);background:var(--amber-soft);color:var(--ink-2);font-size:.88rem}
 .rz2003-tbl td.bar span.a{background:color-mix(in srgb,var(--accent) 55%,transparent)}
 .rz2003-tbl a{color:var(--accent);text-decoration:none}
 .rz2003-tbl a:hover{text-decoration:underline}
@@ -391,14 +406,130 @@ const PAL = ["var(--accent)", "var(--amber)", "var(--r2)", "var(--r3)", "var(--r
 let REG = [];
 function reg(o){ REG.push(o); return REG.length - 1; }
 
+/* ---------- 单耗 editing (ryantey2003): only on Ryan's own login. Saved through the MCP Worker (Cloudflare KV); the
+   weekday SMM task (12:30) writes it into the cost model (tools/cost_edits_ryantey2003.py pull → cost_workbook daily).
+   Until then this page shows the edit at once: Δcost = yv × ((v / x0)^e − 1), and every displayed cell listed in ed.dp
+   (rows, subtotals, the week's estimate) moves by Δcost × its factor — the factors come from the model's own formulas. ---------- */
+const EDIT_API = "https://ryanzzy-mcp.rtrtayj.workers.dev/cost/";
+const EDIT_TOKEN = "rz2003-cost-edit", EDIT_QUEUE = "rz2003-cost-queue";
+const E = {on: false, login: false, token: null, edits: {}, queue: {}, state: "", msg: "", at: null, busy: false, adj: {}, val: {}, idx: new Map()};
+const isOwner = () => !!(S.who && S.who.s === "owner");
+function edIndex(){
+  E.idx = new Map();
+  for (const s of arr(S.doc && S.doc.segments)) for (const p of arr(s.products)) for (const b of arr(p.blocks)) for (const t of arr(b.tabs)) for (const r of arr(t.rows))
+    if (r.ed && !E.idx.has(r.ed.k)) E.idx.set(r.ed.k, {ed: r.ed, n: (p.n + " · " + t.n + " · " + r.n).slice(0, 80)});
+}
+function edLoad(){
+  try { const t = JSON.parse(localStorage.getItem(EDIT_TOKEN) || "null"); E.token = t && t.exp > Date.now() / 1000 ? t.token : null; } catch (e) { E.token = null; }
+  try { E.queue = JSON.parse(localStorage.getItem(EDIT_QUEUE) || "{}") || {}; } catch (e) { E.queue = {}; }
+}
+function edSaveQueue(){ try { Object.keys(E.queue).length ? localStorage.setItem(EDIT_QUEUE, JSON.stringify(E.queue)) : localStorage.removeItem(EDIT_QUEUE); } catch (e) {} }
+// the value Ryan set and the model does not have yet (null: nothing pending)
+function edValue(k){
+  if (E.queue[k]) return E.queue[k].v;
+  const e = E.edits[k], ap = (S.doc.applied || {})[k];
+  return e && typeof e.v === "number" && (!ap || String(e.t || "") > ap) ? e.v : null;
+}
+function edCompute(){
+  E.adj = {}; E.val = {};
+  if (!isOwner()) return;
+  for (const [k, {ed}] of E.idx) {
+    const v = edValue(k);
+    if (v == null || !ed.x0 || Math.abs(v - ed.x0) <= 1e-9 * Math.abs(ed.x0)) continue;
+    E.val[k] = v;
+    const dy = ed.yv * (Math.pow(v / ed.x0, ed.e) - 1);
+    for (const [id, b] of arr(ed.dp)) E.adj[id] = (E.adj[id] || 0) + b * dy;
+  }
+}
+const adj = id => id ? (E.adj[id] || 0) : 0;
+const moved = id => Math.abs(adj(id)) > 1e-12;
+// a breakdown row as shown: cost moved by the edits, the edited 单耗 (or 用量) in place of the model's
+function rowView(r){
+  const a = adj(r.id), v = r.ed ? E.val[r.ed.k] : undefined;
+  const o = {c: typeof r.c === "number" ? r.c + a : r.c, d: typeof r.d === "number" ? r.d + a : r.d, q: r.q, ed: v !== undefined, mv: !!a};
+  if (v !== undefined) { if (r.ed.f === "c") o.c = v; else o.q = v; }
+  return o;
+}
+function kpiView(x){
+  const o = {v: x.v + adj(x.id), c5: x.c5 == null ? null : x.c5 + adj(x.id), mv: moved(x.id)};
+  if (x.mg && moved(x.mg.f)) { const f = x.mg.fv + adj(x.mg.f); o.v = (x.mg.p / 1.13 - f) / f * 100; o.mv = true; }
+  return o;
+}
+const hasEd = p => arr(p.blocks).some(b => arr(b.tabs).some(t => arr(t.rows).some(r => r.ed)));
+const pageEdited = p => arr(p.blocks).some(b => arr(b.tabs).some(t => arr(t.rows).some(r => r.ed && E.val[r.ed.k] !== undefined)));
+const numStr = v => String(+(+v).toPrecision(6));
+async function edApi(path, body){
+  let r;
+  try { r = await fetch(EDIT_API + path, {method: body ? "POST" : "GET", headers: Object.assign({"Content-Type": "application/json"}, E.token && path !== "login" ? {Authorization: "Bearer " + E.token} : {}), body: body ? JSON.stringify(body) : undefined}); }
+  catch (e) { throw new Error("连不上保存服务"); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && path !== "login") { E.token = null; try { localStorage.removeItem(EDIT_TOKEN); } catch (e) {} }
+  if (!r.ok) throw Object.assign(new Error(j.error || "保存服务出错（" + r.status + "）"), {status: r.status});
+  return j;
+}
+function edStateText(){
+  if (E.state === "saving") return "保存中…";
+  if (E.state === "saved") return "已保存到云端 " + String(E.at.getHours()).padStart(2, "0") + ":" + String(E.at.getMinutes()).padStart(2, "0");
+  if (E.state === "error") return E.msg + (Object.keys(E.queue).length ? "。改的数先记在这台电脑，下次打开会再存。" : "");
+  return E.on ? "改一格后按回车或点别处，自动保存。" : "";
+}
+function edStatus(){ const el = $("edState"); if (el) { el.textContent = edStateText(); el.className = E.state === "error" ? "err" : ""; } }
+async function edPull(){
+  if (!E.token) return;
+  try { E.edits = (await edApi("edits")).edits || {}; edCompute(); rerender(); edFlush(); }
+  catch (e) { E.state = "error"; E.msg = e.message; edStatus(); }
+}
+async function edFlush(){
+  if (!E.token || E.busy || !Object.keys(E.queue).length) return;
+  E.busy = true; E.state = "saving"; edStatus();
+  const set = Object.assign({}, E.queue);
+  try {
+    E.edits = (await edApi("edits", {set})).edits || {};
+    for (const k of Object.keys(set)) if (E.queue[k] === set[k]) delete E.queue[k];
+    edSaveQueue(); E.state = "saved"; E.at = new Date();
+  } catch (e) { E.state = "error"; E.msg = e.status === 401 ? "需要重新输入管理密码（点「改单耗」）" : "没保存上：" + e.message; if (e.status === 401) E.on = false; }
+  finally { E.busy = false; edStatus(); }
+  if (E.state === "saved" && Object.keys(E.queue).length) edFlush();
+}
+function edSet(k, v){
+  const info = E.idx.get(k); if (!info) return;
+  E.queue[k] = Object.assign({v, n: info.n, was: info.ed.x0}, info.ed.d ? {d: info.ed.d} : {});
+  edSaveQueue(); edCompute(); setTimeout(rerender, 0); edFlush();
+}
+function edCommit(t){
+  const k = t.dataset.ek, info = E.idx.get(k); if (!info) return;
+  const s = t.value.trim().replace(/[,，\s]/g, ""), v = Number(s);
+  if (!s || !isFinite(v) || v < 0 || (v === 0 && info.ed.e < 0)) { t.value = t.dataset.v; E.state = "error"; E.msg = "请输入大于 0 的数字"; edStatus(); return; }
+  const cur = E.val[k] !== undefined ? E.val[k] : info.ed.x0;
+  if (Math.abs(v - cur) <= 1e-12 * Math.max(1, Math.abs(cur))) return;
+  edSet(k, v);
+}
+function edBar(p){
+  if (!isOwner() || !hasEd(p)) return "";
+  return '<div class="rz2003-edbar" data-ryantey2003="cost-edit"><button type="button" class="rz2003-edbtn" data-edit aria-pressed="' + E.on + '">' + (E.on ? "改完了" : "改单耗") + "</button>" +
+    (E.login ? '<form class="rz2003-edlogin" id="edLogin"><label>管理密码 <input type="password" id="edPw" autocomplete="current-password"></label><button class="rz2003-edbtn" type="submit">确定</button>' +
+      '<span class="rz2003-note" style="margin:0">MCP 管理页（/admin）用的那个密码，这台电脑记住 180 天</span></form>' : "") +
+    '<span id="edState" class="' + (E.state === "error" ? "err" : "") + '">' + esc(edStateText()) + "</span></div>" +
+    (pageEdited(p) ? '<p class="rz2003-edinfo">你改过的单耗已存到云端（换电脑也在），这一页已按新数重算：改过的格子标黄，跟着变的数字带虚线。' +
+      "每个工作日 12:30 的自动更新会把它写进成本模型（12:30 以后改的，下一个工作日写进去），之后所有人看到的、周度定稿用的都是新数。</p>" : "");
+}
+function rerender(){
+  const y = window.scrollY, tabs = [...document.querySelectorAll(".rz2003-tabs [aria-selected=true]")].map(b => b.dataset.tab);
+  const a = document.activeElement, f = a && a.dataset ? a.dataset.ek : null;
+  route(true);
+  tabs.forEach(id => { const b = document.querySelector('[data-tab="' + id + '"]'); if (b && b.getAttribute("aria-selected") !== "true") b.click(); });
+  window.scrollTo(0, y);
+  if (f) { const i = document.querySelector('input.rz2003-ed[data-ek="' + CSS.escape(f) + '"]'); if (i) { i.focus(); i.select(); } }
+}
+
 /* ---------- blocks ---------- */
 function blockHead(title, unit, acts){ return '<div class="rz2003-bh"><h3>' + esc(title) + "</h3>" + (unit ? '<span class="u">' + esc(unit) + "</span>" : "") + '<span class="acts">' + (acts || "") + "</span></div>"; }
 const xlBtn = i => '<button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button>';
 function kpiHtml(b){
-  const i = reg({title: "要点", sheets: [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期"], ...b.items.map(x => [x.n, x.v, x.u || "", x.d || "", x.c5 == null ? null : x.c5])]}]});
-  return '<section class="rz2003-block" data-ryantey2003="kpi">' + (b.n ? blockHead(b.n, "", xlBtn(i)) : "") + '<div class="rz2003-kpis">' + b.items.map(x =>
-    '<div class="rz2003-kpi"><div class="n">' + esc(x.n) + (x.live ? '<span class="rz2003-chip live">估算</span>' : "") + '</div><div class="v">' + fmt(x.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
-    '<div class="d">' + esc(x.d || "") + (x.c5 != null ? " · 较 " + esc(x.c5d || "上一期") + " " + chg(x.c5, x.u, x.v) : "") + "</div></div>").join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+  const i = reg({title: "要点", sheets: () => [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期"], ...b.items.map(x => { const o = kpiView(x); return [x.n, o.v, x.u || "", x.d || "", o.c5]; })]}]});
+  return '<section class="rz2003-block" data-ryantey2003="kpi">' + (b.n ? blockHead(b.n, "", xlBtn(i)) : "") + '<div class="rz2003-kpis">' + b.items.map(x => { const o = kpiView(x);
+    return '<div class="rz2003-kpi"><div class="n">' + esc(x.n) + (x.live ? '<span class="rz2003-chip live">估算</span>' : "") + '</div><div class="v' + (o.mv ? " edm" : "") + '"' + (o.mv ? ' title="按你改过的单耗重算"' : "") + ">" + fmt(o.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
+    '<div class="d">' + esc(x.d || "") + (o.c5 != null ? " · 较 " + esc(x.c5d || "上一期") + " " + chg(o.c5, x.u, o.v) : "") + "</div></div>"; }).join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
 function lineHtml(b){
   const daily = b.f === "日" || b.f === "周";
@@ -461,7 +592,8 @@ function unhover(ev){
 }
 function breakHtml(b){
   const tabs = arr(b.tabs); if (!tabs.length) return "";
-  const id = reg({title: b.n, sheets: () => tabs.map(t => ({name: t.n.slice(0, 28), rows: [["分组", "项目", "价格", "单耗", "成本（" + (b.u || "") + "）", b.dl || "较上期", "来源"], ...t.rows.map(r => [r.g || "", r.n, r.p == null ? null : (isFinite(+r.p) ? +r.p : r.p), r.q == null ? null : r.q, r.c == null ? null : r.c, typeof r.d === "number" ? r.d : null, r.s || ""])], freeze: {r: 1, c: 2}}))});
+  const id = reg({title: b.n, sheets: () => tabs.map(t => ({name: t.n.slice(0, 28), rows: [["分组", "项目", "价格", "单耗", "成本（" + (b.u || "") + "）", b.dl || "较上期", "来源"], ...t.rows.map(r => { const o = rowView(r);
+    return [r.g || "", r.n + (o.ed ? "（已改）" : ""), r.p == null ? null : (isFinite(+r.p) ? +r.p : r.p), o.q == null ? null : o.q, o.c == null ? null : o.c, typeof o.d === "number" ? o.d : null, r.s || ""]; })], freeze: {r: 1, c: 2}}))});
   const tabBar = tabs.length > 1 ? '<div class="rz2003-tabs" role="tablist">' + tabs.map((t, k) => '<button type="button" role="tab" data-tab="' + id + ":" + k + '" aria-selected="' + (k === 0) + '">' + esc(t.n) + "</button>").join("") + "</div>" : "";
   return '<section class="rz2003-block" data-ryantey2003="breakdown">' + blockHead(b.n, b.u, xlBtn(id)) + tabBar +
     tabs.map((t, k) => '<div class="rz2003-tw" data-pane="' + id + ":" + k + '"' + (k ? " hidden" : "") + ">" + breakTable(t, b.u, b.bars, b.dl) + "</div>").join("") + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
@@ -471,15 +603,26 @@ function breakTable(t, u, bars, dl){
   const top = Math.max(...rows.filter(r => !r.k && !r.b && typeof r.c === "number").map(r => Math.abs(r.c)), 0) || 1;
   let g = null, h = '<table class="rz2003-tbl"><thead><tr><th>项目</th>' + (hasP ? '<th class="num">价格</th>' : "") + (hasQ ? '<th class="num">单耗</th>' : "") + '<th class="num">成本</th>' + (hasD ? '<th class="num">' + esc(dl || "较上期") + "</th>" : "") + (bars ? "<th></th>" : "") + '<th>来源</th></tr></thead><tbody>';
   const cols = 3 + !!bars + hasP + hasQ + hasD;
+  const editing = E.on && isOwner();
+  const box = (r, v) => '<input class="rz2003-ed" type="text" inputmode="decimal" data-ek="' + esc(r.ed.k) + '" data-v="' + esc(numStr(v)) + '" value="' + esc(numStr(v)) + '" aria-label="' + esc(r.n) + (r.ed.f === "c" ? "" : " 单耗") + '">';
   for (const r of rows) {
     if ((r.g || "") !== g) { g = r.g || ""; if (g) h += '<tr class="g"><td colspan="' + cols + '">' + esc(g) + "</td></tr>"; }
+    const o = rowView(r), canQ = editing && r.ed && r.ed.f === "q", canC = editing && r.ed && r.ed.f === "c";
     const chip = r.b || r.k ? "" : r.a ? '<span class="rz2003-chip auto">SMM 自动</span>' : '<span class="rz2003-chip fix">持稳</span>';
-    const mv = typeof r.d === "number" && Math.abs(r.d) > 5e-7 ? (r.d > 0 ? " up" : " dn") : "";
-    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : "") + mv + '"><td>' + esc(r.n) + "</td>" + (hasP ? '<td class="num">' + (r.p == null ? "" : esc(isFinite(+r.p) ? fmt(+r.p) : r.p)) + "</td>" : "") +
-      (hasQ ? '<td class="num">' + (r.q == null ? "" : fmt(r.q)) + "</td>" : "") + '<td class="num cv">' + fmt(r.c, u) + "</td>" +
-      (hasD ? '<td class="num">' + (typeof r.d !== "number" ? "" : mv ? chg(r.d, u, r.c) : "0") + "</td>" : "") +
-      (bars ? '<td class="bar">' + (r.b || r.k || typeof r.c !== "number" ? "" : '<span class="' + (r.a ? "a" : "") + '" style="width:' + Math.min(100, Math.abs(r.c) / top * 100).toFixed(1) + '%"></span>') + "</td>" : "") +
+    const mv = typeof o.d === "number" && Math.abs(o.d) > 5e-7 ? (o.d > 0 ? " up" : " dn") : "";
+    const edTag = o.ed ? '<span class="rz2003-chip edc" title="模型里原来是 ' + esc(numStr(r.ed.x0)) + '">已改 · 原 ' + esc(numStr(r.ed.x0)) + "</span>" + (editing ? '<button type="button" class="rz2003-undo" data-undo="' + esc(r.ed.k) + '" title="改回模型里的数">撤销</button>' : "") : "";
+    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : "") + mv + (o.ed ? " ed" : "") + '"><td>' + esc(r.n) + edTag + "</td>" + (hasP ? '<td class="num">' + (r.p == null ? "" : esc(isFinite(+r.p) ? fmt(+r.p) : r.p)) + "</td>" : "") +
+      (hasQ ? '<td class="num' + (o.ed && r.ed.f === "q" ? " qv" : "") + '">' + (canQ ? box(r, o.q) : o.q == null ? "" : fmt(o.q)) + "</td>" : "") +
+      '<td class="num cv' + (o.ed && r.ed.f === "c" ? " qv" : o.mv ? " edm" : "") + '">' + (canC ? box(r, o.c) : fmt(o.c, u)) + "</td>" +
+      (hasD ? '<td class="num">' + (typeof o.d !== "number" ? "" : mv ? chg(o.d, u, o.c) : "0") + "</td>" : "") +
+      (bars ? '<td class="bar">' + (r.b || r.k || typeof o.c !== "number" ? "" : '<span class="' + (r.a ? "a" : "") + '" style="width:' + Math.min(100, Math.abs(o.c) / top * 100).toFixed(1) + '%"></span>') + "</td>" : "") +
       "<td>" + chip + (r.s ? ' <span class="rz2003-note" style="margin:0">' + esc(r.s) + "</span>" : "") + "</td></tr>";
+    // Ryan: BC 银耗大概主栅 30%、副栅 70% — a reminder under the two silver rows while editing
+    if (editing && r.ed && /^工作表6!/.test(r.ed.k) && /^副栅银/.test(r.n)) {
+      const m = rows.find(x => x.ed && /^主栅银/.test(x.n) && x.ed.k.split("!")[1].replace(/\d+/, "") === r.ed.k.split("!")[1].replace(/\d+/, ""));
+      const qm = m && rowView(m).q, qs = o.q, tot = (qm || 0) + (qs || 0);
+      if (m && tot > 0) h += '<tr class="hint"><td colspan="' + cols + '">提示：BC 银耗一般主栅约占 30%、副栅约占 70%。现在合计 ' + fmt(tot) + " mg/片，主栅占 " + Math.round(qm / tot * 100) + "%、副栅占 " + Math.round(qs / tot * 100) + "%。</td></tr>";
+    }
   }
   return h + "</tbody></table>";
 }
@@ -532,7 +675,7 @@ function home(){
     h += '<div class="rz2003-sec ' + ch + '"><h2>' + chainName(ch) + "</h2><span>" + segs.length + " 个环节</span></div><div class=\"rz2003-cards\">" + segs.map(s => {
       const k = s.products.map(firstKpi).find(Boolean);
       return '<a class="rz2003-card" href="#/p/' + esc(s.k) + '" data-seg="' + esc(s.k) + '"><b>' + esc(s.n) + "</b><p>" + s.products.map(p => esc(p.n)).join(" · ") + "</p>" +
-        (k ? '<div class="k">' + esc(k.n) + " <strong>" + fmt(k.v, k.u) + "</strong>" + esc(k.u || "") + " · " + esc(k.d || "") + "</div>" : "") + "</a>"; }).join("") + "</div>";
+        (k ? '<div class="k">' + esc(k.n) + " <strong>" + fmt(kpiView(k).v, k.u) + "</strong>" + esc(k.u || "") + " · " + esc(k.d || "") + "</div>" : "") + "</a>"; }).join("") + "</div>";
   }
   return h;
 }
@@ -542,14 +685,14 @@ function segPage(seg, iso){
     '<a href="' + SITES.trade + "#/p/" + encodeURIComponent(seg.k) + "/" + encodeURIComponent(iso) + '">贸易库 · ' + esc(seg.n) + " × " + esc(iso) + " →</a></p>";
   h += '<div class="rz2003-cards">' + seg.products.map(p => { const k = firstKpi(p);
     return '<a class="rz2003-card" href="#/p/' + esc(seg.k) + "/" + esc(p.k) + '" data-prod="' + esc(p.k) + '"><b>' + esc(p.n) + "</b>" + srcChip(p) + "<p>" + esc(p.lead || "") + "</p>" +
-      (k ? '<div class="k">' + esc(k.n) + " <strong>" + fmt(k.v, k.u) + "</strong>" + esc(k.u || "") + " · " + esc(k.d || "") + "</div>" : "") + "</a>"; }).join("") + "</div>";
+      (k ? '<div class="k">' + esc(k.n) + " <strong>" + fmt(kpiView(k).v, k.u) + "</strong>" + esc(k.u || "") + " · " + esc(k.d || "") + "</div>" : "") + "</a>"; }).join("") + "</div>";
   return h;
 }
 function prodPage(seg, p){
   const all = reg({title: seg.n + " · " + p.n, sheets: () => REG.filter(o => o && o.sheets && o !== REG[all]).flatMap(o => typeof o.sheets === "function" ? o.sheets() : o.sheets)});
   return '<div class="rz2003-head"><h1>' + esc(p.n) + "</h1><p>" + esc(p.lead || "") + '</p><div class="meta">' + srcChip(p) + " " + esc(seg.n) + (p.unit ? " · 单位 " + esc(p.unit) : "") +
     ' · <button class="rz2003-xl" type="button" data-xl="' + all + '">整页导出 Excel</button></div>' + crossLinks(seg) +
-    (p.tree ? '<div class="rz2003-links"><a href="' + SITES.research + esc(p.tree) + '" data-ryantey2003="cost-tree">在知识库看这条成本树，改价格做联动测算 →</a></div>' : "") + "</div>" + blocksHtml(p.blocks);
+    (p.tree ? '<div class="rz2003-links"><a href="' + SITES.research + esc(p.tree) + '" data-ryantey2003="cost-tree">在知识库看这条成本树，改价格做联动测算 →</a></div>' : "") + edBar(p) + "</div>" + blocksHtml(p.blocks);
 }
 function inputsPage(){
   const inp = arr(S.doc.inputs);
@@ -588,8 +731,9 @@ function renderNav(cur){
 }
 function crumb(parts){ $("crumb").innerHTML = '<a href="#/">成本库</a>' + parts.map(([t, href]) => "<i>/</i>" + (href ? '<a href="' + href + '">' + esc(t) + "</a>" : "<span>" + esc(t) + "</span>")).join(""); }
 
-function route(){
+function route(keep){
   if (!S.doc) return;
+  keep = keep === true;
   REG = [];
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), parts = hash.split("/").filter(Boolean);
   let h = "", cur = "home";
@@ -611,7 +755,7 @@ function route(){
   document.body.dataset.page = cur === "home" ? "home" : "view";
   renderNav(cur);
   document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true;
-  if (!location.hash.includes("/i")) window.scrollTo(0, 0);
+  if (!keep && !location.hash.includes("/i")) window.scrollTo(0, 0);
 }
 
 /* ---------- Excel ---------- */
@@ -741,7 +885,13 @@ async function xlSave(book, btn){
 
 /* ---------- events ---------- */
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-xl],[data-range],[data-tab],[data-fold],[data-input]"); if (!t) return;
+  const t = ev.target.closest("[data-xl],[data-range],[data-tab],[data-fold],[data-input],[data-edit],[data-undo]"); if (!t) return;
+  if (t.dataset.edit != null) {
+    if (E.on || E.login) { E.on = false; E.login = false; if (E.state !== "error") E.state = ""; rerender(); return; }
+    if (!E.token) { E.login = true; rerender(); const i = $("edPw"); if (i) i.focus(); return; }
+    E.on = true; rerender(); edPull(); return;
+  }
+  if (t.dataset.undo) { const info = E.idx.get(t.dataset.undo); if (info) edSet(t.dataset.undo, info.ed.x0); return; }
   if (t.dataset.xl != null) { const o = REG[+t.dataset.xl]; if (o) xlSave(o, t); return; }
   if (t.dataset.range) { const [i, d] = t.dataset.range.split(":").map(Number); REG[i].range = d; $("ch" + i).innerHTML = chartSvg(i);
     t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === t))); return; }
@@ -750,9 +900,25 @@ document.addEventListener("click", ev => {
   if (t.dataset.fold) { const k = t.dataset.fold, kids = t.closest(".rz2003-seg").querySelector(".kids"), open = kids.hidden; kids.hidden = !open; t.setAttribute("aria-expanded", String(open)); open ? S.open.add(k) : S.open.delete(k); return; }
   if (t.dataset.input != null) { const x = S.doc.inputs[+t.dataset.input]; $("inputChart").innerHTML = lineHtml({n: x.n + "（" + x.code + "）", u: x.u, f: "日", s: [{n: x.n, p: x.p}]}); $("inputChart").scrollIntoView({behavior: "smooth", block: "nearest"}); }
 });
+document.addEventListener("change", ev => { const t = ev.target; if (t.matches && t.matches("input.rz2003-ed")) edCommit(t); });
+document.addEventListener("keydown", ev => {
+  const t = ev.target; if (!(t.matches && t.matches("input.rz2003-ed"))) return;
+  if (ev.key === "Enter") { ev.preventDefault(); t.blur(); } else if (ev.key === "Escape") { t.value = t.dataset.v; t.blur(); }
+});
+document.addEventListener("submit", async ev => {
+  if (ev.target.id !== "edLogin") return;
+  ev.preventDefault();
+  const pw = $("edPw").value; if (!pw) return;
+  E.state = "saving"; edStatus(); $("edState").textContent = "核对中…";
+  try {
+    const r = await edApi("login", {password: pw});
+    E.token = r.token; try { localStorage.setItem(EDIT_TOKEN, JSON.stringify({token: r.token, exp: r.exp})); } catch (e) {}
+    E.login = false; E.on = true; E.state = ""; rerender(); edPull();
+  } catch (e) { E.state = "error"; E.msg = e.message; edStatus(); }
+});
 document.addEventListener("mousemove", hover);
 document.addEventListener("mouseout", unhover);
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => route());
 $("menuBtn").addEventListener("click", () => { document.body.classList.add("rz2003-drawer"); $("scrim").hidden = false; });
 $("scrim").addEventListener("click", () => { document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true; });
 $("pwToggle").addEventListener("click", () => { const on = $("pw").type === "password"; $("pw").type = on ? "text" : "password"; $("pwToggle").setAttribute("aria-pressed", String(on)); $("pwToggle").querySelector("span").textContent = on ? "隐藏" : "显示"; });
@@ -773,7 +939,10 @@ function show(){
   $("who").hidden = !(w.s && w.s !== "owner");
   if (w.s && w.s !== "owner") $("who").innerHTML = "访客 <b>" + esc(w.n || "") + "</b>" + (w.x ? " · 密码有效至 " + esc(w.x) : "");
   $("synced").textContent = "模型价格更新到 " + (S.doc.updated || "");
+  edIndex();
+  if (isOwner()) { edLoad(); edCompute(); }
   route();
+  if (isOwner() && E.token) edPull();
 }
 $("lockForm").addEventListener("submit", async ev => {
   ev.preventDefault();

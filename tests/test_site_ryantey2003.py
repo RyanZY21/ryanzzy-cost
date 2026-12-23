@@ -27,7 +27,7 @@ PASSWORD = "test-Password-2026"
 GUEST, GUEST_NAME = "tst2-abcd-efgh-jkmn", "测试访客"
 DAYS = ["2026-12-%02d" % d for d in (1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16)]
 DOC = {
-    "generator": RT2003 + "-cost-library", "updated": "2026-12-16", "model": "光伏成本模型",
+    "generator": RT2003 + "-cost-library", "updated": "2026-12-16", "model": "光伏成本模型", "applied": {"工作表6!E35": "2026-12-23T03:00:00.000Z"},
     "sites": {"research": "https://ryanzy21.github.io/ryanzzy-research/", "trade": "https://ryanzy21.github.io/ryanzzy-trade/", "cost": "https://ryanzy21.github.io/ryanzzy-cost/"},
     "products": [{"id": "module", "zh": "组件", "node": "pv:module", "chain": "pv", "hs": ["854143"], "fin": [], "x": "module"},
                  {"id": "silicon", "zh": "工业硅", "node": "pv:silicon", "chain": "pv", "hs": [], "fin": [], "x": "silicon"},
@@ -42,14 +42,19 @@ DOC = {
         {"k": "module", "n": "组件", "chain": "pv", "node": "pv:module", "products": [
             {"k": "topcon-183", "n": "TOPCon 183 组件（测试）", "unit": "元/W", "src": "模型", "lead": "测试：周度成本指数和日度模型。", "tree": "#/k/183/module",
              "blocks": [{"t": "kpi", "items": [{"n": "一体化（上周定稿）", "v": 0.699, "u": "元/W", "d": "2026-12-11", "c5": -0.006, "c5d": "2026-12-04"},
-                                               {"n": "一体化（本周估算）", "v": 0.6881, "u": "元/W", "d": "2026-12-16", "live": 1}], "note": "测试说明"},
+                                               {"n": "一体化（本周估算）", "v": 0.6881, "u": "元/W", "d": "2026-12-16", "live": 1, "id": "工作表10!N3"}], "note": "测试说明"},
                         {"t": "line", "n": "总成本与价格（测试）", "u": "元/W", "f": "日", "s": [{"n": "总成本", "p": [[d, 0.63 - i * 0.001] for i, d in enumerate(DAYS)]},
                                                                                        {"n": "SMM 价格", "p": [[d, 0.6945] for d in DAYS]}]},
                         {"t": "break", "n": "结构表（测试）", "u": "元/W", "tabs": [
-                            {"n": "一体化（测试）", "rows": [{"g": "N型183组件", "n": "铝边框（元/W）", "p": "22176.7", "q": 0.0039, "c": 0.0865, "a": 1, "s": "SMM 光伏边框"},
+                            {"n": "一体化（测试）", "rows": [{"g": "N型183组件", "n": "铝边框（元/W）", "p": "22176.7", "q": 0.0039, "c": 0.0865, "a": 1, "s": "SMM 光伏边框", "id": "工作表9!F48",
+                                                          "ed": {"k": "工作表9!E48", "f": "q", "x0": 0.0039, "e": 1, "yv": 0.0865, "dp": [["工作表9!F48", 1.0], ["工作表9!F59", 1.0], ["工作表10!N3", 1.0]]}},
+                                                         {"g": "BC电池片", "n": "主栅银（元/W）", "p": "10596.4", "q": 24.55, "c": 0.0264, "a": 0, "id": "工作表6!F34",
+                                                          "ed": {"k": "工作表6!E34", "f": "q", "x0": 24.55, "e": 1, "yv": 0.0264, "dp": [["工作表6!F34", 1.0]]}},
+                                                         {"g": "BC电池片", "n": "副栅银（元/W）", "p": "9293.5", "q": 52.6, "c": 0.0496, "a": 0, "id": "工作表6!F35",
+                                                          "ed": {"k": "工作表6!E35", "f": "q", "x0": 52.6, "e": 1, "yv": 0.0496, "dp": [["工作表6!F35", 1.0]]}},
                                                          {"g": "N型183组件", "n": "焊带（元/W）", "p": "100.07", "q": 0.00033, "c": 0.033, "a": 0, "s": "调研"},
                                                          {"g": "N型183组件", "n": "单价（含税，元/W）", "c": 0.2615, "k": 1},
-                                                         {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1}]},
+                                                         {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1, "id": "工作表9!F59"}]},
                             {"n": "专业化（测试）", "rows": [{"g": "N型182组件", "n": "接线盒专业化测试", "c": 0.03, "a": 0}]}]},
                         {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "dl": "较 2026-12-15", "tabs": [{"n": "日度模型", "rows": [
                             {"n": "电池片", "c": 0.26, "a": 1, "d": 0.002}, {"n": "人工", "c": 0.02, "a": 0, "d": 0.0}, {"n": "银浆", "c": 0.08, "a": 1, "d": -0.001}, {"n": "总成本", "c": 0.36, "b": 1, "d": 0.001}]}]},
@@ -243,6 +248,66 @@ class CostSiteTest(unittest.TestCase):
         # the directory opens the segment and marks the product
         self.assertEqual(p.inner_text(".rz2003-nav a.kid[aria-current=page]"), "TOPCon 183 组件（测试）")
         self.assertEqual(p.errors, [])
+
+    def test_edit_consumption(self):
+        """ryantey2003 · Ryan (only on his own login) changes a 单耗 on the page: it is saved through the Worker
+        (mocked here), the row, its subtotal and the week's estimate move at once, a reload brings it back from the
+        cloud, 撤销 sets the model's number back, and a guest sees no editing at all."""
+        # an edit the model already has (written at or after its time: DOC["applied"]) is not shown as pending
+        store, calls = {"edits": {"工作表6!E35": {"v": 50, "t": "2026-12-23T03:00:00.000Z"}}}, []
+
+        def api(route):
+            req = route.request
+            calls.append((req.method, req.url.split("/cost/")[1]))
+            h = {"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}
+            if req.url.endswith("/login"):
+                ok = json.loads(req.post_data or "{}").get("password") == "admin-pw"
+                return route.fulfill(status=200 if ok else 401, headers=h, body=json.dumps({"token": "9999999999.t", "exp": 9999999999} if ok else {"error": "管理密码不对。"}))
+            if req.headers.get("authorization") != "Bearer 9999999999.t":
+                return route.fulfill(status=401, headers=h, body="{}")
+            if req.method == "POST":
+                for k, v in json.loads(req.post_data)["set"].items():
+                    store["edits"][k] = dict(v, t="2026-12-23T04:%02d:00.000Z" % len(calls))
+            return route.fulfill(status=200, headers=h, body=json.dumps(store))
+
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        ctx.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)
+        p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        est = lambda: p.locator(".rz2003-kpi").nth(1).locator(".v").inner_text()
+        self.assertEqual(p.locator("input.rz2003-ed").count(), 0)
+        p.click("[data-edit]"); p.fill("#edPw", "wrong"); p.press("#edPw", "Enter"); p.wait_for_timeout(300)
+        self.assertIn("管理密码不对", p.inner_text("#edState"))
+        p.fill("#edPw", "admin-pw"); p.press("#edPw", "Enter"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator("input.rz2003-ed").count(), 3)
+        self.assertIn("主栅约占 30%", p.inner_text("tr.hint"))
+        self.assertIn("合计 77.15 mg/片，主栅占 32%", p.inner_text("tr.hint"))
+        box = p.locator('input.rz2003-ed[data-ek="工作表9!E48"]'); box.fill("0.0042"); box.press("Enter"); p.wait_for_timeout(500)
+        # Δ = 0.0865 × (0.0042 / 0.0039 − 1) = 0.006654: the row, the total and the week's estimate all move by it
+        self.assertEqual(est().replace("元/W", ""), "0.6948")
+        self.assertIn("已改 · 原 0.0039", p.inner_text("tr.ed"))
+        self.assertIn("0.6967", p.locator("[data-ryantey2003=breakdown]").first.inner_text())
+        self.assertIn("已保存到云端", p.inner_text("#edState"))
+        self.assertEqual(store["edits"]["工作表9!E48"]["v"], 0.0042)
+        self.assertEqual(store["edits"]["工作表9!E48"]["was"], 0.0039)
+        self.assertIn(":", p.inner_text("#edState"))
+        # bad input is refused and nothing is saved
+        n = len(calls); box = p.locator('input.rz2003-ed[data-ek="工作表6!E34"]'); box.fill("abc"); box.press("Enter"); p.wait_for_timeout(300)
+        self.assertIn("大于 0", p.inner_text("#edState")); self.assertEqual(len(calls), n)
+        # back from the cloud after a reload, shown without editing mode
+        p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(600)
+        self.assertEqual(est().replace("元/W", ""), "0.6948")
+        self.assertEqual(p.locator(".rz2003-edinfo").count(), 1)
+        # undo: back to the model's number
+        p.click("[data-edit]"); p.wait_for_timeout(300); p.click("[data-undo='工作表9!E48']"); p.wait_for_timeout(500)
+        self.assertEqual(est().replace("元/W", ""), "0.6881")
+        self.assertEqual(store["edits"]["工作表9!E48"]["v"], 0.0039)
+        self.assertEqual(p.errors, [])
+        ctx2 = self.browser.new_context(); ctx2.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)
+        q = self.page(ctx=ctx2); q.goto(self.srv.url); self.unlock(q, GUEST)
+        q.goto(self.srv.url + "#/p/module/topcon-183"); q.wait_for_timeout(300)
+        self.assertEqual(q.locator("[data-edit]").count(), 0)   # a guest: no editing
+        ctx.close(); ctx2.close()
 
     def test_chart_hover(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
