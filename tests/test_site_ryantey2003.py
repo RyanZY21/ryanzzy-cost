@@ -42,7 +42,7 @@ DOC = {
         {"k": "module", "n": "组件", "chain": "pv", "node": "pv:module", "products": [
             {"k": "topcon-183", "n": "TOPCon 183 组件（测试）", "unit": "元/W", "src": "模型", "lead": "测试：周度成本指数和日度模型。", "tree": "#/k/183/module",
              "blocks": [{"t": "kpi", "items": [{"n": "一体化（上周定稿）", "v": 0.699, "u": "元/W", "d": "2026-12-11", "c5": -0.006, "c5d": "2026-12-04"},
-                                               {"n": "一体化（本周估算）", "v": 0.6881, "u": "元/W", "d": "2026-12-16", "live": 1, "id": "工作表10!N3"}], "note": "测试说明"},
+                                               {"n": "一体化（本周估算）", "v": 0.6881, "u": "元/W", "d": "2026-12-16", "live": 1, "id": "工作表10!N3", "cash": 0.6237}], "note": "测试说明"},
                         {"t": "line", "n": "总成本与价格（测试）", "u": "元/W", "f": "日", "s": [{"n": "总成本", "p": [[d, 0.63 - i * 0.001] for i, d in enumerate(DAYS)]},
                                                                                        {"n": "SMM 价格", "p": [[d, 0.6945] for d in DAYS]}]},
                         {"t": "break", "n": "结构表（测试）", "u": "元/W", "tabs": [
@@ -54,7 +54,8 @@ DOC = {
                                                           "ed": {"k": "工作表6!E35", "f": "q", "x0": 52.6, "e": 1, "yv": 0.0496, "dp": [["工作表6!F35", 1.0]]}},
                                                          {"g": "N型183组件", "n": "焊带（元/W）", "p": "100.07", "q": 0.00033, "c": 0.033, "a": 0, "s": "调研"},
                                                          {"g": "N型183组件", "n": "单价（含税，元/W）", "c": 0.2615, "k": 1},
-                                                         {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1, "id": "工作表9!F59"}]},
+                                                         {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1, "id": "工作表9!F59"},
+                                                         {"g": "N型183组件", "n": "组件现金成本（元/W）", "c": 0.62, "b": 1, "aid": "工作表9!F59"}]},
                             {"n": "专业化（测试）", "rows": [{"g": "N型182组件", "n": "接线盒专业化测试", "c": 0.03, "a": 0}]}]},
                         {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "dl": "较 2026-12-15", "tabs": [{"n": "日度模型", "rows": [
                             {"n": "电池片", "c": 0.26, "a": 1, "d": 0.002}, {"n": "人工", "c": 0.02, "a": 0, "d": 0.0}, {"n": "银浆", "c": 0.08, "a": 1, "d": -0.001}, {"n": "总成本", "c": 0.36, "b": 1, "d": 0.001}]}]},
@@ -222,7 +223,7 @@ class CostSiteTest(unittest.TestCase):
         p.click(".rz2003-card[data-prod]"); p.wait_for_timeout(400)
         self.assertIn("#/p/module/topcon-183", p.url)
         v = p.inner_text("#view")
-        for t in ("一体化（上周定稿）", "0.6990", "估算", "总成本与价格（测试）", "结构表（测试）", "从硅料到组件售价（测试）"):
+        for t in ("一体化（上周定稿）", "0.6990", "估算", "现金成本 0.6237", "总成本与价格（测试）", "结构表（测试）", "从硅料到组件售价（测试）"):
             self.assertIn(t, v)
         self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
         self.assertEqual(p.locator(".rz2003-tbl .rz2003-chip.auto").count(), 3)  # 铝边框 + 电池片 + 银浆
@@ -285,6 +286,8 @@ class CostSiteTest(unittest.TestCase):
         box = p.locator('input.rz2003-ed[data-ek="工作表9!E48"]'); box.fill("0.0042"); box.press("Enter"); p.wait_for_timeout(500)
         # Δ = 0.0865 × (0.0042 / 0.0039 − 1) = 0.006654: the row, the total and the week's estimate all move by it
         self.assertEqual(est().replace("元/W", ""), "0.6948")
+        self.assertIn("现金成本 0.6304", p.locator(".rz2003-kpi").nth(1).inner_text())   # cash moves with the full cost
+        self.assertIn("0.6267", p.locator("[data-ryantey2003=breakdown]").first.inner_text())
         self.assertIn("已改 · 原 0.0039", p.inner_text("tr.ed"))
         self.assertIn("0.6967", p.locator("[data-ryantey2003=breakdown]").first.inner_text())
         self.assertIn("已保存到云端", p.inner_text("#edState"))

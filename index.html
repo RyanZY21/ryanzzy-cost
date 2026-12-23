@@ -226,6 +226,7 @@ a{color:var(--blue)}
 .rz2003-chip.edc{background:var(--amber-soft);color:var(--warn);margin-left:.4rem}
 .rz2003-undo{border:0;background:none;color:var(--accent);cursor:pointer;font-size:.82rem;padding:0 .25rem}
 .rz2003-tbl tr.hint td{padding:.35rem .6rem;color:var(--ink-2);font-size:.84rem;background:var(--accent-soft)}
+.rz2003-kpi .d.cash{margin-top:.2rem;color:var(--ink-2)}.rz2003-kpi .d.cash b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 .rz2003-edinfo{max-width:62rem;margin:.8rem 0 0;padding:.6rem .85rem;border-left:3px solid var(--amber);background:var(--amber-soft);color:var(--ink-2);font-size:.88rem}
 .rz2003-tbl td.bar span.a{background:color-mix(in srgb,var(--accent) 55%,transparent)}
 .rz2003-tbl a{color:var(--accent);text-decoration:none}
@@ -445,13 +446,13 @@ const adj = id => id ? (E.adj[id] || 0) : 0;
 const moved = id => Math.abs(adj(id)) > 1e-12;
 // a breakdown row as shown: cost moved by the edits, the edited 单耗 (or 用量) in place of the model's
 function rowView(r){
-  const a = adj(r.id), v = r.ed ? E.val[r.ed.k] : undefined;
+  const a = adj(r.aid || r.id), v = r.ed ? E.val[r.ed.k] : undefined;  // aid: a row computed from another cell (现金成本 ← 完全成本)
   const o = {c: typeof r.c === "number" ? r.c + a : r.c, d: typeof r.d === "number" ? r.d + a : r.d, q: r.q, ed: v !== undefined, mv: !!a};
   if (v !== undefined) { if (r.ed.f === "c") o.c = v; else o.q = v; }
   return o;
 }
 function kpiView(x){
-  const o = {v: x.v + adj(x.id), c5: x.c5 == null ? null : x.c5 + adj(x.id), mv: moved(x.id)};
+  const o = {v: x.v + adj(x.id), c5: x.c5 == null ? null : x.c5 + adj(x.id), mv: moved(x.id), cash: x.cash == null ? null : x.cash + adj(x.id)};
   if (x.mg && moved(x.mg.f)) { const f = x.mg.fv + adj(x.mg.f); o.v = (x.mg.p / 1.13 - f) / f * 100; o.mv = true; }
   return o;
 }
@@ -526,10 +527,13 @@ function rerender(){
 function blockHead(title, unit, acts){ return '<div class="rz2003-bh"><h3>' + esc(title) + "</h3>" + (unit ? '<span class="u">' + esc(unit) + "</span>" : "") + '<span class="acts">' + (acts || "") + "</span></div>"; }
 const xlBtn = i => '<button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button>';
 function kpiHtml(b){
-  const i = reg({title: "要点", sheets: () => [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期"], ...b.items.map(x => { const o = kpiView(x); return [x.n, o.v, x.u || "", x.d || "", o.c5]; })]}]});
+  const hasCash = b.items.some(x => x.cash != null);
+  const i = reg({title: "要点", sheets: () => [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期", ...(hasCash ? ["现金成本"] : [])],
+    ...b.items.map(x => { const o = kpiView(x); return [x.n, o.v, x.u || "", x.d || "", o.c5, ...(hasCash ? [o.cash] : [])]; })]}]});
   return '<section class="rz2003-block" data-ryantey2003="kpi">' + (b.n ? blockHead(b.n, "", xlBtn(i)) : "") + '<div class="rz2003-kpis">' + b.items.map(x => { const o = kpiView(x);
     return '<div class="rz2003-kpi"><div class="n">' + esc(x.n) + (x.live ? '<span class="rz2003-chip live">估算</span>' : "") + '</div><div class="v' + (o.mv ? " edm" : "") + '"' + (o.mv ? ' title="按你改过的单耗重算"' : "") + ">" + fmt(o.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
-    '<div class="d">' + esc(x.d || "") + (o.c5 != null ? " · 较 " + esc(x.c5d || "上一期") + " " + chg(o.c5, x.u, o.v) : "") + "</div></div>"; }).join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+    '<div class="d">' + esc(x.d || "") + (o.c5 != null ? " · 较 " + esc(x.c5d || "上一期") + " " + chg(o.c5, x.u, o.v) : "") + "</div>" +
+    (o.cash != null ? '<div class="d cash" data-ryantey2003="cash">现金成本 <b>' + fmt(o.cash, x.u) + "</b>" + esc(x.u || "") + "</div>" : "") + "</div>"; }).join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
 function lineHtml(b){
   const daily = b.f === "日" || b.f === "周";
