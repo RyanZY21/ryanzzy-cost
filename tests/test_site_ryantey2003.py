@@ -35,22 +35,23 @@ def bom_product():
     kp = lambda n, v, i, **more: dict({"n": n, "v": v, "u": u, "d": "2026-12-11", "id": "储能!" + i, "c5": -0.01, "c5d": "2026-12-04"}, **more)
     box, cab = ["C2", "G1", "DC"], ["C3", "G2", "DC", "S1"]
     rows = [{"g": "电池", "n": "电池合计", "c": 0.6, "d": -0.01, "b": 1, "id": "储能!G1"},
-            {"g": "电池", "n": "测试电芯", "p": 0.5, "q": 1000, "qu": "Wh", "c": 0.5, "d": -0.01, "a": 1, "id": "储能!C1", "pid": "储能!PP1", "s": "SMM 测试电芯价 ÷ 1.13"},
+            {"g": "电池", "n": "测试电芯", "p": 0.5, "q": 1000, "qu": "Wh", "c": 0.5, "d": -0.01, "a": 1, "id": "储能!C1", "pid": "储能!PP1", "s": "SMM 测试电芯价 ÷ 1.13", "sT": "SMM 测试电芯价；原表 0.6 × 1.13 元/Wh"},
             {"g": "电池", "n": "价格系数（测试）", "c": 1, "k": 1, "ed": ed("K1", "c", 1, 0.5, ["C1", "G1", "DC"], lim=[0.1, 10], px=["储能!PP1", 0.5])},
             {"g": "电池", "n": "测试箱体", "p": 50, "q": 2, "qu": "件", "c": 0.1, "d": 0, "a": 0, "id": "储能!C2", "ed": ed("Q2", "q", 2, 0.1, box), "ep": ed("P2", "p", 50, 0.1, box)},
             {"g": "舱体", "n": "舱体合计", "c": 0.0002, "d": 0, "b": 1, "id": "储能!G2"},
             {"g": "舱体", "n": "其中：测试小计（1 项）", "c": 0.0002, "d": 0, "k": 1, "m": 1, "id": "储能!S1"},
             {"g": "舱体", "n": "测试标签", "p": 0.2, "q": 1, "qu": "套", "c": 0.0002, "d": 0, "a": 0, "id": "储能!C3", "ed": ed("Q3", "q", 1, 0.0002, cab), "ep": ed("P3", "p", 0.2, 0.0002, cab)},
             {"g": "汇总", "n": "直流侧总成本（设备材料）", "c": 0.6002, "d": -0.01, "b": 1, "id": "储能!DC"},
-            {"g": "汇总", "n": "折含税（× 1.13）", "c": 0.678226, "k": 1, "aid": "储能!DC", "am": 1.13}]
+            {"g": "汇总", "n": "折含税（× 1.13）", "nT": "折不含税（÷ 1.13）", "c": 0.678226, "k": 1, "aid": "储能!DC", "am": 1.13}]
     first = [{"g": "电池", "n": "电池合计", "c": 0.7, "b": 1}, {"g": "电池", "n": "测试电芯", "p": 0.6, "q": 1000, "qu": "Wh", "c": 0.6, "a": 1, "s": "测试规格"},
              {"g": "汇总", "n": "直流侧总成本（设备材料）", "c": 0.7, "b": 1}]
     head = {"ph": "单价（元）", "qh": "数量", "m": 1000, "mh": "每套（元）"}
-    return {"k": "bom", "n": "测试直流舱", "unit": u, "src": "模型", "blocks": [
+    return {"k": "bom", "n": "测试直流舱", "unit": u, "vat": 1.13, "src": "模型", "blocks": [
         {"t": "kpi", "items": [kp("直流侧总成本（设备材料）", 0.6002, "DC", tax=1.13), {"n": "SMM 价格（测试直流舱）", "v": 0.6005, "u": u, "d": "2026-12-11", "tax": 1.13}, kp("价格 − 设备材料成本", 0.0003, "GAP", np=1)]},
-        {"t": "line", "n": "成本和价格（测试）", "u": u, "f": "周", "s": [{"n": "直流侧总成本", "p": [["2026-12-04", 0.6102], ["2026-12-11", 0.6002]]}]},
+        {"t": "line", "n": "成本和价格（测试）", "u": u, "f": "周", "s": [{"n": "直流侧总成本", "p": [["2026-12-04", 0.6102], ["2026-12-11", 0.6002]]},
+                                                                            {"n": "测试价（折不含税）", "nT": "测试价（含税）", "p": [["2026-12-04", 0.62], ["2026-12-11", 0.6005]]}], "note": "说明：不含税。", "noteT": "说明：含税。"},
         {"t": "break", "n": "成本拆分（测试，2026-12-11）", "u": u, "bars": 1, "dl": "较 2026-12-04", "tabs": [
-            dict({"n": "最新（测试）", "rows": rows, "fold": "t"}, **head), dict({"n": "原表（测试）", "rows": first, "fold": "t0", "plain": 1, "sh": "规格"}, **head)]}]}
+            dict({"n": "最新（测试）", "rows": rows, "fold": "t"}, **head), dict({"n": "原表（测试）", "nT": "原表（测试，× 1.13）", "rows": first, "fold": "t0", "plain": 1, "sh": "规格"}, **head)]}]}
 
 
 BOM_PRODUCT = bom_product()
@@ -415,6 +416,87 @@ class CostSiteTest(unittest.TestCase):
             text = "".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
         for x in ("每套（元）", "单价（元）", "测试标签", "测试规格"):
             self.assertIn(x, text)
+        self.assertEqual(p.errors, [])
+        ctx.close()
+
+    def test_with_and_without_vat(self):
+        """ryantey2003 · the storage pages switch between 不含税 and 含税: every amount × 1.13, usage, factors and shares as they
+        were; a price typed with VAT is kept without; remembered on this device; the solar pages have no switch."""
+        api, store, calls = self.cloud({})
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+        ctx.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)
+        p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
+        pick = lambda i: (p.locator('[data-tax="%d"]' % i).first.click(), p.wait_for_timeout(250))
+        kpi = lambda i: p.locator(".rz2003-kpi").nth(i).inner_text()
+        row = lambda n: p.locator("tr:visible", has=p.locator("td:first-child", has_text=n)).first
+        cells = lambda n: [x.strip() for x in row(n).locator("td").all_inner_texts()]
+        line = lambda: p.inner_text("tr[data-prod=bom]")
+        # the cost sheet: one switch, on the storage segment only; a solar row does not move
+        self.assertEqual(p.locator("[data-ryantey2003=tax-switch]").count(), 1)
+        self.assertEqual(p.locator("tbody[data-seg=system] [data-ryantey2003=tax-switch]").count(), 1)
+        self.assertEqual(p.get_attribute('[data-tax="0"]', "aria-pressed"), "true")     # as the data are kept, until he picks
+        solar = p.inner_text("tr[data-prod=topcon-183]")
+        self.assertIn("元/Wh 不含税", line()); self.assertIn("0.6002", line()); self.assertIn("0.6005", line())
+        pick(1)
+        self.assertIn("元/Wh 含税", line()); self.assertIn("0.6782", line()); self.assertIn("0.6786", line()); self.assertNotIn("不含税", line())
+        self.assertEqual(p.inner_text("tr[data-prod=topcon-183]"), solar)
+        self.assertEqual(p.evaluate("document.activeElement.dataset.tax"), "1")
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("[data-ryantey2003=tax-switch]").count(), 0); self.assertIn("0.6881", p.inner_text("#view"))
+        # the product page keeps the choice: figures, chart, breakdown
+        p.goto(self.srv.url + "#/p/system/bom"); p.wait_for_timeout(300)
+        self.assertIn("0.6782", kpi(0)); self.assertIn("元/Wh 含税", kpi(0)); self.assertIn("▼0.0113", kpi(0)); self.assertIn("不含税 0.6002", kpi(0))
+        chart = p.inner_text(".rz2003-cpanel")
+        self.assertIn("0.6782", chart); self.assertIn("测试价（含税） 0.6786", chart); self.assertIn("说明：含税。", chart); self.assertNotIn("不含税", chart)
+        p.click("[data-foldall]"); p.wait_for_timeout(200)
+        self.assertEqual(cells("测试箱体")[1:6], ["56.5", "2件", "0.1130", "113", "0"])
+        self.assertEqual(cells("测试电芯")[1:6], ["0.565", "1,000Wh", "0.5650", "565", "▼0.0113"]); self.assertIn("× 1.13 元/Wh", cells("测试电芯")[7])
+        self.assertEqual(cells("价格系数")[3], "1.000")                                   # a factor is not an amount
+        self.assertEqual(cells("折不含税（÷ 1.13）")[3:5], ["0.6002", "600"]); self.assertEqual(p.locator("tr", has_text="折含税").count(), 0)
+        self.assertIn("83%", cells("测试电芯")[6])
+        p.locator(".rz2003-tabs [data-tab]").nth(1).click(); p.wait_for_timeout(200)
+        self.assertIn("× 1.13", p.inner_text(".rz2003-tabs [aria-selected=true]")); self.assertEqual(cells("直流侧总成本")[3:5], ["0.7910", "791"])
+        pick(0)                                                                          # the open tab and the span of the chart stay
+        self.assertEqual(p.inner_text(".rz2003-tabs [aria-selected=true]"), "原表（测试）"); self.assertEqual(cells("直流侧总成本")[3:5], ["0.7000", "700"])
+        p.click("[data-range$=':90']"); pick(1)
+        self.assertEqual(p.inner_text(".rz2003-range [aria-pressed=true]"), "3个月")
+        # a price typed with VAT is kept without, everything else follows; the same in both views
+        p.click("[data-edit]"); p.fill("#edPw", "admin-pw"); p.press("#edPw", "Enter"); p.wait_for_timeout(400)
+        hint = lambda: p.inner_text("#edState")                                          # before anything is saved: about the boxes on screen
+        self.assertIn("单价按含税填", hint())
+        pick(0); self.assertIn("按回车", hint()); self.assertNotIn("单价按含税填", hint())
+        pick(1); self.assertIn("单价按含税填", hint())
+        p.evaluate("location.hash = '#/p/module/topcon-183'"); p.wait_for_timeout(300); self.assertIn("按回车", hint()); self.assertNotIn("单价按含税填", hint()); self.assertNotIn("从表上的日期起算", hint())
+        p.go_back(); p.wait_for_timeout(300); self.assertIn("单价按含税填", hint())
+        def put(k, v):
+            box = p.locator('input.rz2003-ed[data-ek="储能!%s"]' % k); box.fill(v); box.press("Enter"); p.wait_for_timeout(350)
+        self.assertEqual(p.input_value('input[data-ek="储能!P2"]'), "56.5")
+        put("P2", "67.8")                                                                # 60 without VAT × 2 = 120 a set: +0.02 元/Wh
+        self.assertAlmostEqual(store["edits"]["储能!P2"]["v"], 60, places=9); self.assertEqual(store["edits"]["储能!P2"]["was"], 50)
+        self.assertEqual(cells("测试箱体")[3:6], ["0.1356", "136", "▲0.0226"]); self.assertIn("单价已改 · 原 56.5", cells("测试箱体")[0])
+        self.assertIn("0.7008", kpi(0)); self.assertIn("不含税 0.6202", kpi(0)); self.assertIn("-0.0223", kpi(2))
+        put("Q2", "3"); self.assertEqual(store["edits"]["储能!Q2"]["v"], 3); self.assertIn("数量已改 · 原 2", cells("测试箱体")[0])
+        put("K1", "0.9"); self.assertEqual(store["edits"]["储能!K1"]["v"], 0.9)
+        self.assertEqual(cells("测试电芯")[1:4], ["0.5085", "1,000Wh", "0.5085"])
+        pick(0)
+        self.assertEqual(p.input_value('input[data-ek="储能!P2"]'), "60"); self.assertEqual(cells("测试箱体")[3:5], ["0.1800", "180"]); self.assertEqual(cells("测试电芯")[1], "0.45")
+        # typed and not confirmed, then straight to the switch with an ordinary click: saved on the basis it was typed in, and switched
+        p.fill('input[data-ek="储能!P2"]', "55"); p.locator('[data-tax="1"]').click(delay=80); p.wait_for_timeout(350)
+        self.assertEqual(store["edits"]["储能!P2"]["v"], 55); self.assertEqual(p.get_attribute('[data-tax="1"]', "aria-pressed"), "true"); self.assertEqual(p.input_value('input[data-ek="储能!P2"]'), "62.15")
+        put("P2", "56.5")                                                       # the model's own number typed back: no change left
+        self.assertEqual(store["edits"]["储能!P2"]["v"], 50); self.assertNotIn("单价已改", cells("测试箱体")[0])
+        p.click("[data-edit]"); p.wait_for_timeout(200)
+        # Excel in the basis on screen, the file name says which
+        with p.expect_download() as d:
+            p.locator(".rz2003-head [data-xl]").first.click()
+        self.assertIn("（含税）", d.value.suggested_filename)
+        with zipfile.ZipFile(d.value.path()) as z:
+            text = "".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
+        for x in ("元/Wh 含税", "测试价（含税）", "折不含税（÷ 1.13）", "<v>0.689526</v>", "<v>0.791</v>"):   # 0.6102 × 1.13, 0.7 × 1.13
+            self.assertTrue(x in text, x)
+        self.assertNotIn("元/Wh 不含税", text)
+        p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(500)   # remembered
+        self.assertEqual(p.get_attribute('[data-tax="1"]', "aria-pressed"), "true"); self.assertIn("元/Wh 含税", kpi(0))
         self.assertEqual(p.errors, [])
         ctx.close()
 

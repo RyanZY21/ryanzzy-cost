@@ -285,6 +285,10 @@ a{color:var(--accent)}
 .rz2003-views button[aria-selected=true]{background:var(--accent);color:var(--on-c);font-weight:700}.rz2003-views button[aria-selected=true] small{color:inherit;opacity:.85;font-weight:400}
 .rz2003-kpi.main{background:var(--accent-soft)}.rz2003-kpi.main .v{color:var(--accent-ink)}
 .rz2003-kpi .d b{font-family:var(--f-num);font-weight:600;color:var(--ink-2)}
+.rz2003-tax{display:inline-flex;gap:2px;margin:0 0 1.2rem;padding:3px;border-radius:6px;background:var(--surface-2)}
+.rz2003-tax button{border:0;border-radius:4px;background:none;padding:.42rem 1.15rem;font:inherit;font-size:.95rem;font-weight:400;color:var(--ink-2);cursor:pointer}
+.rz2003-tax button[aria-pressed=true]{background:var(--accent);color:var(--on-c);font-weight:700}
+.rz2003-sheet tr.sg .rz2003-tax{margin:0 0 0 1rem;padding:2px;vertical-align:middle}.rz2003-tax.sm button{padding:.14rem .6rem;font-size:.84rem}
 .rz2003-ctabs{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .rz2003-ctabs button{border:0;border-bottom:3px solid transparent;background:none;padding:.1rem 0 .4rem;font-size:1.08rem;color:var(--ink-3);cursor:pointer}
 .rz2003-ctabs button:hover{color:var(--ink)}.rz2003-ctabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:700}
@@ -532,20 +536,48 @@ function edCompute(){
     if (ed.px) E.adj[ed.px[0]] = (E.adj[ed.px[0]] || 0) + ed.px[1] * (f - 1);
   }
 }
+/* ---------- 含税 / 不含税 (ryantey2003): the storage products are kept without VAT and carry "vat", the rate. The switch only
+   changes what is drawn: withVat() is a copy of the product with every amount × vat and, where a text reads differently, the
+   wording under the same key + "T". Usage, factors, dates and shares stay; what Ryan types as a price goes back ÷ vat. ---------- */
+const TAX_KEY = "rz2003-cost-tax", TAXED = new WeakMap();
+let taxOn = false; try { taxOn = localStorage.getItem(TAX_KEY) === "1"; } catch (e) {}
+function withVat(p){
+  if (!taxOn || !p || !p.vat) return p;
+  if (TAXED.has(p)) return TAXED.get(p);
+  const T = p.vat, by = n => v => typeof v === "number" ? +(v * T).toPrecision(n) : v, x = by(9), y = by(7), u = v => String(v || "").replace("不含税", "含税");
+  const say = o => { const c = Object.assign({}, o); for (const k of Object.keys(o)) if (k.length > 1 && k.endsWith("T") && typeof o[k] === "string") c[k.slice(0, -1)] = o[k]; if (o.u) c.u = u(o.u); return c; };
+  const row = r => {
+    const c = say(r);
+    if (r.aid && r.am) return Object.assign(c, {c: +(r.c / r.am).toPrecision(9), am: 1});             // the row with the other basis
+    return r.ed && r.ed.f === "c" ? c : Object.assign(c, {p: y(r.p), c: x(r.c), d: x(r.d), t: T});   // a factor is not an amount
+  };
+  const q = Object.assign({}, p, {unit: u(p.unit), blocks: arr(p.blocks).map(b => {
+    const c = say(b);
+    if (b.items) c.items = b.items.map(i => Object.assign(say(i), {v: y(i.v), c5: y(i.c5), cash: y(i.cash), t: T}));
+    if (b.s) c.s = b.s.map(l => Object.assign(say(l), {p: l.p.map(([d, v]) => [d, y(v)])}));
+    if (b.tabs) c.tabs = b.tabs.map(t => Object.assign(say(t), {rows: arr(t.rows).map(row)}));
+    return c;
+  })});
+  TAXED.set(p, q);
+  return q;
+}
+const taxSwitch = small => '<span class="rz2003-tax' + (small ? " sm" : "") + '" role="group" aria-label="含税还是不含税" data-ryantey2003="tax-switch">' + [[0, "不含税"], [1, "含税"]].map(([k, n]) =>
+  '<button type="button" data-tax="' + k + '" aria-pressed="' + (!!k === taxOn) + '">' + n + "</button>").join("") + "</span>";
+const taxWord = p => p.vat ? "（" + (taxOn ? "含税" : "不含税") + "）" : "";
 const adj = id => id ? (E.adj[id] || 0) : 0;
 const moved = id => Math.abs(adj(id)) > 1e-12;
 const adjAll = x => x.ids ? x.ids.reduce((s, i) => s + adj(i), 0) : adj(x.id);   // ids: a figure that adds up several cells
 // a breakdown row as shown: cost moved by the edits, the edited 单耗 (or 用量) in place of the model's
 function rowView(r){
-  const a = r.aid ? adj(r.aid) * (r.am || 1) : adjAll(r), v =  // am: 含税 = × 1.13
+  const t = r.t || 1, a = r.aid ? adj(r.aid) * (r.am || 1) * t : adjAll(r) * t, v =  // am: 含税 = × 1.13
      r.ed ? E.val[r.ed.k] : undefined;  // aid: a row computed from another cell (现金成本 ← 完全成本)
-  const o = {c: typeof r.c === "number" ? r.c + a : r.c, d: typeof r.d === "number" ? r.d + a : r.d, q: r.qid ? r.q + adj(r.qid) : r.q, p: r.pid ? +r.p + adj(r.pid) : r.p, ed: v !== undefined, mv: !!a};
-  if (r.ep && E.val[r.ep.k] !== undefined) { o.p = E.val[r.ep.k]; o.ep = true; }
+  const o = {c: typeof r.c === "number" ? r.c + a : r.c, d: typeof r.d === "number" ? r.d + a : r.d, q: r.qid ? r.q + adj(r.qid) : r.q, p: r.pid ? +r.p + adj(r.pid) * t : r.p, ed: v !== undefined, mv: !!a};
+  if (r.ep && E.val[r.ep.k] !== undefined) { o.p = E.val[r.ep.k] * t; o.ep = true; }
   if (v !== undefined) { if (r.ed.f === "c") o.c = v; else o.q = v; }
   return o;
 }
 function kpiView(x){
-  const a = adjAll(x), o = {v: x.v + a, c5: x.c5 == null ? null : x.c5 + a, mv: Math.abs(a) > 1e-12, cash: x.cash == null ? null : x.cash + adj(x.cid || x.id)};
+  const t = x.t || 1, a = adjAll(x) * t, o = {v: x.v + a, c5: x.c5 == null ? null : x.c5 + a, mv: Math.abs(a) > 1e-12, cash: x.cash == null ? null : x.cash + adj(x.cid || x.id) * t};
   if (x.mg && moved(x.mg.f)) { const f = x.mg.fv + adj(x.mg.f); o.v = (x.mg.p / 1.13 - f) / f * 100; o.mv = true; }
   return o;
 }
@@ -566,7 +598,7 @@ function edStateText(){
   if (E.state === "saving") return "保存中…";
   if (E.state === "saved") return "已保存到云端 " + String(E.at.getHours()).padStart(2, "0") + ":" + String(E.at.getMinutes()).padStart(2, "0");
   if (E.state === "error") return E.msg + (Object.keys(E.queue).length ? "。改的数先记在这台电脑，下次打开会再存。" : "");
-  return E.on ? "改一格后按回车或点别处，自动保存。" + (document.querySelector('#view input[data-ek^="储能!"]') ? "从表上的日期起算，以前的走势不变。" : "") : "";
+  return E.on ? "改一格后按回车或点别处，自动保存。" + (document.querySelector('#view input[data-ek^="储能!"]') ? "从表上的日期起算，以前的走势不变。" : "") + (document.querySelector("#view input[data-t]") ? "单价按含税填，存的时候 ÷ 1.13。" : "") : "";
 }
 function edStatus(){ const el = $("edState"); if (el) { el.textContent = edStateText(); el.className = E.state === "error" ? "err" : ""; } }
 async function edPull(){
@@ -585,7 +617,7 @@ async function edFlush(){
     edSaveQueue(); E.state = "saved"; E.at = new Date();
     if (no.length) {   // the server refused it: back to the saved number, and say so
       E.state = "error"; E.msg = "没保存上：" + no.map(k => set[k].n || k).join("、") + "，已改回原来的数。刷新页面再试一次";
-      edCompute(); setTimeout(rerender, 0);
+      edCompute(); redrawSoon();
     }
   } catch (e) { E.state = "error"; E.msg = e.status === 401 ? "需要重新输入管理密码（再点一次上面的按钮）" : "没保存上：" + e.message; if (e.status === 401) E.on = false; }
   finally { E.busy = false; edStatus(); }
@@ -594,13 +626,14 @@ async function edFlush(){
 function edSet(k, v){
   const info = E.idx.get(k); if (!info) return;
   E.queue[k] = Object.assign({v, n: info.n, was: info.ed.x0}, info.ed.d ? {d: info.ed.d} : {});
-  edSaveQueue(); edCompute(); setTimeout(rerender, 0); edFlush();
+  edSaveQueue(); edCompute(); redrawSoon(); edFlush();
 }
 function edCommit(t){
   const k = t.dataset.ek, info = E.idx.get(k); if (!info) return;
-  const s = t.value.trim().replace(/[,，\s]/g, ""), v = Number(s);
+  const s = t.value.trim().replace(/[,，\s]/g, ""), n = Number(s), f = +t.dataset.t || 1; let v = n / f;   // data-t: a price shown with VAT is kept without
   if (!s || !isFinite(v) || v <= 0) { t.value = t.dataset.v; E.state = "error"; E.msg = "请输入大于 0 的数字"; edStatus(); return; }
   const lim = info.ed.lim; if (lim && (v < lim[0] || v > lim[1])) { t.value = t.dataset.v; E.state = "error"; E.msg = "系数在 1 左右，请输入 " + lim[0] + " 到 " + lim[1] + " 之间的数"; edStatus(); return; }
+  if (s && n === +numStr(info.ed.x0 * f)) v = info.ed.x0;   // the model's own number typed back (the box shows 6 digits of it)
   const cur = E.val[k] !== undefined ? E.val[k] : info.ed.x0;
   if (Math.abs(v - cur) <= 1e-12 * Math.max(1, Math.abs(cur))) return;
   edSet(k, v);
@@ -625,7 +658,13 @@ function edBar(p){
     (pageEdited(p) ? '<p class="rz2003-edinfo">你改过的数已存到云端（换电脑也在），这一页已按新数重算：改过的格子标黄，跟着变的数字带虚线。' + (E.val && Object.keys(E.val).filter(k => !/^储能!/.test(k)).length > 1 && !hasPrice(p) ? "几处一起改时，页面先把各自的影响相加，互相牵动的那一点差别等下一次更新后按模型算准。" : "") +
       "每个工作日 12:30 的自动更新会把它写进成本模型（12:30 以后改的，下一个工作日写进去），之后所有人看到的、周度定稿用的都是新数。</p>" : "");
 }
+// after an edit the page is redrawn, but not between mouse down and up: the button under the pointer would be replaced and its click lost
+let pressed = false, redrawT = 0;
+function redrawSoon(){ clearTimeout(redrawT); redrawT = setTimeout(rerender, pressed ? 1500 : 0); }
+document.addEventListener("pointerdown", () => { pressed = true; }, true);
+for (const n of ["pointerup", "pointercancel"]) document.addEventListener(n, () => { pressed = false; if (redrawT) redrawSoon(); }, true);
 function rerender(){
+  clearTimeout(redrawT); redrawT = 0;
   const y = window.scrollY, tabs = [...document.querySelectorAll(".rz2003-tabs [aria-selected=true]")].map(b => b.dataset.tab);
   const a = document.activeElement, f = a && a.dataset ? a.dataset.ek : null;
   route(true);
@@ -647,15 +686,17 @@ function kpiHtml(b){
   return '<section class="rz2003-block" data-ryantey2003="kpi">' + (b.n ? blockHead(b.n, "", xlBtn(i)) : "") + '<div class="rz2003-kpis">' + cards.map((x, k) => { const o = kpiView(x), w = x.live && fin.get(base(x));
     return '<div class="rz2003-kpi' + (k ? "" : " main") + '"><div class="n">' + esc(w ? base(x) : x.n) + (x.live ? '<span class="rz2003-chip live">本周估算</span>' : "") + '</div><div class="v' + (o.mv ? " edm" : "") + '"' + (o.mv ? ' title="按你改过的单耗重算"' : "") + ">" + fmt(o.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
     '<div class="d">' + esc(x.d || "") + (o.c5 != null ? " · 较 " + esc(x.c5d || "上一期") + " " + chg(o.c5, x.u, o.v) : "") + "</div>" +
-    (x.tax ? '<div class="d cash" data-ryantey2003="tax">含税 <b>' + fmt(o.v * x.tax, x.u) + "</b></div>" : "") +
+    (x.tax ? '<div class="d cash" data-ryantey2003="tax">' + (x.t ? "不含税 <b>" + fmt(o.v / x.t, x.u) : "含税 <b>" + fmt(o.v * x.tax, x.u)) + "</b></div>" : "") +
     (o.cash != null ? '<div class="d cash" data-ryantey2003="cash">现金成本 <b>' + fmt(o.cash, x.u) + "</b></div>" : "") +
     (w ? '<div class="d">上周 <b>' + fmt(w.v, w.u) + "</b> " + (w.c5 != null ? chg(w.c5, w.u, w.v) : "") + "（" + esc(w.d || "") + "）</div>" : "") + smmLine((w || x).smm, x.u) + "</div>"; }).join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
+const RANGE = new Map();   // chart → the span picked by hand, kept when the page is redrawn
 function lineHtml(b){
   const daily = b.f === "日" || b.f === "周";
-  const i = reg({b, range: daily ? 365 : 0, title: b.n, sheets: () => [seriesSheet(b)]});
+  const key = location.hash + "|" + b.n, range = daily ? RANGE.has(key) ? RANGE.get(key) : 365 : 0;
+  const i = reg({b, range, key, title: b.n, sheets: () => [seriesSheet(b)]});
   const ranges = daily ? '<span class="rz2003-range" role="group" aria-label="时间范围">' + [[90, "3个月"], [182, "6个月"], [365, "1年"], [0, "全部"]].map(([d, t]) =>
-    '<button type="button" data-range="' + i + ":" + d + '" aria-pressed="' + (d === 365) + '">' + t + "</button>").join("") + "</span>" : "";
+    '<button type="button" data-range="' + i + ":" + d + '" aria-pressed="' + (d === range) + '">' + t + "</button>").join("") + "</span>" : "";
   return '<section class="rz2003-block" data-ryantey2003="chart">' + blockHead(b.n, b.u, ranges + xlBtn(i)) +
     '<div class="rz2003-chart" id="ch' + i + '"></div>' + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
@@ -780,7 +821,7 @@ function breakTable(t, u, bars, dl){
   let g = null, h = '<table class="rz2003-tbl' + (bom ? " bom" : "") + (pct ? " pct" : "") + '"><thead><tr><th>项目' + (gs.length && !editing ? '<button type="button" class="rz2003-foldall" data-foldall="' + esc(gs.map(fk).join("|")) + '">' + (open.size < gs.length ? "全部展开" : "全部收起") + "</button>" : "") + "</th>" + (hasP ? '<th class="num">' + esc(t.ph || "价格") + "</th>" : "") + (hasQ ? '<th class="num">' + esc(t.qh || "单耗") + "</th>" : "") + '<th class="num">' + esc(t.vh || "成本") + "</th>" + (bom ? '<th class="num">' + esc(t.mh) + "</th>" : "") + (hasD ? '<th class="num">' + esc(dl || "较上期") + "</th>" : "") + (bars ? '<th class="bar">' + (pct ? "占比" : "") + "</th>" : "") + "<th>" + esc(t.sh || "来源") + "</th></tr></thead><tbody>";
   const cols = 3 + !!bars + hasP + hasQ + hasD + bom;
   const cf = v => bom && typeof v === "number" && v && Math.abs(v) < 1e-3 ? v.toFixed(5) : fmt(v, u), pf = v => bom ? plainNum(v) : fmt(v);
-  const box = (x, v, lab) => '<input class="rz2003-ed" type="text" inputmode="decimal" data-ek="' + esc(x.k) + '" data-v="' + esc(numStr(v)) + '" value="' + esc(numStr(v)) + '" aria-label="' + esc(lab) + '">';
+  const box = (x, v, lab, t) => '<input class="rz2003-ed" type="text" inputmode="decimal" data-ek="' + esc(x.k) + (t ? '" data-t="' + t : "") + '" data-v="' + esc(numStr(v)) + '" value="' + esc(numStr(v)) + '" aria-label="' + esc(lab) + '">';
   for (const r of rows) {
     let gh = "";   // a group whose own subtotal comes first needs no separate heading
     if ((r.g || "") !== g) { g = r.g || ""; if (r.b && /合计$/.test(r.n) && g[0] === r.n[0]) gh = " gh"; else if (g && g !== "汇总") h += '<tr class="g"><td colspan="' + cols + '">' + esc(g) + "</td></tr>"; }
@@ -788,12 +829,12 @@ function breakTable(t, u, bars, dl){
     const auto = head ? rows.some(x => x.g === g && x.a) : r.a;
     const chip = t.plain || (r.b && !head) || (r.k && !r.a) ? "" : auto ? '<span class="rz2003-chip auto">' + (head ? "含 " : "") + "SMM 自动</span>" : '<span class="rz2003-chip fix">持稳</span>';
     const mv = typeof o.d === "number" && Math.abs(o.d) > 5e-7 ? (o.d > 0 ? " up" : " dn") : "";
-    const tag = (x, lab) => '<span class="rz2003-chip edc" title="模型里原来是 ' + esc(numStr(x.x0)) + '">' + lab + "已改 · 原 " + esc(numStr(x.x0)) + "</span>" + (editing ? '<button type="button" class="rz2003-undo" data-undo="' + esc(x.k) + '" title="改回模型里的数">撤销</button>' : "");
+    const tag = (x, lab) => { const was = esc(numStr(x === r.ep ? x.x0 * (r.t || 1) : x.x0)); return '<span class="rz2003-chip edc" title="模型里原来是 ' + was + '">' + lab + "已改 · 原 " + was + "</span>" + (editing ? '<button type="button" class="rz2003-undo" data-undo="' + esc(x.k) + '" title="改回模型里的数">撤销</button>' : ""); };
     const edTag = (o.ep ? tag(r.ep, "单价") : "") + (o.ed ? tag(r.ed, r.ep ? "数量" : "") : "");
     const sub = /^硅片.*（元\/w）|，不含税）/.test(r.n), key = !r.b || sub ? "" : /(完全成本|总成本|^成本合计)/.test(r.n) ? " key" : /现金成本/.test(r.n) ? " cash" : "";
     const share = tot && !r.k && typeof o.c === "number" ? o.c / tot * 100 : null, ed = o.ed || o.ep;
     const name = head ? '<button type="button" class="rz2003-foldbtn" data-foldg="' + esc(fk(g)) + '" aria-expanded="' + open.has(g) + '"' + (editing ? " disabled" : "") + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' + esc(r.n) + "<small>" + rows.filter(x => x.g === g && !x.b && !x.k).length + " 项</small></button>" : esc(r.n);
-    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : t.vh ? "m" : "") + gh + key + mv + (ed ? " ed" : "") + (inFold ? " sub" : "") + '"' + (inFold && !open.has(g) ? " hidden" : "") + "><td>" + name + edTag + "</td>" + (hasP ? '<td class="num' + (o.ep ? " qv" : "") + '">' + (canP ? box(r.ep, o.p, r.n + " 单价") : o.p == null ? "" : esc(isFinite(+o.p) ? pf(+o.p) : o.p)) + "</td>" : "") +
+    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : t.vh ? "m" : "") + gh + key + mv + (ed ? " ed" : "") + (inFold ? " sub" : "") + '"' + (inFold && !open.has(g) ? " hidden" : "") + "><td>" + name + edTag + "</td>" + (hasP ? '<td class="num' + (o.ep ? " qv" : "") + '">' + (canP ? box(r.ep, o.p, r.n + " 单价", r.t) : o.p == null ? "" : esc(isFinite(+o.p) ? pf(+o.p) : o.p)) + "</td>" : "") +
       (hasQ ? '<td class="num' + (o.ed && r.ed.f === "q" ? " qv" : "") + '">' + (canQ ? box(r.ed, o.q, r.n + (bom ? " 数量" : " 单耗")) : o.q == null ? "" : pf(o.q)) + (r.qu ? '<span class="qu">' + esc(r.qu) + "</span>" : "") + "</td>" : "") +
       '<td class="num cv' + (o.ed && r.ed.f === "c" ? " qv" : o.mv ? " edm" : "") + '">' + (canC ? box(r.ed, o.c, r.n) : cf(o.c)) + "</td>" +
       (bom ? '<td class="num">' + (r.k && !r.aid && !r.m || typeof o.c !== "number" ? "" : Math.round(o.c * t.m).toLocaleString("en-US")) + "</td>" : "") +
@@ -874,7 +915,7 @@ function sheetSeg(s, xl, head){
   let rows = "";
   for (const p of s.products) {
     if (p === fin) continue;
-    const o = sheetRow(p), href = "#/p/" + esc(s.k) + "/" + esc(p.k);
+    const o = sheetRow(withVat(p)), href = "#/p/" + esc(s.k) + "/" + esc(p.k);
     if (!o) { rest.push('<a href="' + href + '" data-prod="' + esc(p.k) + '">' + esc(p.n) + "</a>"); continue; }
     xl.push([chainName(s.chain), s.n, p.n, o.t || "", o.c, o.h, o.g, o.p, o.m, o.r, o.u, o.d || ""].map(v => v === undefined ? null : v));
     const num = v => '<td class="num">' + (typeof v === "number" ? fmt(v, o.u) : '<i class="nil">—</i>') + "</td>", w = typeof o.r === "number" ? Math.min(50, Math.abs(o.r) / 40 * 50) : 0;
@@ -882,7 +923,7 @@ function sheetSeg(s, xl, head){
       '<td class="mg">' + (typeof o.r === "number" ? '<span class="tr"><i class="' + (o.r < 0 ? "neg" : "pos") + '" style="width:' + w.toFixed(1) + '%"></i></span><em>' + (o.r > 0 ? "+" : "") + o.r.toFixed(1) + "%</em>" : "") + '</td><td class="u">' + esc(o.u) + '</td><td class="u">' + esc(o.d || "") + "</td></tr>";
   }
   if (fk) rest.push('<a href="#/p/' + esc(s.k) + '/fin" data-prod="fin">上市公司毛利率 ' + fmt(fk.v, "%") + "%（" + esc(fk.d) + "）</a>");
-  return '<tbody data-seg="' + esc(s.k) + '" class="' + s.chain + '"><tr class="sg"><th colspan="9" scope="rowgroup">' + (head ? '<a href="#/p/' + esc(s.k) + '">' + esc(s.n) + "</a><span>" + chainName(s.chain) + "</span>" : "") + (rest.length ? '<span class="more">' + rest.join("") + "</span>" : "") + "</th></tr>" + rows + "</tbody>";
+  return '<tbody data-seg="' + esc(s.k) + '" class="' + s.chain + '"><tr class="sg"><th colspan="9" scope="rowgroup">' + (head ? '<a href="#/p/' + esc(s.k) + '">' + esc(s.n) + "</a><span>" + chainName(s.chain) + "</span>" : "") + (s.products.some(p => p.vat) ? taxSwitch(true) : "") + (rest.length ? '<span class="more">' + rest.join("") + "</span>" : "") + "</th></tr>" + rows + "</tbody>";
 }
 const sheetTable = body => '<div class="rz2003-tw"><table class="rz2003-tbl rz2003-sheet" data-ryantey2003="cost-sheet"><thead><tr><th>产品</th><th class="num">成本</th><th class="num">现金成本</th><th class="num">SMM 发布的成本</th><th class="num">SMM 价格</th><th class="num">利润</th><th class="mg">利润率（利润 ÷ 成本）</th><th>单位</th><th>日期</th></tr></thead>' + body + "</table></div>";
 function home(){
@@ -891,7 +932,7 @@ function home(){
   const i = reg({title: "成本总表", sheets: [{name: "成本总表", rows: xl, freeze: {r: 1, c: 3}}]});
   return '<div class="rz2003-head"><h1>成本总表</h1><p>各环节每个产品的成本、现金成本、SMM 价格和利润，按 SMM 价格每个工作日重算。点产品看走势和成本细则。</p>' +
     '<div class="meta">模型价格更新到 ' + esc(d.updated) + " · " + inp.length + " 个 SMM 价格自动更新" + (held ? "，其中 " + held + " 个 SMM 当天未出价、沿用上一天" : "") + ' · <a href="#/i">看模型用的价格 →</a> · <button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button></div></div>' +
-    sheetTable(body) + '<p class="rz2003-note">硅片、电池片、组件是日度模型的数（上一环节按 SMM 价买进）；写着「本周估算」的是周度结构表。硅片、电池片、组件的「成本」是我们的模型，「SMM 发布的成本」是 SMM 自己最近一期的数，放在旁边对照；储能系统和大电芯按物料清单和材料单耗算；其他产品的成本就是 SMM 的数。单位写着「不含税」的，SMM 价格也先折成不含税再比。现金成本 = 成本 − 折旧 − 三费；储能系统减的是制造费用 / 折旧和质保准备。</p>';
+    sheetTable(body) + '<p class="rz2003-note">硅片、电池片、组件是日度模型的数（上一环节按 SMM 价买进）；写着「本周估算」的是周度结构表。硅片、电池片、组件的「成本」是我们的模型，「SMM 发布的成本」是 SMM 自己最近一期的数，放在旁边对照；储能系统和大电芯按物料清单和材料单耗算；其他产品的成本就是 SMM 的数。储能电芯和储能系统可以切换含税 / 不含税，成本和价格都折成同一个口径再比（SMM 的电芯理论成本不含税，选含税时 × 1.13）。现金成本 = 成本 − 折旧 − 三费；储能系统减的是制造费用 / 折旧和质保准备。</p>';
 }
 function segPage(seg, iso){
   let h = '<div class="rz2003-head"><h1>' + esc(seg.n) + "</h1><p>" + seg.products.length + " 个产品，点进去看走势和成本细则。</p>" + crossLinks(seg) + "</div>";
@@ -924,13 +965,15 @@ function viewHtml(p, v){
   return h;
 }
 function prodPage(seg, p){
-  const all = reg({title: seg.n + " · " + p.n, sheets: () => REG.filter(o => o && o.sheets && o !== REG[all]).flatMap(o => typeof o.sheets === "function" ? o.sheets() : o.sheets)});
+  const all = reg({title: seg.n + " · " + p.n + taxWord(p), sheets: () => REG.filter(o => o && o.sheets && o !== REG[all]).flatMap(o => typeof o.sheets === "function" ? o.sheets() : o.sheets)});
   const links = crossLinks(seg).replace(/^<div class="rz2003-links">|<\/div>$/g, "") + (p.tree ? '<a data-lib="research" href="' + SITES.research + esc(p.tree) + '" data-ryantey2003="cost-tree">在知识库改价格做联动测算 →</a>' : "");
-  return '<div class="rz2003-head"><div class="top"><h1>' + esc(p.n) + '</h1><button class="rz2003-xl" type="button" data-xl="' + all + '">整页导出 Excel</button></div>' + (links ? '<div class="rz2003-links">' + links + "</div>" : "") + edBar(p) + "</div>" + prodBody(p);
+  const body = prodBody(p); if (p.vat) REG.forEach((o, k) => { if (k !== all) o.title += taxWord(p); });   // the file names say which basis
+  return '<div class="rz2003-head"><div class="top"><h1>' + esc(p.n) + '</h1><button class="rz2003-xl" type="button" data-xl="' + all + '">整页导出 Excel</button></div>' + (links ? '<div class="rz2003-links">' + links + "</div>" : "") + edBar(p) + "</div>" + body;
 }
-function prodBody(p){
+function prodBody(p0){
+  const p = withVat(p0);
   const vs = views(p), cur = vs.some(v => v.k === VIEW[p.k]) ? VIEW[p.k] : vs[0].k;
-  return (vs.length > 1 ? '<div class="rz2003-views" role="tablist" aria-label="口径" data-ryantey2003="views">' + vs.map(v => '<button type="button" role="tab" data-view="' + esc(p.k) + ":" + v.k + '" aria-selected="' + (v.k === cur) + '">' + esc(v.n) + "<small>" + esc(v.s) + "</small></button>").join("") + "</div>" : "") +
+  return (p.vat ? taxSwitch() : "") + (vs.length > 1 ? '<div class="rz2003-views" role="tablist" aria-label="口径" data-ryantey2003="views">' + vs.map(v => '<button type="button" role="tab" data-view="' + esc(p.k) + ":" + v.k + '" aria-selected="' + (v.k === cur) + '">' + esc(v.n) + "<small>" + esc(v.s) + "</small></button>").join("") + "</div>" : "") +
     vs.map(v => '<div data-vpane="' + v.k + '"' + (v.k === cur ? "" : " hidden") + ">" + viewHtml(p, v) + "</div>").join("");
 }
 function inputsPage(){
@@ -991,7 +1034,7 @@ function route(keep){
       crumb([[seg.n, "#/p/" + seg.k], [p ? p.n : "?"]]);
     } else { h = segPage(seg, parts[2]); cur = seg.k; crumb([[seg.n]]); }
   } else { h = home(); crumb([["成本总表"]]); }
-  $("view").innerHTML = h; drawCharts();
+  $("view").innerHTML = h; drawCharts(); edStatus();   // the hint beside the button depends on the boxes now on the page
   document.body.dataset.page = cur === "home" ? "home" : "view";
   document.title = "成本库 · " + ($("crumb").textContent.split("/").pop() || "") + " · Ryanzzy";
   renderNav(cur);
@@ -1126,7 +1169,12 @@ async function xlSave(book, btn){
 
 /* ---------- events ---------- */
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-xl],[data-range],[data-tab],[data-fold],[data-input],[data-edit],[data-undo],[data-view],[data-ctab],[data-foldg],[data-foldall]"); if (!t) return;
+  const t = ev.target.closest("[data-xl],[data-range],[data-tab],[data-fold],[data-input],[data-edit],[data-undo],[data-view],[data-ctab],[data-foldg],[data-foldall],[data-tax]"); if (!t) return;
+  if (t.dataset.tax) {
+    const all = [...document.querySelectorAll("[data-tax]")], at = all.indexOf(t);
+    taxOn = t.dataset.tax === "1"; try { localStorage.setItem(TAX_KEY, taxOn ? "1" : "0"); } catch (e) {}
+    rerender(); const b = document.querySelectorAll("[data-tax]")[at]; if (b) b.focus({preventScroll: true}); return;
+  }
   if (t.dataset.foldg) { const k = t.dataset.foldg; FOLD.set(k, t.getAttribute("aria-expanded") !== "true"); rerender(); const b = document.querySelector('[data-foldg="' + CSS.escape(k) + '"]'); if (b) b.focus({preventScroll: true}); return; }
   if (t.dataset.foldall) { const open = [...t.closest("table").querySelectorAll("[data-foldg]")].some(b => b.getAttribute("aria-expanded") !== "true"); t.dataset.foldall.split("|").forEach(k => FOLD.set(k, open)); rerender(); return; }
   if (t.dataset.view) { const [pk, vk] = t.dataset.view.split(":"); VIEW[pk] = vk; rerender(); return; }
@@ -1138,7 +1186,7 @@ document.addEventListener("click", ev => {
   }
   if (t.dataset.undo) { const info = E.idx.get(t.dataset.undo); if (info) edSet(t.dataset.undo, info.ed.x0); return; }
   if (t.dataset.xl != null) { const o = REG[+t.dataset.xl]; if (o) xlSave(o, t); return; }
-  if (t.dataset.range) { const [i, d] = t.dataset.range.split(":").map(Number); REG[i].range = d; drawChart(i);
+  if (t.dataset.range) { const [i, d] = t.dataset.range.split(":").map(Number); REG[i].range = d; RANGE.set(REG[i].key, d); drawChart(i);
     t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === t))); return; }
   if (t.dataset.tab) { const [i] = t.dataset.tab.split(":"); t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b === t)));
     document.querySelectorAll('[data-pane^="' + i + ':"]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.tab; }); return; }
