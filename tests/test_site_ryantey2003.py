@@ -604,6 +604,45 @@ class CostSiteTest(unittest.TestCase):
         t = p.evaluate("document.documentElement.dataset.theme")
         self.assertEqual(p.evaluate("localStorage.getItem('rz2003-theme')"), t)
 
+    def test_quick_find_and_trail(self):
+        """ryantey2003 · the box in the top bar jumps to a product or a model price here, and to whatever the knowledge and trade
+        libraries listed in this tab (RZFIND, the same block in all three); pinned and lately opened pages follow along."""
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
+            self.assertIn("RZFIND v1", f.read())   # a new version goes to all three libraries
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        p = self.page(ctx=ctx); p.goto(self.srv.url)
+        p.evaluate("""() => { sessionStorage.setItem('rz2003-find-research', JSON.stringify({v: 1, kid: 'testkid00001', t: [['山东电力市场', '正式运行', '#/m/sd', 'geo', '电价']]}));
+          sessionStorage.setItem('rz2003-find-trade', JSON.stringify({v: 1, kid: 'another-key', t: [['组件出口', '', '#/p/module', 'node', '']]})); }""")
+        self.unlock(p)
+        p.keyboard.press("/"); self.assertEqual(p.evaluate("document.activeElement.id"), "q")
+        p.keyboard.type("183 组件"); p.wait_for_timeout(400)
+        first = p.locator("#rzFind a").first
+        self.assertIn("TOPCon 183 组件", first.inner_text()); self.assertIn("成本 ", first.inner_text())   # the home table's numbers, in the list
+        self.assertEqual(p.locator("#rzFind a", has_text="组件出口").count(), 0)   # a list left under another data key is not read
+        p.keyboard.press("Enter"); p.wait_for_timeout(500)   # nothing picked: the first row opens
+        self.assertEqual(p.evaluate("location.hash"), "#/p/module/topcon-183")
+        self.assertEqual(p.evaluate("document.getElementById('q').value"), "183 组件")
+        pin = p.locator("#view .rz2003-head h1 .rz2003-pin"); pin.click()
+        self.assertEqual(pin.get_attribute("aria-pressed"), "true")
+        p.fill("#q", "山东"); p.wait_for_timeout(400)
+        other = p.locator("#rzFind a", has_text="山东电力市场")
+        self.assertEqual(other.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/#/m/sd")
+        self.assertEqual(other.locator(".lb").inner_text(), "知")
+        p.fill("#q", "测试银浆"); p.wait_for_timeout(400)
+        self.assertIn("持稳", p.inner_text("#rzFind"))   # a model price SMM did not quote that day
+        p.keyboard.press("Escape"); self.assertFalse(p.is_visible("#rzFind"))
+        p.goto(self.srv.url + "#/p/silicon/553"); p.wait_for_timeout(300); p.goto(self.srv.url + "#/"); p.wait_for_timeout(400)
+        trail = p.inner_text(".rz2003-trail")
+        self.assertTrue(trail.find("常用") < trail.find("TOPCon 183 组件") < trail.find("最近看过") < trail.find("553# 工业硅成本"), trail)
+        self.assertNotIn(RT2003, p.inner_text("body"))
+        p.click("#lockBtn"); p.wait_for_timeout(1500)
+        self.assertEqual(p.evaluate("Object.keys(sessionStorage).concat(Object.keys(localStorage)).filter(k => /find|trail/.test(k))"), [])
+        self.assertEqual(p.errors, []); ctx.close()
+        ph = self.page(390, 844); ph.goto(self.srv.url); self.unlock(ph)   # a phone: the box takes the bar's free width and the page does not scroll sideways
+        ph.click("#q"); ph.keyboard.type("组件"); ph.wait_for_timeout(400)
+        self.assertTrue(ph.is_visible("#rzFind")); self.assertLessEqual(ph.evaluate("document.documentElement.scrollWidth"), 391)
+        self.assertLessEqual(ph.locator("#rzFind").bounding_box()["width"], 390)
+
     def test_phone_layout(self):
         p = self.page(390, 844); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)

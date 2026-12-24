@@ -321,6 +321,42 @@ a{color:var(--accent)}
 .rz2003-empty{padding:3rem 1rem;text-align:center;color:var(--ink-3)}
 .rz2003-input-row{cursor:pointer}
 .rz2003-input-row:hover td{background:var(--bg)}
+/* ryantey2003 · the quick-find box in the top bar (same look as the knowledge library's search) */
+.rz2003-search{flex:0 1 22rem;position:relative;margin-left:auto}
+.rz2003-search input{width:100%;height:2.5rem;padding:0 .9rem 0 2.4rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-size:max(16px,.95rem)}
+.rz2003-search input::placeholder{color:var(--ink-3)}
+.rz2003-search svg{position:absolute;left:.8rem;top:50%;width:1rem;height:1rem;transform:translateY(-50%);stroke:var(--ink-3)}
+.rz2003-bar .rz2003-crumb{flex:1 1 8rem}
+@media (max-width:960px){.rz2003-search{flex:1 1 auto}.rz2003-bar .rz2003-crumb{display:none}}
+/* ryantey2003 · quick find (RZFIND): the list under a search box, the same in the three libraries */
+.rz2003-find{position:fixed;z-index:90;overflow-y:auto;overscroll-behavior:contain;padding:.3rem 0 .35rem;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 12px 32px rgba(10,20,40,.18);font-size:max(13px,.92rem)}
+.rz2003-find[hidden]{display:none}
+.rz2003-find .gh{padding:.5rem .9rem .2rem;font-size:max(12px,.74rem);font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
+.rz2003-find a{display:flex;align-items:baseline;gap:.55rem;min-height:2.25rem;padding:.38rem .9rem;color:var(--ink);text-decoration:none;line-height:1.4}
+.rz2003-find a .l{flex:0 1 auto;min-width:0;font-weight:500}
+.rz2003-find a .h{flex:1 1 0;min-width:0;text-align:right;font-size:max(12px,.84rem);color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rz2003-find a mark{background:none;color:var(--lc,var(--blue));font-weight:700}
+.rz2003-find a .up{font-style:normal;color:var(--up)}.rz2003-find a .dn{font-style:normal;color:var(--down)}
+.rz2003-find a.on,.rz2003-find a:hover{background:var(--surface-2)}
+.rz2003-find a.on{box-shadow:inset 3px 0 0 var(--lc,var(--blue))}
+.rz2003-find .tip{padding:.55rem .9rem .3rem;font-size:max(12px,.8rem);line-height:1.55;color:var(--ink-3)}
+.rz2003-find .lb,.rz2003-trail .lb{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:1.3em;height:1.3em;border-radius:3px;background:var(--lc);color:var(--on-c);font:600 max(11px,.72rem)/1 var(--f-serif,serif);font-style:normal}
+.rz2003-trail{display:grid;gap:.45rem;margin:0 0 1.6rem}
+.rz2003-trail > div{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem}
+.rz2003-trail b{flex:none;min-width:4.6em;font-size:max(12px,.8rem);font-weight:700;letter-spacing:.06em;color:var(--ink-3)}
+.rz2003-trail a{display:inline-flex;align-items:center;gap:.4rem;max-width:22rem;min-height:2rem;padding:.2rem .7rem .2rem .45rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:max(12px,.86rem);text-decoration:none;transition:border-color .12s,transform .12s cubic-bezier(.23,1,.32,1)}
+.rz2003-trail a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media (hover:hover) and (pointer:fine){.rz2003-trail a:hover{border-color:var(--ink-3)}}
+.rz2003-trail a:active{transform:scale(.97)}
+.rz2003-pin{display:inline-flex;align-items:center;justify-content:center;width:2.1rem;height:2.1rem;margin-left:.2rem;padding:0;border:1px solid transparent;border-radius:6px;background:none;color:var(--ink-3);cursor:pointer;vertical-align:middle}
+.rz2003-pin svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.rz2003-pin[aria-pressed=true]{color:var(--lc,var(--blue))}.rz2003-pin[aria-pressed=true] svg{fill:currentColor}
+@media (hover:hover) and (pointer:fine){.rz2003-pin:hover{border-color:var(--line-2);color:var(--ink)}}
+.rz2003-found{animation:rz2003-found 2.4s ease-out}
+.rz2003-found > td,figure.rz2003-found{animation:rz2003-found 2.4s ease-out}
+@keyframes rz2003-found{0%,35%{background:color-mix(in srgb,var(--lc,var(--blue)) 20%,transparent)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.rz2003-found,.rz2003-found > td,figure.rz2003-found{animation:none;outline:2px solid var(--lc,var(--blue))}}
+@media (max-width:640px){.rz2003-find a{flex-wrap:wrap}.rz2003-find a .h{flex:1 0 100%;text-align:left;white-space:normal}}
 </style>
 </head>
 <body data-page="lock">
@@ -371,6 +407,7 @@ a{color:var(--accent)}
     <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="rz2003-sign" href="#/" data-lib="cost" data-ryantey2003="sign" aria-label="成本库 · 总表"><i aria-hidden="true">成</i><b>成本库</b></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
+    <label class="rz2003-search" id="topSearch" data-ryantey2003="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="找产品、价格、公司、省份（三个库都搜，按 / ）" autocomplete="off" aria-label="快速查找"></label>
     <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
   </header>
   <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
@@ -931,7 +968,7 @@ function home(){
   const body = ["pv", "ess"].map(ch => d.segments.filter(s => s.chain === ch).map(s => sheetSeg(s, xl, true)).join("")).join("");
   const i = reg({title: "成本总表", sheets: [{name: "成本总表", rows: xl, freeze: {r: 1, c: 3}}]});
   return '<div class="rz2003-head"><h1>成本总表</h1><p>各环节每个产品的成本、现金成本、SMM 价格和利润，按 SMM 价格每个工作日重算。点产品看走势和成本细则。</p>' +
-    '<div class="meta">模型价格更新到 ' + esc(d.updated) + " · " + inp.length + " 个 SMM 价格自动更新" + (held ? "，其中 " + held + " 个 SMM 当天未出价、沿用上一天" : "") + ' · <a href="#/i">看模型用的价格 →</a> · <button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button></div></div>' +
+    '<div class="meta">模型价格更新到 ' + esc(d.updated) + " · " + inp.length + " 个 SMM 价格自动更新" + (held ? "，其中 " + held + " 个 SMM 当天未出价、沿用上一天" : "") + ' · <a href="#/i">看模型用的价格 →</a> · <button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button></div></div>' + RZFIND.trailHtml(8) +
     sheetTable(body) + '<p class="rz2003-note">硅片、电池片、组件是日度模型的数（上一环节按 SMM 价买进）；写着「本周估算」的是周度结构表。硅片、电池片、组件的「成本」是我们的模型，「SMM 发布的成本」是 SMM 自己最近一期的数，放在旁边对照；储能系统和大电芯按物料清单和材料单耗算；其他产品的成本就是 SMM 的数。储能电芯和储能系统可以切换含税 / 不含税，成本和价格都折成同一个口径再比（SMM 的电芯理论成本不含税，选含税时 × 1.13）。现金成本 = 成本 − 折旧 − 三费；储能系统减的是制造费用 / 折旧和质保准备。</p>';
 }
 function segPage(seg, iso){
@@ -993,6 +1030,154 @@ function inputsPage(){
 
 /* ---------- directory ---------- */
 const caret = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+/* ---------- quick find and trail (shared by the three libraries) ---------- */
+/* ryantey2003 · this block is the same in the knowledge, trade and cost libraries (ryanzzy-research index.html, ryanzzy-cost index.html,
+   ryanzzy-trade tools/app_ryantey2003.src.html): change one, change all three (each site's test compares its copy's version line).
+   RZFIND v1 — type a few characters in a search box and jump to a page, a price, an indicator, a company, a country or a province in any
+   of the three libraries. Each library lists its own targets after unlocking (RZFIND.publish) and leaves the list where the unlock key lives:
+   this tab's sessionStorage, and localStorage too while "在这台设备记住" is on. The other two read it from there, so nothing is fetched and
+   nothing is listed before unlocking; 锁定 (RZFIND.forget) removes it. A target is [label, hint, hash, kind, more words to match]; the hint
+   can carry the latest number, so "今天多少钱" is often answered in the list itself.
+   The trail (pages opened lately, pages pinned as 常用) is kept the same way and is what the list shows while the box is empty. */
+const RZFIND = (() => {
+  const VERSION = 1, K = "rz2003-find-", KT = "rz2003-trail", KF = "rz2003-find-focus", KEYREC = "rz2003-research-key";
+  const LIBS = {research: ["知识库", "知"], trade: ["贸易库", "贸"], cost: ["成本库", "成"]};
+  const KINDS = [["page", "页面"], ["node", "环节与产品"], ["price", "价格与成本"], ["series", "指标"], ["co", "公司"], ["geo", "国家与省份"], ["entry", "资料"]];
+  const W = {page: 34, node: 30, price: 16, series: 8, co: 20, geo: 22, entry: 4}, PER = {page: 4, node: 5, price: 6, series: 5, co: 4, geo: 4, entry: 4};
+  let me = "", sites = {}, kid = "", own = [], cache = null, box = null, input = null, rows = [], cur = -1, inputs = [];
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const remembered = () => { try { return !!localStorage.getItem(KEYREC); } catch (e) { return false; } };
+  const put = (k, v) => { const s = JSON.stringify(v); try { sessionStorage.setItem(k, s); } catch (e) {} try { remembered() ? localStorage.setItem(k, s) : localStorage.removeItem(k); } catch (e) {} };
+  const get = k => { for (const st of [sessionStorage, localStorage]) { try { const v = JSON.parse(st.getItem(k) || "null"); if (v) return v; } catch (e) {} } return null; };
+  const drop = k => { try { sessionStorage.removeItem(k); } catch (e) {} try { localStorage.removeItem(k); } catch (e) {} };
+  // every library's targets: this one's from memory, the other two from where they left them (same data key only)
+  function all(){
+    if (cache) return cache;
+    cache = own.map(t => [me, t]);
+    for (const lib of Object.keys(LIBS)) if (lib !== me) { const d = get(K + lib); if (d && d.v === VERSION && d.kid === kid) for (const t of d.t) cache.push([lib, t]); }
+    return cache;
+  }
+  function init(o){ me = o.lib; sites = o.sites; kid = o.kid || ""; cache = null; }
+  function publish(list){ own = list.filter(t => t && t[0] && t[2]); cache = null; put(K + me, {v: VERSION, kid, at: new Date().toISOString(), t: own}); }
+  function forget(){ for (const lib of Object.keys(LIBS)) drop(K + lib); drop(KT); own = []; cache = null; }
+  function find(q, limit){
+    const toks = String(q || "").toLowerCase().split(/[\s,，、/]+/).filter(Boolean); if (!toks.length) return [];
+    const out = []; let n0 = 0;
+    for (const [lib, t] of all()) {
+      const label = String(t[0]).toLowerCase(), hay = label + " " + String(t[1] || "").toLowerCase() + " " + String(t[4] || "").toLowerCase(); let s = 0, ok = true, inLabel = 0;
+      for (const w of toks) { const i = label.indexOf(w); if (i >= 0) inLabel++; if (i === 0) s += 60; else if (i > 0) s += 34; else if (hay.includes(w)) s += 10; else { ok = false; break; } }
+      if (!ok) continue;
+      if (inLabel === toks.length) s += 25;   // every word in the name itself beats a match helped by the hint
+      if (label === toks.join(" ") || label === toks.join("")) s += 80;
+      out.push({lib, t, s: s + (W[t[3]] || 0) + (lib === me ? 12 : 0) - n0++ * 1e-4});   // ties keep each library's own order (the main product first)
+    }
+    out.sort((a, b) => b.s - a.s);
+    const n = {}, kept = []; for (const r of out) { const k = r.t[3]; n[k] = (n[k] || 0) + 1; if (n[k] <= (PER[k] || 4)) kept.push(r); if (kept.length >= (limit || 22)) break; }
+    return kept;
+  }
+  const href = (lib, hash) => (lib === me ? "" : sites[lib] || "") + hash;
+  /* the trail */
+  const trail = () => { const d = get(KT); return d && d.kid === kid ? d : {kid, pins: [], seen: []}; };
+  function visit(hash, title){
+    if (!title || !hash || hash === "#/" || hash === "#") return; const d = trail(), same = r => r[0] === me && r[1] === hash;
+    d.seen = [[me, hash, title, Date.now()], ...d.seen.filter(r => !same(r))].slice(0, 24); put(KT, d);
+  }
+  const pinned = hash => trail().pins.some(r => r[0] === me && r[1] === hash);
+  function pin(hash, title){ const d = trail(), i = d.pins.findIndex(r => r[0] === me && r[1] === hash); if (i >= 0) d.pins.splice(i, 1); else d.pins = [[me, hash, title], ...d.pins].slice(0, 16); put(KT, d); return i < 0; }
+  const seal = lib => '<i class="lb" data-lib="' + lib + '" title="' + LIBS[lib][0] + '">' + LIBS[lib][1] + "</i>";
+  // the pinned and the lately opened pages as chips, for a home page (max: how many of the lately opened)
+  function trailHtml(max){
+    const d = trail(), pins = d.pins, seen = d.seen.filter(r => !pins.some(p => p[0] === r[0] && p[1] === r[1])).slice(0, max || 8);
+    const chip = r => '<a href="' + esc(href(r[0], r[1])) + '">' + seal(r[0]) + "<span>" + esc(r[2]) + "</span></a>";
+    return pins.length || seen.length ? '<div class="rz2003-trail" data-ryantey2003="trail">' + (pins.length ? '<div><b>常用</b>' + pins.map(chip).join("") + "</div>" : "") +
+      (seen.length ? '<div><b>最近看过</b>' + seen.map(chip).join("") + "</div>" : "") + "</div>" : "";
+  }
+  /* the list under a search box */
+  const mark = (s, toks) => { let h = esc(s); for (const w of toks) { if (!w) continue; const i = h.toLowerCase().indexOf(esc(w)); if (i >= 0 && !/[<>&]/.test(w)) h = h.slice(0, i) + "<mark>" + h.slice(i, i + esc(w).length) + "</mark>" + h.slice(i + esc(w).length); } return h; };
+  const hint = s => esc(s).replace(/(▲[\d.,]+%?)/g, '<em class="up">$1</em>').replace(/(▼[\d.,]+%?)/g, '<em class="dn">$1</em>');
+  function draw(){
+    if (!input) return; const q = input.value.trim(), toks = q.toLowerCase().split(/[\s,，、/]+/).filter(Boolean); let h = "";
+    if (!q) { const d = trail(), list = [...d.pins.map(r => [r, "常用"]), ...d.seen.filter(r => !d.pins.some(p => p[0] === r[0] && p[1] === r[1])).slice(0, 8).map(r => [r, "最近看过"])];
+      rows = list.map(([r]) => ({lib: r[0], t: [r[2], "", r[1], "page"]})); let last = "";
+      h = list.map(([r, g], i) => (g !== last ? '<div class="gh">' + (last = g) + "</div>" : "") + '<a role="option" id="rzf' + i + '" data-i="' + i + '" href="' + esc(href(r[0], r[1])) + '">' + seal(r[0]) + '<span class="l">' + esc(r[2]) + "</span></a>").join("") +
+        '<div class="tip">输入名称直接跳转：页面、价格、指标、公司、国家、省份。↑ ↓ 选，回车打开，Esc 收起。</div>';
+    } else { const hits = find(q); rows = [];
+      // the group that holds the best match comes first
+      for (const [k, name] of KINDS.map(x => [x, hits.findIndex(r => r.t[3] === x[0])]).filter(z => z[1] >= 0).sort((a, b) => a[1] - b[1]).map(z => z[0])) { const g = hits.filter(r => r.t[3] === k); h += '<div class="gh">' + name + "</div>";
+        for (const r of g) { const i = rows.push(r) - 1; h += '<a role="option" id="rzf' + i + '" data-i="' + i + '" href="' + esc(href(r.lib, r.t[2])) + '">' + (r.lib === me ? "" : seal(r.lib)) + '<span class="l">' + mark(r.t[0], toks) + "</span>" + (r.t[1] ? '<span class="h">' + hint(r.t[1]) + "</span>" : "") + "</a>"; } }
+      h = h || '<div class="tip">没有叫这个名字的页面、价格、指标或公司。' + (me === "research" ? "下面是按正文搜到的资料。" : "换个词试试；资料正文在知识库里搜。") + "</div>";
+    }
+    box.innerHTML = h; cur = -1; place();
+    box.hidden = false; input.setAttribute("aria-expanded", "true");
+  }
+  function place(){ if (!input || !box) return; const r = (input.closest("label,form") || input).getBoundingClientRect(), w = Math.min(innerWidth - 16, Math.max(r.width, 34 * parseFloat(getComputedStyle(document.documentElement).fontSize)));
+    box.style.top = Math.round(r.bottom + 4) + "px"; box.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8))) + "px"; box.style.width = Math.round(w) + "px"; box.style.maxHeight = Math.max(160, innerHeight - r.bottom - 16) + "px"; }
+  function close(){ if (box) box.hidden = true; if (input) { input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); } cur = -1; }
+  function move(d){ const n = rows.length; if (!n) return; cur = (cur + d + n + (cur < 0 && d < 0 ? 1 : 0)) % n; box.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === cur));
+    const a = box.querySelector("a.on"); if (a) { a.scrollIntoView({block: "nearest"}); input.setAttribute("aria-activedescendant", a.id); } }
+  // remember which row to show on the page it opens (land() finds it there)
+  function go(r){ if (!r) return; try { sessionStorage.setItem(KF, JSON.stringify({lib: r.lib, text: r.t[0], at: Date.now()})); } catch (e) {} close(); if (input) input.blur(); }
+  function attach(el, opt){
+    inputs = inputs.filter(e => e.isConnected); if (!el || inputs.includes(el)) return; inputs.push(el); const first = !!(opt && opt.first);
+    if (!box) { box = document.createElement("div"); box.className = "rz2003-find"; box.id = "rzFind"; box.hidden = true; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "快速查找"); box.dataset.ryantey2003 = "find"; document.body.appendChild(box);
+      box.addEventListener("mousedown", ev => ev.preventDefault());   // keep the box focused while a row is clicked
+      box.addEventListener("click", ev => { const a = ev.target.closest("a[data-i]"); if (a) go(rows[+a.dataset.i]); });
+      addEventListener("resize", () => { if (!box.hidden) place(); }); addEventListener("scroll", () => { if (!box.hidden) place(); }, {passive: true}); }
+    el.setAttribute("role", "combobox"); el.setAttribute("aria-controls", "rzFind"); el.setAttribute("aria-expanded", "false"); el.setAttribute("aria-autocomplete", "list");
+    el.addEventListener("focus", () => { input = el; draw(); });
+    el.addEventListener("input", () => { input = el; draw(); });
+    el.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== el) close(); }, 120));
+    el.addEventListener("keydown", ev => { if (ev.isComposing) return;
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { if (box.hidden) draw(); else move(ev.key === "ArrowDown" ? 1 : -1); ev.preventDefault(); }
+      else if (ev.key === "Enter" && !box.hidden && (cur >= 0 || (first && rows.length && el.value.trim()))) { const r = rows[Math.max(0, cur)]; ev.preventDefault(); ev.stopPropagation(); go(r); location.href = href(r.lib, r.t[2]); }
+      else if (ev.key === "Escape" && !box.hidden) { close(); ev.preventDefault(); ev.stopPropagation(); } });   // preventDefault: a search field would clear itself and the list would come back
+  }
+  // "/" or Ctrl / ⌘ + K puts the cursor in the search box on screen
+  document.addEventListener("keydown", ev => { const t = ev.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if ((ev.key === "/" && !typing && !ev.ctrlKey && !ev.metaKey && !ev.altKey) || ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k")) { const el = inputs.find(e => e.offsetParent !== null); if (el) { ev.preventDefault(); el.focus(); el.select(); } } });
+  // after a page is drawn: scroll to the row the list pointed at, open what hides it, and mark it for a moment
+  function land(view){
+    let f = null; try { f = JSON.parse(sessionStorage.getItem(KF) || "null"); sessionStorage.removeItem(KF); } catch (e) {}
+    if (!f || f.lib !== me || Date.now() - f.at > 15000 || !view) return false;
+    // the row of a table first, then a chart's caption, then headings and cards
+    const want = String(f.text).trim(), tail = want.split(" · ").pop(), els = ["td", "figcaption b", "th", "h2, h3", ".pn, a.seg b"].flatMap(s => [...view.querySelectorAll(s)]);
+    const el = els.find(e => e.textContent.trim() === want) || els.find(e => e.children.length === 0 && e.textContent.trim() === tail); if (!el) return false;
+    for (let p = el; p && p !== view; p = p.parentElement) { if (p.tagName === "DETAILS") p.open = true; if (p.tagName === "TR" && getComputedStyle(p).display === "none") { const w = p.closest(".rz2003-tw"); if (w) w.classList.add("all"); } }
+    const row = el.closest("tr, figure, .seg, section") || el; row.classList.add("rz2003-found"); setTimeout(() => row.classList.remove("rz2003-found"), 2600);
+    requestAnimationFrame(() => row.scrollIntoView({block: "center"})); return true;
+  }
+  return {VERSION, init, publish, forget, find, attach, land, visit, pin, pinned, trailHtml, close};
+})();
+/* ryantey2003 · what the quick find can jump to in this library, and where it is hooked in (RZFIND is shared with the knowledge and trade libraries) */
+const libUrl = n => location.pathname.includes("/ryanzzy-") ? new URL("../ryanzzy-" + n + "/", location.href).href : SITES[n];
+function findTargets(){
+  const out = [], add = (label, hint, hash, kind, words) => out.push([String(label), hint || "", hash, kind, words || ""]);
+  add("成本总表", "各环节每个产品的成本、现金成本、SMM 价格和利润", "#/", "page", "首页 总览 成本库");
+  add("模型用的 SMM 价格", "哪些价格自动更新，哪些当天持稳", "#/i", "page", "持稳 输入 价格 模型");
+  for (const s of S.doc.segments) { const chain = chainName(s.chain);
+    add(s.n + "成本", chain + " · " + s.products.length + " 个产品", "#/p/" + s.k, "node", "环节 " + s.n);
+    for (const p0 of s.products) { const p = withVat(p0); let o = null; try { o = sheetRow(p); } catch (e) {}   // the numbers of the home table
+      const hint = o && typeof o.c === "number" ? "成本 " + fmt(o.c, o.u) + " " + o.u + (typeof o.p === "number" ? " · SMM 价 " + fmt(o.p, o.u) : "") + (typeof o.r === "number" ? " · 利润率 " + (o.r > 0 ? "+" : "") + o.r.toFixed(1) + "%" : "") + (o.d ? " · " + String(o.d).slice(5) : "") : chain + " · " + s.n;
+      add(p.n + (/成本|毛利率|价格|产能/.test(p.n) ? "" : " 成本"), hint, "#/p/" + s.k + "/" + p.k, "node", chain + " " + s.n + " 成本 现金成本 利润 " + (p.lead || "")); } }
+  for (const x of arr(S.doc.inputs)) add(x.n, x.last ? fmt(x.last.v, x.u) + " " + x.u + " · " + x.last.d + (isHeld(x) ? " · 持稳" : "") : "", "#/i", "price", "模型用的价格 " + (x.code || ""));
+  return out;
+}
+// ryantey2003 · how fresh the data is, in this device's own clock, and when the next prices land (the SMM refresh goes online about 13:15 Kuala Lumpur time on weekdays)
+const rzPad = n => String(n).padStart(2, "0");
+const rzWhen = iso => { const d = new Date(iso); return isNaN(d) ? "" : rzPad(d.getMonth() + 1) + "-" + rzPad(d.getDate()) + " " + rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+const rzSmmAt = () => { const d = new Date(Date.UTC(2026, 0, 5, 5, 15)); return rzPad(d.getHours()) + ":" + rzPad(d.getMinutes()); };
+function freshLine(note){ $("synced").innerHTML = note ? esc(note) : "模型价格到 " + esc(String(S.doc.updated || "").slice(5)) + "<br>工作日 " + rzSmmAt() + " 后更新"; }
+function findPublish(){ RZFIND.init({lib: "cost", sites: {research: libUrl("research"), trade: libUrl("trade")}, kid: S.kid}); RZFIND.publish(findTargets()); RZFIND.attach($("q"), {first: true}); }
+const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
+// after a page is drawn: the row the quick find pointed at, the trail, and the pin beside the title
+function findAfter(){
+  RZFIND.land($("view"));
+  const h1 = document.querySelector("#view .rz2003-head h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = location.hash;
+  if (!title || hash.length < 3) return;
+  RZFIND.visit(hash, title + (/成本|价格|毛利率|产能/.test(title) ? "" : " 成本"));
+  if (!h1.querySelector(".rz2003-pin")) h1.insertAdjacentHTML("beforeend", '<button type="button" class="rz2003-pin" data-pin data-lib="cost" aria-pressed="' + RZFIND.pinned(hash) + '" title="设为常用：在查找框和总表上面一点就到" aria-label="设为常用">' + PIN_SVG + "</button>");
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-pin]"); if (!b) return; const h1 = b.closest("h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : ""; b.setAttribute("aria-pressed", RZFIND.pin(location.hash, title + (/成本|价格|毛利率|产能/.test(title) ? "" : " 成本"))); });
 function renderLibs(){
   $("libs").innerHTML = [["research", "知识库"], ["trade", "贸易库"], ["cost", "成本库"]].map(([k, n]) =>
     '<a href="' + (k === "cost" ? "#/" : SITES[k]) + '"' + (k === "cost" ? ' aria-current="page"' : "") + ' data-lib="' + k + '">' + n + "</a>").join("");
@@ -1040,6 +1225,7 @@ function route(keep){
   renderNav(cur);
   document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true;
   if (!keep && !location.hash.includes("/i")) window.scrollTo(0, 0);
+  if (!keep) findAfter();
 }
 
 /* ---------- Excel ---------- */
@@ -1216,8 +1402,9 @@ window.addEventListener("hashchange", () => route());
 $("menuBtn").addEventListener("click", () => { document.body.classList.add("rz2003-drawer"); $("scrim").hidden = false; });
 $("scrim").addEventListener("click", () => { document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true; });
 $("pwToggle").addEventListener("click", () => { const on = $("pw").type === "password"; $("pw").type = on ? "text" : "password"; $("pwToggle").setAttribute("aria-pressed", String(on)); $("pwToggle").querySelector("span").textContent = on ? "隐藏" : "显示"; });
-$("lockBtn").addEventListener("click", () => { try { sessionStorage.removeItem(SESSION); localStorage.removeItem(STORE); } catch (e) {} location.reload(); });
-$("refreshBtn").addEventListener("click", async () => { const b = $("refreshBtn"); b.disabled = true; try { const doc = await unlockRemembered(); if (doc) { S.doc = doc; show(); } } finally { b.disabled = false; } });
+$("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { sessionStorage.removeItem(SESSION); localStorage.removeItem(STORE); } catch (e) {} location.reload(); });
+$("refreshBtn").addEventListener("click", async () => { const b = $("refreshBtn"), was = S.doc.updated; b.disabled = true;
+  try { const doc = await unlockRemembered(); if (doc) { S.doc = doc; show(); if (doc.updated === was) { freshLine("已经是最新的。模型价格每个工作日 " + rzSmmAt() + " 后更新。"); setTimeout(() => freshLine(), 9000); } } } finally { b.disabled = false; } });
 const THEME_KEY = "rz2003-theme", darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const themeNow = () => document.documentElement.dataset.theme || (darkMQ.matches ? "dark" : "light");
 const THEME_ICON = {dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
@@ -1232,9 +1419,10 @@ function show(){
   const w = S.who || {};
   $("who").hidden = !(w.s && w.s !== "owner");
   if (w.s && w.s !== "owner") $("who").innerHTML = "访客 <b>" + esc(w.n || "") + "</b>" + (w.x ? " · 密码有效至 " + esc(w.x) : "");
-  $("synced").textContent = "模型价格更新到 " + (S.doc.updated || "");
+  freshLine();
   edIndex();
   if (isOwner()) { edLoad(); edCompute(); }
+  findPublish();
   route();
   if (isOwner() && E.token) edPull();
 }
