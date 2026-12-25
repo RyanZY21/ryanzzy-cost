@@ -17,6 +17,7 @@ import shutil
 import tempfile
 import threading
 import unittest
+import urllib.parse
 import zipfile
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -905,6 +906,21 @@ class CostSiteTest(unittest.TestCase):
         self.assertTrue(380 <= chart["height"] <= 460, chart); self.assertLess(chart["width"], 1650)
         theme = p.locator("#themeBtn").bounding_box(); self.assertLess(abs(theme["x"] + theme["width"] - table["x"] - table["width"]), 2)   # the bar ends with the page
         self.assertEqual(p.errors, [])
+
+    def test_capacity_and_output_live_in_the_knowledge_library(self):
+        """ryantey2003 · Ryan, 2026-12-25: 产能产量 belongs in the knowledge library. The old page's address (links, 常用, 最近看过) goes there,
+        and every segment that has capacity or output figures there links to them."""
+        ctx = self.browser.new_context(); p = self.page(ctx=ctx)
+        ctx.route("https://ryanzy21.github.io/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>research</title>"))
+        p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/silicon"); p.wait_for_timeout(300)
+        link = p.locator(".rz2003-links a", has_text="产能产量")
+        self.assertEqual(link.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/#/n/" + urllib.parse.quote("pv:silicon", safe="") + "/cap")
+        p.goto(self.srv.url + "#/p/system"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator(".rz2003-links a", has_text="产能产量").count(), 0)   # none there for this one
+        p.goto(self.srv.url + "#/p/battery/capacity"); p.wait_for_url("https://ryanzy21.github.io/**", timeout=10000)
+        self.assertEqual(p.url, "https://ryanzy21.github.io/ryanzzy-research/#/n/ess:cell/cap")
+        self.assertEqual(p.errors, []); ctx.close()
 
     def test_phone_layout(self):
         p = self.page(390, 844); p.goto(self.srv.url); self.unlock(p)
