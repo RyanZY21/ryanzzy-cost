@@ -155,7 +155,7 @@ DOC = {
 
 # the shared map (RZMAP in index.html), written out: the four blocks and their 环节 are one contract between the three libraries
 SEGS = {"pv": ("光伏", ["工业硅", "多晶硅", "硅片", "电池片", "组件", "辅材", "逆变器与支架", "设备", "装机与项目", "贸易与政策"]),
-        "ess": ("储能", ["锂矿", "锂盐", "正极", "负极", "电解液", "隔膜", "铜箔铝箔", "钠电材料", "电芯", "储能系统", "招标与项目", "装机与需求", "政策与市场"]),
+        "ess": ("储能", ["锂矿", "锂盐", "正极", "负极", "电解液", "隔膜", "铜箔铝箔", "钠电材料", "电芯", "储能系统", "招标与项目", "装机与需求", "电池回收", "政策与市场"]),
         "power": ("电力", ["发电与消纳", "现货市场", "中长期与零售", "新能源机制电价", "分时电价", "容量与辅助服务", "绿电绿证", "海外电力市场"]),
         "aidc": ("AIDC", ["电力接入", "现场发电", "变压器与 SST", "UPS 与 800V 直流", "备电电池", "数据中心储能", "液冷", "机房与算力"])}
 
@@ -177,6 +177,8 @@ def doc_with_more():
         {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试公司%d" % i, "99900%d" % i, 20.0 - i] for i in range(1, 10)], "link": {"col": 0, "code": 1}}]})
     doc["segments"].append({"k": "newseg", "n": "测试新环节", "chain": "pv", "node": "pv:newseg", "products": [
         {"k": "x1", "n": "测试新产品", "unit": "元/吨", "src": "SMM", "blocks": [{"t": "kpi", "items": [{"n": "平均成本", "v": 1234, "u": "元/吨", "d": "2026-11"}]}]}]})
+    fin = next(p for p in mod["products"] if p["k"] == "fin")   # the companies of a 环节 this library has no cost for
+    doc["fins"] = {"pv:equip": json.loads(json.dumps(fin))}
     return doc
 
 
@@ -301,7 +303,7 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(p.locator("#view tbody[data-seg]").count(), 5)   # home is one cost sheet, grouped by segment
         self.assertIn("2026-12-16", p.inner_text("#view"))
         # one line per product: cost, cash cost, SMM price, profit and profit ÷ cost, from the daily model where there is one
-        self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:9], ["0.1307\n0.9770 元/片", "▲0.0007", "0.1027", "0.1305", "0.1006", "-0.0301", "-23.0%", "元/W"])
+        self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:9], ["0.1307\n0.9770 元/片", "▲0.0007", "0.1027", "0.1305\n12-15", "0.1006", "-0.0301", "-23.0%", "元/W"])   # SMM's own total is a day older, and says so
         self.assertIn("一体化 · 本周估算", p.inner_text("#view tr[data-prod=topcon-183]"))
         self.assertIn("日度 · 外购硅料", p.inner_text("#view tr[data-prod=n-183]"))   # every row says what its cost is made on
         self.assertIn("制造成本 · 本周价格", p.inner_text("#view tr[data-prod=bc]")); self.assertIn("按物料清单", p.inner_text("#view tr[data-prod='bom2']"))
@@ -390,7 +392,7 @@ class CostSiteTest(unittest.TestCase):
             a = p.locator("#nav > a", has_text=name); self.assertEqual(a.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/" + h); self.assertIn("知识库", a.inner_text())
         # 其他: the listed companies' margins and the segment the map does not know; it stays open while he goes through them
         p.click(".rz2003-navmore"); self.assertEqual(self.folds(p), ["other"])
-        self.assertEqual([(a.inner_text(), a.get_attribute("href")) for a in p.locator("#nav [data-nav=other] a.kid").all()], [("组件", "#/p/module/fin"), ("测试新环节", "#/p/newseg")])
+        self.assertEqual([(a.inner_text(), a.get_attribute("href")) for a in p.locator("#nav [data-nav=other] a.kid").all()], [("组件", "#/p/module/fin"), ("设备", "#/c/pv/" + urllib.parse.quote("设备")), ("测试新环节", "#/p/newseg")])
         p.click("#nav a[href='#/p/module/fin']"); p.wait_for_timeout(300); self.assertEqual(self.folds(p), ["other"]); self.assertEqual(p.inner_text("#view h1").strip(), "组件 · 上市公司毛利率")
         p.click("#nav a[href='#/p/newseg']"); p.wait_for_timeout(300); self.assertIn("1,234", p.inner_text("#view"))
         p.goto(srv.url + "#/"); p.wait_for_timeout(300); self.assertIn("1,234", p.inner_text("#view"))   # and in the cost sheet
@@ -435,6 +437,32 @@ class CostSiteTest(unittest.TestCase):
         p.goto(srv.url + "#/"); p.wait_for_timeout(300)
         self.assertEqual(p.locator("#view tbody[data-block]").evaluate_all("x => x.map(b => b.dataset.block)"), list(SEGS))
         self.assertIn("还没有成本数据", p.inner_text("#view tbody[data-block=power]")); self.assertEqual(p.locator("#view tbody[data-block=aidc] a[href='#/c/aidc']").count() > 0, True)
+        self.assertEqual(p.errors, [])
+
+    def test_listed_companies_where_there_is_no_cost(self):
+        """ryantey2003 · a 环节 without cost data still shows its listed companies: on its page, in the block's table, in 其他 and in the quick find
+        (as a 毛利率, never as a cost); nothing links to a page of their own, and the companies link on as everywhere"""
+        srv = self.more(); p = self.page(); p.goto(srv.url); self.unlock(p); there = "#/c/pv/" + urllib.parse.quote("设备")
+        p.goto(srv.url + "#/c/pv"); p.wait_for_timeout(300)
+        self.assertIn("上市公司毛利率 12.0%（2026Q3）", p.inner_text("tr[data-row='pv:equip'], tr.off:has-text('设备')"))
+        p.goto(srv.url + there); p.wait_for_timeout(300)
+        self.assertIn("这个环节还没有成本数据", p.inner_text("#view")); self.assertIn("9 家", p.inner_text("#sec-fin .hd"))
+        self.assertEqual(p.locator("#sec-fin tbody tr:visible").count(), 9); self.assertEqual(p.locator("#sec-fin [data-keep]").count(), 0)
+        self.assertEqual(p.locator("#sec-fin a[href$='/fin'], #sec-fin [data-go]").count(), 0)
+        self.assertIn(there, [a.get_attribute("href") if "%" in a.get_attribute("href") else urllib.parse.quote(a.get_attribute("href"), safe="#/:") for a in p.locator("[data-nav=other] a").all()])
+        rows = p.evaluate("findTargets().filter(x => /毛利率/.test(JSON.stringify(x))).map(x => JSON.stringify(x))")
+        self.assertTrue(any("设备" in x for x in rows)); self.assertTrue(rows and all("12.0%" in x and "成本 1" not in x for x in rows), rows)
+        self.assertEqual(p.errors, [])
+
+    def test_keyboard_stays_on_the_button(self):
+        """ryantey2003 · switching the view of a product, a chart or opening a model price redraws the page; the focus stays on what was pressed"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p); p.goto(self.srv.url + "#/p/wafer/n-183"); p.wait_for_timeout(300)
+        for sel in ("[data-view]", "[data-ctab]"):
+            b = p.locator(sel + ":visible").nth(1); t = b.inner_text(); b.focus(); p.keyboard.press("Enter"); p.wait_for_timeout(250)
+            self.assertEqual(p.evaluate("document.activeElement.innerText"), t); self.assertEqual(p.evaluate("document.activeElement.getAttribute('aria-selected') || document.activeElement.getAttribute('aria-pressed')"), "true")
+        p.goto(self.srv.url + "#/i"); p.wait_for_timeout(300); b = p.locator(".rz2003-rowbtn").first; b.focus(); p.keyboard.press("Enter"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("#inputChart").count(), 1); self.assertEqual(b.get_attribute("aria-expanded"), "true")
+        p.keyboard.press("Enter"); p.wait_for_timeout(200); self.assertEqual(p.locator("#inputChart").count(), 0); self.assertEqual(b.get_attribute("aria-expanded"), "false")
         self.assertEqual(p.errors, [])
 
     def test_empty_segment_and_old_addresses(self):
@@ -565,7 +593,7 @@ class CostSiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/p/wafer/n-183"); p.wait_for_timeout(300)
         self.assertEqual([x.replace("\n", "") for x in p.locator("[data-view]").all_inner_texts()], ["硅片表元/片", "日度模型元/W"])
         vis = lambda sel: [x.inner_text() for x in p.locator(sel).all() if x.is_visible()]
-        self.assertEqual(vis(".rz2003-kpi .v"), ["0.9770元/片", "0.7690元/片"])
+        self.assertEqual([x.replace("\n", "") for x in vis(".rz2003-kpi .v")], ["0.9770元/片", "0.7690元/片"])
         self.assertEqual(vis("[data-ryantey2003=smm]"), ["SMM 12-16 发布 0.9900，模型低 0.0130"])   # SMM's day is the card's day
         self.assertEqual(vis("[data-ryantey2003=per-watt]"), ["折每瓦 0.1307 元/W（含税）"])   # the figure of the cost sheet he came from
         self.assertEqual(vis("[data-ctab]"), ["完全成本与售价", "利润率"])
@@ -579,12 +607,12 @@ class CostSiteTest(unittest.TestCase):
         p.click("[data-ctab$=':1']"); p.wait_for_timeout(200)
         self.assertEqual(p.locator("svg[data-chart] text.el:visible").all_text_contents(), ["-15.0"])
         p.click("[data-view$=':day']"); p.wait_for_timeout(200)
-        self.assertEqual(vis(".rz2003-kpi .v")[0], "0.1307元/W"); self.assertEqual(vis("[data-ctab]"), ["总成本与 SMM 价格", "利润"])
+        self.assertEqual(vis(".rz2003-kpi .v")[0].replace("\n", ""), "0.1307元/W"); self.assertEqual(vis("[data-ctab]"), ["总成本与 SMM 价格", "利润"])
         # SMM's figure is a day older than the card (12-16): the model's number of SMM's own day is printed, and the gap is theirs
         self.assertEqual(vis("[data-ryantey2003=smm]"), ["SMM 12-15 发布 0.1305；同一天模型 0.1307，差 0.0002"])   # within 0.0005: no 高 / 低
         self.assertEqual(p.inner_text("tr.key:visible td:first-child"), "硅片总成本")
         p.goto(self.srv.url + "#/"); p.wait_for_timeout(200)   # the overview has SMM's figure next to the cost
-        self.assertEqual([p.locator('[data-prod="%s"] td' % k).nth(4).inner_text() for k in ("n-183", "topcon-183")], ["0.1305", "0.7120"])
+        self.assertEqual([p.locator('[data-prod="%s"] td' % k).nth(4).inner_text() for k in ("n-183", "topcon-183")], ["0.1305\n12-15", "0.7120\n12-11"])
         self.assertEqual(p.errors, [])
 
     @staticmethod
@@ -840,7 +868,7 @@ class CostSiteTest(unittest.TestCase):
         self.assertIn("合计 100.0 mg/片，主栅占 30%", p.inner_text("tr.hint"))
         box = p.locator('input.rz2003-ed[data-ek="工作表9!E48"]'); box.fill("0.0042"); box.press("Enter"); p.wait_for_timeout(500)
         # Δ = 0.0865 × (0.0042 / 0.0039 − 1) = 0.006654: the row, the total and the week's estimate all move by it
-        self.assertEqual(est().replace("元/W", ""), "0.6948")
+        self.assertEqual(est().replace("元/W", "").strip(), "0.6948")
         self.assertIn("现金成本 0.6304", p.locator(".rz2003-kpi").nth(0).inner_text())   # cash moves with the full cost
         self.assertIn("0.6267", p.locator("[data-ryantey2003=breakdown]").first.inner_text())
         self.assertIn("已改 · 原 0.0039", p.inner_text("tr.ed"))
@@ -876,11 +904,11 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(p.locator('input.rz2003-ed[data-ek="工作表6!E34"]').input_value(), "30")
         # back from the cloud after a reload, shown without editing mode
         p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(600)
-        self.assertEqual(est().replace("元/W", ""), "0.6948")
+        self.assertEqual(est().replace("元/W", "").strip(), "0.6948")
         self.assertEqual(p.locator(".rz2003-edinfo").count(), 1)
         # undo: back to the model's number
         p.click("[data-edit]"); p.wait_for_timeout(300); p.click("[data-undo='工作表9!E48']"); p.wait_for_timeout(500)
-        self.assertEqual(est().replace("元/W", ""), "0.6881")
+        self.assertEqual(est().replace("元/W", "").strip(), "0.6881")
         self.assertEqual(store["edits"]["工作表9!E48"]["v"], 0.0039)
         self.assertEqual(p.errors, [])
         ctx2 = self.browser.new_context(); ctx2.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)

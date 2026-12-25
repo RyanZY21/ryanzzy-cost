@@ -101,3 +101,9 @@
   - 价格和成本不是同一天的，价格下面写它的日期（`priceDay`，原来只在价格更旧时写），免得看成成本、价格、利润对不上。
   - 手机上大块页每个环节一张卡，数字两两排，每个数上面写是哪一列（`NUM_L`），不用横着滑。成本细则里整张表都是 0 的结构不再出页签（HJT 的一体化，Excel 里没填）。
   - 数据格式没变，不用重建数据。测试：`test_directory_has_four_parts`、`test_block_page_has_a_row_for_every_segment`、`test_empty_segment_and_old_addresses`、`test_segment_page_sections`、`test_lines_and_bars_are_rounded`。
+- 2026-12-25：上线后独立复查指出 17 处，都改了：
+  - 价格、利润和成本不是同一个口径或同一天的，下面写清楚（`priceBasis`、`priceDay`、`profitDay`，例如「314Ah 价」「中标均价 · 10 月」「SMM 算」）；SMM 发布的成本取最新一个并写日期（`smmLast`）；Excel 加对应几列，文件名带含税 / 不含税（`taxOf`）。
+  - 没有成本数据的环节也列上市公司毛利率（数据字段 `fins`，按环节键放；`finAt`、`finPart(…, own)`），「其他」和快速查找里也有。
+  - 走势图最后一点接上本周估算；切换页签后键盘焦点留在按钮上（`redrawKeep`）；「模型用的 SMM 价格」每行有真的按钮。
+  - 数字卡放不下单位时整个单位换行，不再拆成「不 / 含税」。
+  - 测试 `test_listed_companies_where_there_is_no_cost`、`test_keyboard_stays_on_the_button`。
