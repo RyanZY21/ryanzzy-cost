@@ -1050,9 +1050,14 @@ const chainName = c => c === "ess" ? "储能" : "光伏";
 const prodInfo = k => arr(S.doc.products).find(p => p.id === k);
 // a model price SMM did not publish on the model's latest day: the previous day's price carried forward (持稳)
 const isHeld = x => !!(x.last && arr(x.held).includes(x.last.d));
+// capacity, output and operating rates live in the knowledge library (Ryan, 2026-12-25): these segments have them there, at #/n/<node>/cap
+const CAP_NODES = new Set(["pv:silicon", "pv:poly", "pv:wafer", "pv:cell", "pv:module", "pv:aux", "ess:lithium", "ess:material", "ess:cell"]);
+const GONE = {"battery/capacity": "#/n/ess:cell/cap"};   // pages that moved there: old addresses, pins and 最近看过 still arrive
+function dropMoved(doc){ for (const s of doc.segments) s.products = s.products.filter(p => !GONE[s.k + "/" + p.k]); doc.segments = doc.segments.filter(s => s.products.length); }
 function crossLinks(seg){
   const p = prodInfo(seg.k), out = [];
   if (p && p.node) out.push('<a data-lib="research" href="' + SITES.research + "#/n/" + encodeURIComponent(p.node) + '">在知识库看「' + esc(p.zh) + "」的价格、资料和核心数据 →</a>");
+  if (p && CAP_NODES.has(p.node)) out.push('<a data-lib="research" href="' + SITES.research + "#/n/" + encodeURIComponent(p.node) + '/cap">在知识库看「' + esc(p.zh) + "」的产能产量 →</a>");
   if (p && p.trade !== false) out.push('<a data-lib="trade" href="' + SITES.trade + "#/p/" + encodeURIComponent(p.id) + '">在贸易库看「' + esc(p.zh) + "」的进出口 →</a>");
   return out.length ? '<div class="rz2003-links">' + out.join("") + "</div>" : "";
 }
@@ -1428,6 +1433,7 @@ function route(keep){
   REG = [];
   const hash = decodeURIComponent(location.hash.replace(/^#\/?/, "")), parts = hash.split("/").filter(Boolean);
   let h = "", cur = "home";
+  if (parts[0] === "p" && GONE[parts[1] + "/" + parts[2]]) { location.replace(SITES.research + GONE[parts[1] + "/" + parts[2]]); return; }
   if (parts[0] === "i") { h = inputsPage(); cur = "inputs"; crumb([["模型用的 SMM 价格"]]); }
   else if (parts[0] === "p" && parts[1]) {
     const seg = S.doc.segments.find(s => s.k === parts[1]);
@@ -1644,6 +1650,7 @@ $("themeBtn").addEventListener("click", () => { const t = themeNow() === "dark" 
 darkMQ.addEventListener("change", themeBtn); themeBtn();
 
 function show(keep){   // keep: refreshed in place, the page stays at its height
+  dropMoved(S.doc);
   $("lock").hidden = true; $("app").hidden = false;
   renderLibs();
   const w = S.who || {};
