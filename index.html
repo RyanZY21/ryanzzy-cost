@@ -32,6 +32,7 @@
   --rz2003-gut:clamp(1rem,3vw,3.6rem);--rz2003-side:clamp(240px,17rem,300px);
   font-size:clamp(13px,min(0.5vw + 8.6px,1.65vh + 1.5px),24px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ryantey2003 · no functional text under 12px on any screen: every size below .93rem carries a floor, max(12px, …) */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--surface);color:var(--ink);font:1rem/1.65 var(--f-body);-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
@@ -39,7 +40,7 @@ a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.rz2003-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:32px;padding:.26rem .85rem;border-radius:4px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:.86rem;line-height:1.2;text-decoration:none;color:var(--ink)}
+.rz2003-btn{display:inline-flex;align-items:center;gap:.4rem;min-height:32px;padding:.26rem .85rem;border-radius:4px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:max(12px,.86rem);line-height:1.2;text-decoration:none;color:var(--ink)}
 .rz2003-btn:hover{background:var(--surface-2)}
 /* brand lockup (same as the knowledge library), slogan names this library */
 .rz2003-logo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:.16em;font-size:1.6rem;line-height:1;white-space:nowrap;text-decoration:none;color:var(--ink)}
@@ -49,7 +50,7 @@ a{color:var(--accent)}
 .rz2003-tile{display:flex;flex:none;gap:.06em;margin-top:-.24em;font-size:.4em}
 .rz2003-tile > span{width:1.95em;height:2.05em;border-radius:.26em;display:flex;align-items:center;justify-content:center;font:700 1em/1 var(--f-body);color:#fff}
 .rz2003-tile > .si{background:#A8302C}.rz2003-tile > .li{background:#1E5FB3}
-.rz2003-slogan{font:400 .5em/1.3 var(--f-serif);letter-spacing:.16em;color:var(--ink-2)}
+.rz2003-slogan{font:400 max(12px,.5em)/1.3 var(--f-serif);letter-spacing:.16em;color:var(--ink-2)}
 /* lock screen */
 .rz2003-lock{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(26rem,1fr);background:var(--surface)}
 .rz2003-lock-brand{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:2.5rem;padding:clamp(28px,4vw,72px);background:#24150B;color:#fff}
@@ -66,28 +67,28 @@ a{color:var(--accent)}
 .rz2003-lock-feats li{display:grid;grid-template-columns:2.4rem 1fr;gap:.2rem .9rem;padding-top:1.15rem;border-top:1px solid rgba(255,255,255,.12)}
 .rz2003-lock-feats i{grid-row:span 2;font:600 .95rem/1.5 var(--f-num);font-style:normal;color:#E9AA74}
 .rz2003-lock-feats b{font-weight:600;line-height:1.45}
-.rz2003-lock-feats span{font-size:.9rem;line-height:1.55;color:#C9BCAF}
-.rz2003-lock-foot{font:600 .7rem/1.5 var(--f-num);letter-spacing:.16em;color:#CDBDAC}
+.rz2003-lock-feats span{font-size:max(12px,.9rem);line-height:1.55;color:#C9BCAF}
+.rz2003-lock-foot{font:600 max(12px,.7rem)/1.5 var(--f-num);letter-spacing:.16em;color:#CDBDAC}
 .rz2003-lock-pane{display:grid;place-items:center;padding:clamp(28px,4vw,72px);background:var(--surface)}
 .rz2003-lock form{width:min(25rem,100%)}
 .rz2003-lock h2{margin:0;font:700 1.85rem/1.25 var(--f-body)}
 .rz2003-lock .sub{margin:.45rem 0 2.1rem;color:var(--ink-3)}
-.rz2003-lock .lbl{display:block;margin:0 0 .5rem;font-size:.9rem;font-weight:500;color:var(--ink-2)}
+.rz2003-lock .lbl{display:block;margin:0 0 .5rem;font-size:max(12px,.9rem);font-weight:500;color:var(--ink-2)}
 .rz2003-field{position:relative}
 .rz2003-field input{width:100%;height:2.65rem;padding:0 4.4rem 0 2.6rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:.98rem;letter-spacing:.04em}
 .rz2003-field input:focus{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
 .rz2003-field > svg{position:absolute;left:.9rem;top:50%;width:1rem;height:1rem;transform:translateY(-50%);color:var(--ink-3);pointer-events:none}
-.rz2003-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:.35rem;min-height:2rem;padding:0 .6rem;border:0;border-radius:4px;background:none;color:var(--ink-2);font-size:.8rem;cursor:pointer}
+.rz2003-eye{position:absolute;right:.4rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:.35rem;min-height:2rem;padding:0 .6rem;border:0;border-radius:4px;background:none;color:var(--ink-2);font-size:max(12px,.8rem);cursor:pointer}
 .rz2003-eye:hover{background:var(--surface-2)}
 .rz2003-eye svg{width:1rem;height:1rem}
-.rz2003-lock .remember{display:flex;align-items:center;gap:.55rem;margin:1.15rem 0 0;font-size:.92rem;color:var(--ink-2);cursor:pointer}
+.rz2003-lock .remember{display:flex;align-items:center;gap:.55rem;margin:1.15rem 0 0;font-size:max(12px,.92rem);color:var(--ink-2);cursor:pointer}
 .rz2003-lock .remember input{width:1.1rem;height:1.1rem;margin:0;accent-color:var(--accent)}
-.rz2003-lock .remember small{color:var(--ink-3);font-size:.82rem}
+.rz2003-lock .remember small{color:var(--ink-3);font-size:max(12px,.82rem)}
 .rz2003-go{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;height:2.65rem;margin-top:1.4rem;border:0;border-radius:6px;background:var(--accent);color:var(--on-c);font-size:.95rem;font-weight:600;letter-spacing:.06em;cursor:pointer}
 .rz2003-go:hover{background:var(--accent-ink)}
 .rz2003-go[disabled]{cursor:progress}
-.rz2003-lock .msg{min-height:1.5rem;margin-top:.85rem;font-size:.9rem;color:var(--accent)}
-.rz2003-lock-note{display:flex;gap:.7rem;margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid var(--grid);font-size:.84rem;line-height:1.6;color:var(--ink-3)}
+.rz2003-lock .msg{min-height:1.5rem;margin-top:.85rem;font-size:max(12px,.9rem);color:var(--accent)}
+.rz2003-lock-note{display:flex;gap:.7rem;margin-top:1.6rem;padding-top:1.4rem;border-top:1px solid var(--grid);font-size:max(12px,.84rem);line-height:1.6;color:var(--ink-3)}
 @media (max-width:860px){
   .rz2003-lock{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .rz2003-lock-brand{gap:1.4rem;padding:24px 20px 30px}
@@ -116,9 +117,9 @@ a{color:var(--accent)}
 .rz2003-libs a[aria-current=page]{background:#fff;color:#7A4011;font-weight:700}
 .rz2003-libs a[data-lib]:not([aria-current])::before{content:"";flex:none;width:.5rem;height:.5rem;margin-right:.36rem;border-radius:50%;background:var(--lc)}
 .rz2003-nav{display:flex;flex-direction:column;gap:.1rem}
-.rz2003-nav h4{margin:.9rem .7rem .25rem;font-size:clamp(11px,.72rem,12px);font-weight:700;color:var(--ink-3);letter-spacing:.1em}
+.rz2003-nav h4{margin:.9rem .7rem .25rem;font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.1em}
 .rz2003-nav a{display:flex;align-items:center;gap:.75rem;min-height:clamp(32px,2.25rem,38px);padding:.3rem .7rem;border-radius:5px;color:var(--ink);text-decoration:none;font-size:clamp(13px,.92rem,15px)}
-.rz2003-nav a em{font:normal 500 clamp(11px,.74rem,12px)/1 var(--f-serif);color:var(--ink-3);min-width:1.3em}
+.rz2003-nav a em{font:normal 500 12px/1 var(--f-serif);color:var(--ink-3);min-width:1.3em}
 .rz2003-nav a span{flex:1}
 .rz2003-nav a:hover{background:var(--surface-2)}
 .rz2003-nav a[aria-current=page]{background:var(--cur);color:var(--accent);font-weight:700}
@@ -133,7 +134,7 @@ a{color:var(--accent)}
 .rz2003-seg.in > .row > a:not([aria-current]){color:var(--accent)}
 .rz2003-side-foot{margin-top:auto;padding:1rem .8rem 0;border-top:1px solid var(--line);font-size:clamp(12px,.82rem,13.5px);color:var(--ink-3);display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}
 .rz2003-side-foot .acts{display:flex;gap:.4rem}
-.rz2003-side-foot .rz2003-btn{min-height:28px;padding:.12rem .7rem;font-size:.8rem}
+.rz2003-side-foot .rz2003-btn{min-height:28px;padding:.12rem .7rem;font-size:max(12px,.8rem)}
 .rz2003-pane{min-width:0}
 .rz2003-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;min-height:4.6rem;padding:.8rem var(--rz2003-gut);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
 .rz2003-crumb{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;color:var(--ink-3)}
@@ -158,11 +159,11 @@ a{color:var(--accent)}
 .rz2003-head{margin:.4rem 0 1.6rem}
 .rz2003-head h1{margin:0;font:700 clamp(1.7rem,2.2vw,2.3rem)/1.25 var(--f-body);letter-spacing:.01em}
 .rz2003-head p{margin:.55rem 0 0;max-width:62rem;color:var(--ink-2)}
-.rz2003-head .meta{margin-top:.6rem;font-size:.86rem;color:var(--ink-3)}
-.rz2003-links{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:.8rem;font-size:.9rem}
+.rz2003-head .meta{margin-top:.6rem;font-size:max(12px,.86rem);color:var(--ink-3)}
+.rz2003-links{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:.8rem;font-size:max(12px,.9rem)}
 .rz2003-links a{color:var(--accent);text-decoration:none}
 .rz2003-links a:hover{text-decoration:underline}
-.rz2003-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.05rem .5rem;border-radius:3px;font-size:.76rem;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.rz2003-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.05rem .5rem;border-radius:3px;font-size:max(12px,.76rem);font-weight:600;letter-spacing:.02em;white-space:nowrap}
 .rz2003-chip.auto{background:var(--blue-soft);color:var(--blue-ink)}
 .rz2003-chip.fix{background:var(--surface-2);color:var(--ink-2)}
 .rz2003-chip.live{background:var(--amber-soft);color:var(--warn)}
@@ -170,33 +171,33 @@ a{color:var(--accent)}
 .rz2003-sec{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin:2.4rem 0 .9rem;padding-top:.9rem;border-top:3px solid var(--accent)}
 .rz2003-sec.pv{border-top-color:var(--pv)}.rz2003-sec.ess{border-top-color:var(--ess)}
 .rz2003-sec h2{margin:0;font-size:1.3rem}
-.rz2003-sec span{color:var(--ink-3);font-size:.9rem}
+.rz2003-sec span{color:var(--ink-3);font-size:max(12px,.9rem)}
 .rz2003-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .rz2003-card{display:flex;flex-direction:column;gap:.35rem;padding:1.1rem 1.2rem 1.2rem;background:var(--surface);text-decoration:none;color:var(--ink);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .rz2003-card:hover{background:var(--bg)}
 .rz2003-card b{font-size:1.05rem}
-.rz2003-card p{margin:0;font-size:.88rem;color:var(--ink-2);line-height:1.6}
-.rz2003-card .k{display:flex;align-items:baseline;gap:.45rem;margin-top:auto;padding-top:.5rem;font-size:.86rem;color:var(--ink-3)}
+.rz2003-card p{margin:0;font-size:max(12px,.88rem);color:var(--ink-2);line-height:1.6}
+.rz2003-card .k{display:flex;align-items:baseline;gap:.45rem;margin-top:auto;padding-top:.5rem;font-size:max(12px,.86rem);color:var(--ink-3)}
 .rz2003-card .k strong{font:600 1.3rem/1.1 var(--f-num);color:var(--ink)}
-.rz2003-card ul{margin:.2rem 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.88rem}
+.rz2003-card ul{margin:.2rem 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:max(12px,.88rem)}
 .rz2003-card ul a{color:var(--accent);text-decoration:none}
 .rz2003-card ul a:hover{text-decoration:underline}
 /* blocks */
 .rz2003-block{margin:0 0 2.2rem}
 .rz2003-bh{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin:0 0 .7rem}
 .rz2003-bh h3{margin:0;font-size:1.08rem}
-.rz2003-bh .u{color:var(--ink-3);font-size:.86rem}
+.rz2003-bh .u{color:var(--ink-3);font-size:max(12px,.86rem)}
 .rz2003-bh .acts{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
-.rz2003-xl{border:0;background:none;padding:.1rem .2rem;color:var(--accent);font-size:.86rem;cursor:pointer}
+.rz2003-xl{border:0;background:none;padding:.1rem .2rem;color:var(--accent);font-size:max(12px,.86rem);cursor:pointer}
 .rz2003-xl:hover{text-decoration:underline}
-.rz2003-note{margin:.5rem 0 0;font-size:.84rem;color:var(--ink-3);line-height:1.6}
+.rz2003-note{margin:.5rem 0 0;font-size:max(12px,.84rem);color:var(--ink-3);line-height:1.6}
 .rz2003-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .rz2003-kpi{padding:.9rem 1rem 1rem;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.rz2003-kpi .n{font-size:.86rem;color:var(--ink-2);display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.rz2003-kpi .n{font-size:max(12px,.86rem);color:var(--ink-2);display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
 .rz2003-kpi .v{margin-top:.3rem;font:600 1.7rem/1.1 var(--f-num);font-variant-numeric:tabular-nums}
-.rz2003-kpi .v small{margin-left:.3rem;font:500 .8rem/1 var(--f-body);color:var(--ink-3)}
-.rz2003-kpi .d{margin-top:.35rem;font-size:.8rem;color:var(--ink-3)}
-.rz2003-up{color:var(--up)}.rz2003-dn{color:var(--down)}
+.rz2003-kpi .v small{margin-left:.3rem;font:500 max(12px,.8rem)/1 var(--f-body);color:var(--ink-3)}
+.rz2003-kpi .d{margin-top:.35rem;font-size:max(12px,.8rem);color:var(--ink-3)}
+.rz2003-up{color:var(--up)}.rz2003-dn{color:var(--down)}.rz2003-nb{white-space:nowrap}.rz2003-ib{display:inline-block}
 /* ryantey2003 · line charts (RZPLOT): recessive grid, 2px lines, one dot and the latest value at each line's end */
 :root{--c1:light-dark(#2A6FD6,#4E95EE);--c2:light-dark(#E8702A,#E0762E);--c3:light-dark(#0E9F8A,#17A890);--c4:light-dark(#7B5BD6,#9887EF);--c5:light-dark(#D65C94,#E05A94);--c6:light-dark(#8A6D1F,#C7A24A);--c0:light-dark(#8A93A0,#7F8896)}
 .rz2003-chart{position:relative}
@@ -211,27 +212,32 @@ a{color:var(--accent)}
 .rz2003-chart .el tspan{font-weight:600;fill:var(--ink)}
 .rz2003-chart .ed,.rz2003-chart .hv circle{stroke:var(--surface);stroke-width:2}
 .rz2003-chart .hv line{stroke:var(--ink-4);stroke-width:1}
-.rz2003-chart .rz2003-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0 0 .7rem;font-size:.84rem;color:var(--ink-2)}
+.rz2003-chart .rz2003-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0 0 .7rem;font-size:max(12px,.84rem);color:var(--ink-2)}
 .rz2003-chart .rz2003-legend i{display:inline-block;width:.95rem;height:3px;border-radius:2px;margin-right:.4rem;vertical-align:.26em}
 .rz2003-chart .rz2003-legend b{font-family:var(--f-num);font-weight:600;color:var(--ink)}
-.rz2003-tip{position:absolute;z-index:5;pointer-events:none;min-width:9.5rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);box-shadow:0 6px 18px rgba(6,14,28,.14);font-size:.82rem;line-height:1.6;color:var(--ink-2);white-space:nowrap}
+.rz2003-tip{position:absolute;z-index:5;pointer-events:none;min-width:9.5rem;padding:.5rem .7rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);box-shadow:0 6px 18px rgba(6,14,28,.14);font-size:max(12px,.82rem);line-height:1.6;color:var(--ink-2);white-space:nowrap}
 .rz2003-tip b{display:block;margin-bottom:.15rem;font-family:var(--f-num);font-weight:600;color:var(--ink-3)}
 .rz2003-tip span{display:flex;align-items:center;gap:.45rem}
 .rz2003-tip span i{flex:none;width:.8rem;height:3px;border-radius:2px}
-.rz2003-tip span em{margin-left:auto;padding-left:1rem;font:600 .9rem/1.6 var(--f-num);color:var(--ink)}
-.rz2003-fall svg{width:100%;max-width:60rem}
-.rz2003-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.2rem .3rem .5rem;font-size:.84rem;color:var(--ink-2)}
+.rz2003-tip span em{margin-left:auto;padding-left:1rem;font:600 max(12px,.9rem)/1.6 var(--f-num);color:var(--ink)}
+.rz2003-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.2rem .3rem .5rem;font-size:max(12px,.84rem);color:var(--ink-2)}
 .rz2003-legend i{display:inline-block;width:.9rem;height:3px;margin-right:.35rem;vertical-align:middle;border-radius:2px}
 .rz2003-range{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:4px}
-.rz2003-range button{border:0;background:none;padding:.1rem .55rem;border-radius:3px;font-size:.8rem;color:var(--ink-2);cursor:pointer}
+.rz2003-range button{border:0;background:none;padding:.1rem .55rem;border-radius:3px;font-size:max(12px,.8rem);color:var(--ink-2);cursor:pointer}
 .rz2003-range button[aria-pressed=true]{background:var(--surface-2);color:var(--ink);font-weight:600}
 .rz2003-tabs{display:flex;flex-wrap:wrap;gap:.3rem;margin:0 0 .6rem}
-.rz2003-tabs button{border:1px solid var(--line);background:var(--surface);padding:.25rem .8rem;border-radius:4px;font-size:.86rem;color:var(--ink-2);cursor:pointer}
+.rz2003-tabs button{border:1px solid var(--line);background:var(--surface);padding:.25rem .8rem;border-radius:4px;font-size:max(12px,.86rem);color:var(--ink-2);cursor:pointer}
 .rz2003-tabs button[aria-selected=true]{border-color:var(--accent);background:var(--accent);color:var(--on-c);font-weight:600}
 .rz2003-tw{overflow-x:auto;border-top:1px solid var(--line-2)}
-.rz2003-tbl{width:100%;border-collapse:collapse;font-size:.9rem}
-.rz2003-tbl th{position:sticky;top:0;padding:.5rem .6rem;border-bottom:1px solid var(--line-2);background:var(--surface);color:var(--ink-3);font-weight:600;font-size:.8rem;text-align:left;white-space:nowrap}
+.rz2003-tbl{width:100%;border-collapse:collapse;font-size:max(13px,.9rem)}
+.rz2003-tbl th{position:sticky;top:0;padding:.5rem .6rem;border-bottom:1px solid var(--line-2);background:var(--surface);color:var(--ink-3);font-weight:600;font-size:max(12px,.8rem);text-align:left;white-space:nowrap}
 .rz2003-tbl td{padding:.42rem .6rem;border-bottom:1px solid var(--grid);vertical-align:top}
+/* ryantey2003 · a table that fits its box gives up the sideways scroller (fitTables), so its head stays under the top bar while the page scrolls */
+:root{--rz2003-top:calc(4.6rem + 1px)}
+.rz2003-tw.fit{overflow:visible}
+.rz2003-tw.narrow{width:fit-content;min-width:min(26rem,100%);max-width:100%}   /* two or three columns: no number a screen away from its name */
+@media (max-width:700px){.rz2003-tw.narrow{width:100%}}
+.rz2003-tw.fit .rz2003-tbl thead th{top:var(--rz2003-top);z-index:6;box-shadow:inset 0 -1px 0 var(--line-2)}
 .rz2003-tbl td.num,.rz2003-tbl th.num{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rz2003-tbl tr.g td{padding-top:.9rem;font-weight:700;color:var(--ink-2);border-bottom:1px solid var(--line)}
 .rz2003-tbl tr.b td{font-weight:700;background:var(--bg)}
@@ -244,51 +250,51 @@ a{color:var(--accent)}
 .rz2003-tbl td.bar{width:16%;min-width:6rem}
 .rz2003-tbl td.bar span{display:block;height:.55rem;border-radius:2px;background:var(--line-2)}
 /* ryantey2003 · 单耗 editing (Ryan's own login only) */
-.rz2003-edbar{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin-top:.9rem;font-size:.9rem}
-.rz2003-edbtn{border:1px solid var(--accent);border-radius:4px;background:var(--surface);color:var(--accent);padding:.25rem .8rem;font-size:.88rem;font-weight:600;cursor:pointer}
+.rz2003-edbar{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin-top:.9rem;font-size:max(12px,.9rem)}
+.rz2003-edbtn{border:1px solid var(--accent);border-radius:4px;background:var(--surface);color:var(--accent);padding:.25rem .8rem;font-size:max(12px,.88rem);font-weight:600;cursor:pointer}
 .rz2003-edbtn[aria-pressed=true]{background:var(--accent);color:var(--on-c)}
-#edState{color:var(--ink-3);font-size:.86rem}#edState.err{color:var(--up)}
+#edState{color:var(--ink-3);font-size:max(12px,.86rem)}#edState.err{color:var(--up)}
 .rz2003-edlogin{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.rz2003-edlogin input{height:2rem;padding:0 .6rem;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font-size:.9rem}
+.rz2003-edlogin input{height:2rem;padding:0 .6rem;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font-size:max(12px,.9rem)}
 .rz2003-tbl input.rz2003-ed{width:7rem;height:1.8rem;padding:0 .45rem;border:1px solid var(--accent);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
 .rz2003-tbl input.rz2003-ed:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
 .rz2003-tbl tr.ed td.qv{background:var(--amber-soft)}
 .rz2003-tbl td.edm,.rz2003-kpi .v.edm{text-decoration:underline dotted var(--amber);text-underline-offset:3px}
 .rz2003-chip.edc{background:var(--amber-soft);color:var(--warn);margin-left:.4rem}
-.rz2003-undo{border:0;background:none;color:var(--accent);cursor:pointer;font-size:.82rem;padding:0 .25rem}
-.rz2003-tbl tr.hint td{padding:.35rem .6rem;color:var(--ink-2);font-size:.84rem;background:var(--accent-soft)}
+.rz2003-undo{border:0;background:none;color:var(--accent);cursor:pointer;font-size:max(12px,.82rem);padding:0 .25rem}
+.rz2003-tbl tr.hint td{padding:.35rem .6rem;color:var(--ink-2);font-size:max(12px,.84rem);background:var(--accent-soft)}
 .rz2003-kpi .d.smm{margin-top:.2rem;color:var(--ink-2)}.rz2003-kpi .d.smm b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 .rz2003-kpi .d.cash{margin-top:.2rem;color:var(--ink-2)}.rz2003-kpi .d.cash b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 /* ryantey2003 · home: the cost sheet */
-.rz2003-sheet{font-size:.94rem}
+.rz2003-sheet{font-size:max(13px,.94rem)}
 .rz2003-sheet thead th{top:0;padding:.55rem .8rem}
 .rz2003-sheet td{padding:.44rem .8rem;vertical-align:baseline}
 .rz2003-sheet td a{color:var(--ink);text-decoration:none}.rz2003-sheet tr:hover td a{color:var(--accent);text-decoration:underline}
 .rz2003-sheet tbody tr:not(.sg):hover td{background:var(--bg)}
-.rz2003-sheet td small{margin-left:.6rem;color:var(--ink-3);font-size:.82rem}
+.rz2003-sheet td small{margin-left:.6rem;color:var(--ink-3);font-size:max(12px,.82rem)}
 .rz2003-sheet td.c{font-weight:600;font-size:1.04rem}
 .rz2003-sheet .nil{font-style:normal;color:var(--ink-3)}
-.rz2003-sheet td.u{color:var(--ink-3);font-size:.84rem;white-space:nowrap}
+.rz2003-sheet td.u{color:var(--ink-3);font-size:max(12px,.84rem);white-space:nowrap}
 .rz2003-sheet tr.sg th{position:static;padding:1.25rem .8rem .4rem;border-bottom:2px solid var(--accent);background:none;color:var(--ink);font-size:1rem;text-align:left}
 .rz2003-sheet tr.sg th > a{font:700 1.12rem/1.2 var(--f-body);color:var(--accent);text-decoration:none}
-.rz2003-sheet tr.sg span{margin-left:.7rem;font-weight:400;font-size:.84rem;color:var(--ink-3)}
+.rz2003-sheet tr.sg span{margin-left:.7rem;font-weight:400;font-size:max(12px,.84rem);color:var(--ink-3)}
 .rz2003-sheet tr.sg .more{float:right;display:inline-flex;gap:1.2rem}.rz2003-sheet tr.sg .more a{color:var(--ink-2);text-decoration:none}.rz2003-sheet tr.sg .more a:hover{color:var(--accent);text-decoration:underline}
 .rz2003-sheet .mg{min-width:12rem;white-space:nowrap}
 .rz2003-sheet .mg .tr{position:relative;display:inline-block;width:7.5rem;height:.6rem;margin-right:.7rem;vertical-align:-.02em;background:linear-gradient(var(--line-2),var(--line-2)) 50% 0/1px 100% no-repeat}
 .rz2003-sheet .mg .tr i{position:absolute;top:0;bottom:0}
 .rz2003-sheet .mg .pos{left:50%;background:var(--c1);border-radius:0 2px 2px 0}.rz2003-sheet .mg .neg{right:50%;background:var(--c2);border-radius:2px 0 0 2px}
-.rz2003-sheet .mg em{font:600 .9rem/1 var(--f-num);font-style:normal;color:var(--ink-2)}
+.rz2003-sheet .mg em{font:600 max(12px,.9rem)/1 var(--f-num);font-style:normal;color:var(--ink-2)}
 /* ryantey2003 · product page: numbers → one chart → cost details; what matters most is the darkest (Ryan 2026-12-23) */
 .rz2003-views{display:inline-flex;gap:2px;margin:0 0 1.2rem;padding:3px;border-radius:6px;background:var(--surface-2)}
 .rz2003-views button{border:0;border-radius:4px;background:none;padding:.42rem 1.15rem;font-size:.95rem;color:var(--ink-2);cursor:pointer}
-.rz2003-views button small{margin-left:.4rem;font-size:.8rem;color:var(--ink-3)}
+.rz2003-views button small{margin-left:.4rem;font-size:max(12px,.8rem);color:var(--ink-3)}
 .rz2003-views button[aria-selected=true]{background:var(--accent);color:var(--on-c);font-weight:700}.rz2003-views button[aria-selected=true] small{color:inherit;opacity:.85;font-weight:400}
 .rz2003-kpi.main{background:var(--accent-soft)}.rz2003-kpi.main .v{color:var(--accent-ink)}
 .rz2003-kpi .d b{font-family:var(--f-num);font-weight:600;color:var(--ink-2)}
 .rz2003-tax{display:inline-flex;gap:2px;margin:0 0 1.2rem;padding:3px;border-radius:6px;background:var(--surface-2)}
 .rz2003-tax button{border:0;border-radius:4px;background:none;padding:.42rem 1.15rem;font:inherit;font-size:.95rem;font-weight:400;color:var(--ink-2);cursor:pointer}
 .rz2003-tax button[aria-pressed=true]{background:var(--accent);color:var(--on-c);font-weight:700}
-.rz2003-sheet tr.sg .rz2003-tax{margin:0 0 0 1rem;padding:2px;vertical-align:middle}.rz2003-tax.sm button{padding:.14rem .6rem;font-size:.84rem}
+.rz2003-sheet tr.sg .rz2003-tax{margin:0 0 0 1rem;padding:2px;vertical-align:middle}.rz2003-tax.sm button{padding:.14rem .6rem;font-size:max(12px,.84rem)}
 .rz2003-ctabs{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .rz2003-ctabs button{border:0;border-bottom:3px solid transparent;background:none;padding:.1rem 0 .4rem;font-size:1.08rem;color:var(--ink-3);cursor:pointer}
 .rz2003-ctabs button:hover{color:var(--ink)}.rz2003-ctabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:700}
@@ -308,14 +314,15 @@ a{color:var(--accent)}
 .rz2003-more summary{padding:.7rem .1rem;font-weight:600;color:var(--ink-2);cursor:pointer}.rz2003-more summary:hover{color:var(--accent)}
 .rz2003-more .rz2003-block{margin:.2rem 0 1.4rem}.rz2003-more .rz2003-bh h3,.rz2003-more .rz2003-bh .u{display:none}
 @media (max-width:700px){.rz2003-tbl .bar{display:none}.rz2003-tbl:not(.rz2003-sheet) td:first-child{min-width:8.5rem}.rz2003-cpanel.multi .rz2003-bh{margin-top:.5rem}.rz2003-sheet td small{display:block;margin:0}.rz2003-sheet td:first-child{min-width:9.5rem}.rz2003-sheet tr.sg .more{float:none;display:flex;margin:.3rem 0 0}.rz2003-sheet tr.sg .more a:first-child{margin-left:0}}
-.rz2003-edinfo{max-width:62rem;margin:.8rem 0 0;padding:.6rem .85rem;border-left:3px solid var(--amber);background:var(--amber-soft);color:var(--ink-2);font-size:.88rem}
+.rz2003-edinfo{max-width:62rem;margin:.8rem 0 0;padding:.6rem .85rem;border-left:3px solid var(--amber);background:var(--amber-soft);color:var(--ink-2);font-size:max(12px,.88rem)}
 .rz2003-tbl td.bar span.a{background:var(--c1)}
 .rz2003-foldbtn{display:inline-flex;align-items:center;gap:.35rem;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .rz2003-foldbtn svg{flex:none;width:1rem;height:1rem;fill:none;stroke:var(--accent);stroke-width:2.4;transition:transform .15s}.rz2003-foldbtn[aria-expanded=true] svg{transform:rotate(90deg)}
-.rz2003-foldbtn:hover{color:var(--accent)}.rz2003-foldbtn:disabled{cursor:default;color:inherit}.rz2003-foldbtn small{font-weight:400;font-size:.8rem;color:var(--ink-3);white-space:nowrap}
-.rz2003-foldall{margin-left:.9rem;padding:.1rem .5rem;border:1px solid var(--line-2);border-radius:3px;background:none;color:var(--accent);font:inherit;font-size:.78rem;cursor:pointer}.rz2003-foldall:hover{border-color:var(--accent)}
-.rz2003-tbl tr.sub td:first-child{padding-left:1.9rem}.rz2003-tbl .qu{display:inline-block;min-width:1.6rem;margin-left:.3rem;color:var(--ink-3);font-family:var(--f-sans, inherit);font-size:.8rem;text-align:left}
-.rz2003-tbl.bom input.rz2003-ed{width:5.6rem}@media (max-width:700px){.rz2003-tbl.pct td:last-child{min-width:15rem}.rz2003-foldbtn small{display:none}}.rz2003-tbl td.bar em{display:block;font-style:normal;font-family:var(--f-num);font-size:.8rem;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.rz2003-foldbtn:hover{color:var(--accent)}.rz2003-foldbtn:disabled{cursor:default;color:inherit}.rz2003-foldbtn small{font-weight:400;font-size:max(12px,.8rem);color:var(--ink-3);white-space:nowrap}
+.rz2003-foldall{margin-left:.9rem;padding:.1rem .5rem;border:1px solid var(--line-2);border-radius:3px;background:none;color:var(--accent);font:inherit;font-size:max(12px,.78rem);cursor:pointer}.rz2003-foldall:hover{border-color:var(--accent)}
+.rz2003-tbl tr.sub td:first-child{padding-left:1.9rem}.rz2003-tbl .qu{display:inline-block;min-width:1.6rem;margin-left:.3rem;color:var(--ink-3);font-family:var(--f-sans, inherit);font-size:max(12px,.8rem);text-align:left}
+.rz2003-tbl .pu{display:inline-block;width:4.3em;margin-left:.35rem;color:var(--ink-3);font-family:var(--f-body);font-size:max(12px,.8rem);text-align:left;white-space:nowrap}
+.rz2003-tbl.bom input.rz2003-ed{width:5.6rem}@media (max-width:700px){.rz2003-tbl.pct td:last-child{min-width:15rem}.rz2003-foldbtn small{display:none}}.rz2003-tbl td.bar em{display:block;font-style:normal;font-family:var(--f-num);font-size:max(12px,.8rem);font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .rz2003-tbl a{color:var(--accent);text-decoration:none}
 .rz2003-tbl a:hover{text-decoration:underline}
 .rz2003-empty{padding:3rem 1rem;text-align:center;color:var(--ink-3)}
@@ -407,7 +414,7 @@ a{color:var(--accent)}
     <button class="rz2003-menu" id="menuBtn" type="button" aria-label="打开目录" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="rz2003-sign" href="#/" data-lib="cost" data-ryantey2003="sign" aria-label="成本库 · 总表"><i aria-hidden="true">成</i><b>成本库</b></a>
     <nav class="rz2003-crumb" id="crumb" aria-label="当前位置"></nav>
-    <label class="rz2003-search" id="topSearch" data-ryantey2003="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="找产品、价格、公司、省份（三个库都搜，按 / ）" autocomplete="off" aria-label="快速查找"></label>
+    <label class="rz2003-search" id="topSearch" data-ryantey2003="find"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="找产品、价格、公司（按 / ）" autocomplete="off" aria-label="快速查找"></label>
     <button class="rz2003-theme" id="themeBtn" type="button" aria-pressed="false" data-ryantey2003="theme"></button>
   </header>
   <main class="rz2003-main" id="view" aria-live="polite" data-ryantey2003="view"></main>
@@ -511,7 +518,7 @@ function fmt(v, u){
   if (a >= 0.001) return v.toFixed(4);
   if (/^元\/Wh/.test(u || "") && a >= 5e-5) return v.toFixed(4);   // a thin margin reads like its neighbours
   if (a >= 1e-4) return String(+v.toPrecision(3));
-  return v.toExponential(2);
+  return v.toFixed(Math.min(15, 2 - Math.floor(Math.log10(a)))).replace(/0+$/, "");   // three digits in plain decimals, never 5.59e-6
 }
 // a change shown with as many decimals as the value it belongs to (9,355.7 → ▼0.4, 0.6990 → ▼0.0060)
 function fmtAs(v, ref, u){
@@ -521,6 +528,9 @@ function fmtAs(v, ref, u){
 }
 const sign = v => v > 0 ? "▲" : v < 0 ? "▼" : "";
 const chg = (v, u, ref) => v == null ? "" : '<span class="' + (v > 0 ? "rz2003-up" : v < 0 ? "rz2003-dn" : "") + '">' + sign(v) + (ref == null ? fmt(Math.abs(v), u) : fmtAs(Math.abs(v), ref, u)) + "</span>";
+// a change that may be nothing at the shown decimals: 持平 instead of a bare 0.0000
+const flat = (v, u, ref) => /[1-9]/.test(fmtAs(Math.abs(v), ref, u)) ? chg(v, u, ref) : "持平";
+const md = d => String(d == null ? "" : d).replace(/^\d{4}-(\d{2}-\d{2})$/, "$1");   // a day without its year: 12-18
 // "2026", "2026-11", "2026-12-15", "2026Q3" → a time (ms)
 function tOf(d){
   const s = String(d), m = s.match(/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/);
@@ -713,19 +723,26 @@ function rerender(){
 /* ---------- blocks ---------- */
 function blockHead(title, unit, acts){ return '<div class="rz2003-bh"><h3>' + esc(title) + "</h3>" + (unit ? '<span class="u">' + esc(unit) + "</span>" : "") + '<span class="acts">' + (acts || "") + "</span></div>"; }
 const xlBtn = i => '<button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button>';
-// what SMM itself published for the same day or week, and how far our model is from it (the model's published figure, not a pending edit)
-const smmLine = (g, u) => !g ? "" : '<div class="d smm" data-ryantey2003="smm">SMM 发布 <b>' + fmt(g.v, u) + "</b>（" + esc(g.d) + "），" + (Math.abs(g.diff) < 5e-4 ? "和模型一样" : "模型" + (g.diff > 0 ? "高 " : "低 ") + fmt(Math.abs(g.diff), u)) + "</div>";
+// what SMM itself published, against the model's figure of that same day (g.v + g.diff: the model as published, not a pending edit).
+// The card's own number may be a later day, so the model's number of SMM's day is printed too; on a weekly card it is last week's final figure.
+function smmLine(g, u, day, week){
+  if (!g) return "";
+  const a = Math.abs(g.diff), n = fmtAs(a, g.v, u), gap = !/[1-9]/.test(n) ? "" : a < 5e-4 ? "差 " + n : (g.diff > 0 ? "高 " : "低 ") + n;
+  const smm = "<b>" + fmt(g.v, u) + "</b>", same = g.d === day;
+  return '<div class="d smm" data-ryantey2003="smm">' + (week ? "SMM 上周发布 " + smm + "，" + (gap ? "定稿" + gap : "和定稿一样") :
+    "SMM " + esc(md(g.d)) + " 发布 " + smm + (same ? "，" + (gap ? "模型" + gap : "和模型一样") : '；<span class="rz2003-ib">同一天模型 <b>' + fmt(g.v + g.diff, u) + "</b>，" + (gap || "一样") + "</span>")) + "</div>";
+}
 function kpiHtml(b){
   const hasCash = b.items.some(x => x.cash != null), hasSmm = b.items.some(x => x.smm), base = x => String(x.n).replace(/（(上周|本周估算)）$/, "");
   const fin = new Map(b.items.filter(x => /（上周）$/.test(x.n)).map(x => [base(x), x])), cards = b.items.filter(x => !(fin.get(base(x)) === x && b.items.some(y => y.live && base(y) === base(x))));
-  const i = reg({title: "要点", sheets: () => [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期", ...(hasCash ? ["现金成本"] : []), ...(hasSmm ? ["SMM 发布", "SMM 日期", "差（模型 − SMM）"] : [])],
-    ...b.items.map(x => { const o = kpiView(x); return [x.n, o.v, x.u || "", x.d || "", o.c5, ...(hasCash ? [o.cash] : []), ...(hasSmm ? x.smm ? [x.smm.v, x.smm.d, x.smm.diff] : [null, null, null] : [])]; })]}]});
+  const i = reg({title: "要点", sheets: () => [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期", ...(hasCash ? ["现金成本"] : []), ...(hasSmm ? ["SMM 发布", "SMM 日期", "同一天模型", "差（模型 − SMM）"] : [])],
+    ...b.items.map(x => { const o = kpiView(x), w = x.live && fin.get(base(x)); return [x.n, o.v, x.u || "", x.d || "", w ? +(o.v - w.v).toPrecision(9) : o.c5, ...(hasCash ? [o.cash] : []), ...(hasSmm ? x.smm ? [x.smm.v, x.smm.d, +(x.smm.v + x.smm.diff).toPrecision(9), x.smm.diff] : [null, null, null, null] : [])]; })]}]});
   return '<section class="rz2003-block" data-ryantey2003="kpi">' + (b.n ? blockHead(b.n, "", xlBtn(i)) : "") + '<div class="rz2003-kpis">' + cards.map((x, k) => { const o = kpiView(x), w = x.live && fin.get(base(x));
     return '<div class="rz2003-kpi' + (k ? "" : " main") + '"><div class="n">' + esc(w ? base(x) : x.n) + (x.live ? '<span class="rz2003-chip live">本周估算</span>' : "") + '</div><div class="v' + (o.mv ? " edm" : "") + '"' + (o.mv ? ' title="按你改过的单耗重算"' : "") + ">" + fmt(o.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
-    '<div class="d">' + esc(x.d || "") + (o.c5 != null ? " · 较 " + esc(x.c5d || "上一期") + " " + chg(o.c5, x.u, o.v) : "") + "</div>" +
+    '<div class="d">' + esc(x.d || "") + (w ? ' · <span class="rz2003-nb" data-ryantey2003="week-move">较上周定稿 ' + flat(o.v - w.v, x.u, o.v) + "</span>" : o.c5 != null ? ' · <span class="rz2003-ib">较 ' + esc(x.c5d || "上一期") + " " + chg(o.c5, x.u, o.v) + "</span>" : "") + "</div>" +
     (x.tax ? '<div class="d cash" data-ryantey2003="tax">' + (x.t ? "不含税 <b>" + fmt(o.v / x.t, x.u) : "含税 <b>" + fmt(o.v * x.tax, x.u)) + "</b></div>" : "") +
     (o.cash != null ? '<div class="d cash" data-ryantey2003="cash">现金成本 <b>' + fmt(o.cash, x.u) + "</b></div>" : "") +
-    (w ? '<div class="d">上周 <b>' + fmt(w.v, w.u) + "</b> " + (w.c5 != null ? chg(w.c5, w.u, w.v) : "") + "（" + esc(w.d || "") + "）</div>" : "") + smmLine((w || x).smm, x.u) + "</div>"; }).join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+    (w ? '<div class="d" data-ryantey2003="last-week">上周定稿 <b>' + fmt(w.v, w.u) + "</b>（" + esc(md(w.d)) + "）</div>" : "") + smmLine((w || x).smm, x.u, x.d, !!w && w.smm && w.smm.d === w.d) + "</div>"; }).join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
 const RANGE = new Map();   // chart → the span picked by hand, kept when the page is redrawn
 function lineHtml(b){
@@ -834,8 +851,14 @@ function drawChart(i){
   const r = RZPLOT.line({w: el.clientWidth, ser, fmt: v => fmt(v, b.u), label: b.n, attr: ' data-chart="' + i + '"'});
   o.geo = r.geo; el.innerHTML = r.html;
 }
-const drawCharts = () => REG.forEach((o, i) => { if (o && o.b) drawChart(i); });
-let drawT = 0; window.addEventListener("resize", () => { clearTimeout(drawT); drawT = setTimeout(drawCharts, 120); });
+const drawCharts = () => REG.forEach((o, i) => { if (o && o.b) drawChart(i); else if (o && o.fall) drawFall(i); });
+// a table no wider than its box needs no sideways scroller; without one its head can stick under the top bar (CSS .rz2003-tw.fit)
+function fitTables(){
+  const bar = document.querySelector(".rz2003-bar"); if (bar && bar.offsetHeight) document.documentElement.style.setProperty("--rz2003-top", Math.floor(bar.getBoundingClientRect().height) + "px");   // no gap under the bar
+  document.querySelectorAll("#view .rz2003-tw").forEach(w => { w.classList.remove("fit"); if (w.clientWidth && w.scrollWidth <= w.clientWidth + 1) w.classList.add("fit"); });
+}
+let drawT = 0; window.addEventListener("resize", () => { clearTimeout(drawT); drawT = setTimeout(() => { drawCharts(); fitTables(); }, 120); });
+document.addEventListener("toggle", () => { drawCharts(); fitTables(); }, true);   // what sits inside a fold has no width until the fold opens
 function hover(ev){ const svg = ev.target.closest && ev.target.closest("svg[data-chart]"), o = svg && REG[+svg.dataset.chart]; if (o && o.geo) RZPLOT.hover(svg, o.geo, ev.clientX); }
 function unhover(ev){ const svg = ev.target.closest && ev.target.closest("svg[data-chart]"); if (svg && !svg.contains(ev.relatedTarget)) RZPLOT.leave(svg); }
 function breakHtml(b){
@@ -856,7 +879,7 @@ function breakTable(t, u, bars, dl){
   const editing = E.on && isOwner(), fk = g => t.fold + ":" + g, gs = t.fold ? [...new Set(rows.filter(r => r.b && r.g && r.g !== "汇总").map(r => r.g))] : [];
   const open = new Set(gs.filter(g => editing || (FOLD.has(fk(g)) ? FOLD.get(fk(g)) : rows.some(r => r.g === g && eds(r).some(x => E.val[x.k] !== undefined)))));
   let g = null, h = '<table class="rz2003-tbl' + (bom ? " bom" : "") + (pct ? " pct" : "") + '"><thead><tr><th>项目' + (gs.length && !editing ? '<button type="button" class="rz2003-foldall" data-foldall="' + esc(gs.map(fk).join("|")) + '">' + (open.size < gs.length ? "全部展开" : "全部收起") + "</button>" : "") + "</th>" + (hasP ? '<th class="num">' + esc(t.ph || "价格") + "</th>" : "") + (hasQ ? '<th class="num">' + esc(t.qh || "单耗") + "</th>" : "") + '<th class="num">' + esc(t.vh || "成本") + "</th>" + (bom ? '<th class="num">' + esc(t.mh) + "</th>" : "") + (hasD ? '<th class="num">' + esc(dl || "较上期") + "</th>" : "") + (bars ? '<th class="bar">' + (pct ? "占比" : "") + "</th>" : "") + "<th>" + esc(t.sh || "来源") + "</th></tr></thead><tbody>";
-  const cols = 3 + !!bars + hasP + hasQ + hasD + bom;
+  const cols = 3 + !!bars + hasP + hasQ + hasD + bom, hasPu = rows.some(r => r.pu), pu = r => hasPu ? '<span class="pu">' + esc(r.p == null ? "" : r.pu || "") + "</span>" : "";
   const cf = v => bom && typeof v === "number" && v && Math.abs(v) < 1e-3 ? v.toFixed(5) : fmt(v, u), pf = v => bom ? plainNum(v) : fmt(v);
   const box = (x, v, lab, t) => '<input class="rz2003-ed" type="text" inputmode="decimal" data-ek="' + esc(x.k) + (t ? '" data-t="' + t : "") + '" data-v="' + esc(numStr(v)) + '" value="' + esc(numStr(v)) + '" aria-label="' + esc(lab) + '">';
   for (const r of rows) {
@@ -871,7 +894,7 @@ function breakTable(t, u, bars, dl){
     const sub = /^硅片.*（元\/w）|，不含税）/.test(r.n), key = !r.b || sub ? "" : /(完全成本|总成本|^成本合计)/.test(r.n) ? " key" : /现金成本/.test(r.n) ? " cash" : "";
     const share = tot && !r.k && typeof o.c === "number" ? o.c / tot * 100 : null, ed = o.ed || o.ep;
     const name = head ? '<button type="button" class="rz2003-foldbtn" data-foldg="' + esc(fk(g)) + '" aria-expanded="' + open.has(g) + '"' + (editing ? " disabled" : "") + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' + esc(r.n) + "<small>" + rows.filter(x => x.g === g && !x.b && !x.k).length + " 项</small></button>" : esc(r.n);
-    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : t.vh ? "m" : "") + gh + key + mv + (ed ? " ed" : "") + (inFold ? " sub" : "") + '"' + (inFold && !open.has(g) ? " hidden" : "") + "><td>" + name + edTag + "</td>" + (hasP ? '<td class="num' + (o.ep ? " qv" : "") + '">' + (canP ? box(r.ep, o.p, r.n + " 单价", r.t) : o.p == null ? "" : esc(isFinite(+o.p) ? pf(+o.p) : o.p)) + "</td>" : "") +
+    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : t.vh ? "m" : "") + gh + key + mv + (ed ? " ed" : "") + (inFold ? " sub" : "") + '"' + (inFold && !open.has(g) ? " hidden" : "") + "><td>" + name + edTag + "</td>" + (hasP ? '<td class="num' + (o.ep ? " qv" : "") + '">' + (canP ? box(r.ep, o.p, r.n + " 单价", r.t) : o.p == null ? "" : esc(isFinite(+o.p) ? pf(+o.p) : o.p)) + pu(r) + "</td>" : "") +
       (hasQ ? '<td class="num' + (o.ed && r.ed.f === "q" ? " qv" : "") + '">' + (canQ ? box(r.ed, o.q, r.n + (bom ? " 数量" : " 单耗")) : o.q == null ? "" : pf(o.q)) + (r.qu ? '<span class="qu">' + esc(r.qu) + "</span>" : "") + "</td>" : "") +
       '<td class="num cv' + (o.ed && r.ed.f === "c" ? " qv" : o.mv ? " edm" : "") + '">' + (canC ? box(r.ed, o.c, r.n) : cf(o.c)) + "</td>" +
       (bom ? '<td class="num">' + (r.k && !r.aid && !r.m || typeof o.c !== "number" ? "" : Math.round(o.c * t.m).toLocaleString("en-US")) + "</td>" : "") +
@@ -887,28 +910,41 @@ function breakTable(t, u, bars, dl){
   }
   return h + "</tbody></table>";
 }
+// the waterfall is drawn at the real width of its box (drawFall), so its text stays 12px on a phone; there the name sits above its bar
 function fallHtml(b){
-  const steps = arr(b.steps), W = 760, rowH = 30, L = 230, R = 70, H = (steps.length + 1) * rowH + 16;
+  const steps = arr(b.steps);
+  const i = reg({fall: b, title: b.n, sheets: [{name: "环节", rows: [["环节", "金额（" + (b.u || "") + "）"], ...steps.map(s => [s.n, s.v]), ...(b.total ? [[b.total.n, b.total.v]] : [])]}]});
+  return '<section class="rz2003-block" data-ryantey2003="waterfall">' + blockHead(b.n, b.u, xlBtn(i)) + '<div class="rz2003-chart rz2003-fall" id="fl' + i + '"></div>' + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+}
+function drawFall(i){
+  const b = REG[i].fall, el = $("fl" + i); if (!el || !el.clientWidth) return;
+  const steps = arr(b.steps), W = Math.min(Math.round(el.clientWidth), 860), narrow = W < 560, rowH = narrow ? 44 : 30, L = narrow ? 2 : 230, R = 70, H = (steps.length + 1) * rowH + 16;
   let acc = 0; const pts = steps.map(s => { const a = acc; acc += s.v || 0; return [s, a, acc]; });
   const vmax = Math.max(acc, b.total ? b.total.v : 0, ...pts.map(p => Math.max(p[1], p[2]))), vmin = Math.min(0, ...pts.map(p => Math.min(p[1], p[2])));
-  const x = v => L + (v - vmin) / (vmax - vmin || 1) * (W - L - R);
+  const x = v => L + (v - vmin) / (vmax - vmin || 1) * (W - L - R), by = narrow ? 22 : 5, bh = narrow ? 16 : rowH - 10, ty = by + bh / 2 + 4;
+  const name = (n, y, bold) => '<text class="ax" x="' + (narrow ? L : L - 8) + '" y="' + (narrow ? y + 14 : y + ty) + '" text-anchor="' + (narrow ? "start" : "end") + '" style="font-size:12px;fill:var(--ink' + (bold ? ");font-weight:700" : "-2)") + '">' + esc(n) + "</text>";
   let g = "";
   pts.forEach(([s, a, z], k) => { const y = 8 + k * rowH, x0 = x(Math.min(a, z)), w = Math.max(1, Math.abs(x(z) - x(a)));
-    g += '<text class="ax" x="' + (L - 8) + '" y="' + (y + 18) + '" text-anchor="end" style="font-size:12px;fill:var(--ink-2)">' + esc(s.n) + '</text><rect x="' + x0.toFixed(1) + '" y="' + (y + 5) + '" width="' + w.toFixed(1) + '" height="' + (rowH - 10) + '" fill="' + (s.v < 0 ? "var(--c3)" : /利润/.test(s.n) ? "var(--c2)" : "var(--c1)") + '" opacity=".85"/>' +
-      '<text class="ax" x="' + (Math.max(x(a), x(z)) + 6).toFixed(1) + '" y="' + (y + 18) + '">' + (s.v > 0 ? "+" : "") + fmt(s.v, b.u) + "</text>"; });
-  if (b.total) { const y = 8 + steps.length * rowH; g += '<text class="ax" x="' + (L - 8) + '" y="' + (y + 18) + '" text-anchor="end" style="font-size:12px;font-weight:700;fill:var(--ink)">' + esc(b.total.n) + '</text><rect x="' + x(0).toFixed(1) + '" y="' + (y + 5) + '" width="' + (x(b.total.v) - x(0)).toFixed(1) + '" height="' + (rowH - 10) + '" fill="var(--ink-2)"/><text class="ax" x="' + (x(b.total.v) + 6).toFixed(1) + '" y="' + (y + 18) + '" style="font-weight:700;fill:var(--ink)">' + fmt(b.total.v, b.u) + "</text>"; }
-  const i = reg({title: b.n, sheets: [{name: "环节", rows: [["环节", "金额（" + (b.u || "") + "）"], ...steps.map(s => [s.n, s.v]), ...(b.total ? [[b.total.n, b.total.v]] : [])]}]});
-  return '<section class="rz2003-block" data-ryantey2003="waterfall">' + blockHead(b.n, b.u, xlBtn(i)) + '<div class="rz2003-chart rz2003-fall"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(b.n) + '">' + g + "</svg></div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+    g += name(s.n, y) + '<rect x="' + x0.toFixed(1) + '" y="' + (y + by) + '" width="' + w.toFixed(1) + '" height="' + bh + '" fill="' + (s.v < 0 ? "var(--c3)" : /利润/.test(s.n) ? "var(--c2)" : "var(--c1)") + '" opacity=".85"/>' +
+      '<text class="ax" x="' + (Math.max(x(a), x(z)) + 6).toFixed(1) + '" y="' + (y + ty) + '">' + (s.v > 0 ? "+" : "") + fmt(s.v, b.u) + "</text>"; });
+  if (b.total) { const y = 8 + steps.length * rowH; g += name(b.total.n, y, true) + '<rect x="' + x(0).toFixed(1) + '" y="' + (y + by) + '" width="' + (x(b.total.v) - x(0)).toFixed(1) + '" height="' + bh + '" fill="var(--ink-2)"/><text class="ax" x="' + (x(b.total.v) + 6).toFixed(1) + '" y="' + (y + ty) + '" style="font-weight:700;fill:var(--ink)">' + fmt(b.total.v, b.u) + "</text>"; }
+  el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(b.n) + '">' + g + "</svg>";
 }
 function tableHtml(b){
-  const cols = arr(b.cols), rows = arr(b.rows), lk = b.link;
+  const cols = arr(b.cols), rows = arr(b.rows), lk = b.link, cc = arr(b.chg);
   const i = reg({title: b.n, sheets: [{name: b.n.slice(0, 28), rows: [cols, ...rows]}]});
   const isNum = c => rows.length && rows.every(r => r[c] == null || typeof r[c] === "number");
   const nc = cols.map((_, c) => isNum(c));
-  return '<section class="rz2003-block" data-ryantey2003="table">' + blockHead(b.n, "", xlBtn(i)) + '<div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr>' + cols.map((c, k) => '<th class="' + (nc[k] ? "num" : "") + '">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
-    rows.map(r => { const cc = arr(b.chg), mv = cc.map(k => r[k]).find(v => typeof v === "number" && Math.abs(v) > 5e-7);
+  // one number of decimals down a column: none when every value is whole, one for a percentage, else what the largest value gets
+  // (a column that mixes magnitudes, 0.4 元 beside 9,817 元, keeps each value's own)
+  const dec = cols.map((h, c) => { if (!nc[c] || cc.includes(c)) return null; const vs = rows.map(r => r[c]).filter(v => typeof v === "number" && isFinite(v)), ab = vs.map(Math.abs).filter(Boolean); if (!vs.length) return null;
+    if (/%/.test(h)) return 1; if (vs.every(Number.isInteger)) return 0; const hi = Math.max(...ab), lo = Math.min(...ab);
+    return hi / lo >= 1000 ? null : hi >= 1000 ? 0 : hi >= 100 ? 1 : hi >= 10 ? 2 : hi >= 1 ? 3 : hi >= 0.001 ? 4 : null; });
+  const num = (v, c) => dec[c] == null ? fmt(v) : v.toLocaleString("en-US", {minimumFractionDigits: dec[c], maximumFractionDigits: dec[c]});
+  return '<section class="rz2003-block" data-ryantey2003="table">' + blockHead(b.n, "", xlBtn(i)) + '<div class="rz2003-tw' + (cols.length <= 3 ? " narrow" : "") + '"><table class="rz2003-tbl"><thead><tr>' + cols.map((c, k) => '<th class="' + (nc[k] ? "num" : "") + '">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+    rows.map(r => { const mv = cc.map(k => r[k]).find(v => typeof v === "number" && Math.abs(v) > 5e-7);
       return '<tr class="' + (mv > 0 ? "up" : mv < 0 ? "dn" : "") + '">' + r.map((v, k) => '<td class="' + (nc[k] ? "num" : "") + '">' + (lk && k === lk.col && r[lk.code] ? '<a href="' + SITES.research + "#/f/c/" + encodeURIComponent(r[lk.code]) + '">' + esc(v) + "</a>" :
-        cc.includes(k) && typeof v === "number" ? (Math.abs(v) > 5e-7 ? chg(v, "", r[k - 2]) : "0") : typeof v === "number" ? fmt(v) : esc(v)) + "</td>").join("") + "</tr>"; }).join("") +
+        cc.includes(k) && typeof v === "number" ? (Math.abs(v) > 5e-7 ? chg(v, "", r[k - 2]) : "0") : typeof v === "number" ? num(v, k) : esc(v)) + "</td>").join("") + "</tr>"; }).join("") +
     "</tbody></table></div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
 const BLOCKS = {kpi: kpiHtml, line: lineHtml, break: breakHtml, fall: fallHtml, table: tableHtml};
@@ -1054,7 +1090,7 @@ const RZFIND = (() => {
   function all(){
     if (cache) return cache;
     cache = own.map(t => [me, t]);
-    for (const lib of Object.keys(LIBS)) if (lib !== me) { const d = get(K + lib); if (d && d.v === VERSION && d.kid === kid) for (const t of d.t) cache.push([lib, t]); }
+    for (const lib of Object.keys(LIBS)) if (lib !== me) { const d = get(K + lib); if (d && d.v === VERSION && d.kid === kid && Array.isArray(d.t)) for (const t of d.t) if (Array.isArray(t) && typeof t[0] === "string" && typeof t[2] === "string") cache.push([lib, t]); }
     return cache;
   }
   function init(o){ me = o.lib; sites = o.sites; kid = o.kid || ""; cache = null; }
@@ -1075,9 +1111,10 @@ const RZFIND = (() => {
     const n = {}, kept = []; for (const r of out) { const k = r.t[3]; n[k] = (n[k] || 0) + 1; if (n[k] <= (PER[k] || 4)) kept.push(r); if (kept.length >= (limit || 22)) break; }
     return kept;
   }
-  const href = (lib, hash) => (lib === me ? "" : sites[lib] || "") + hash;
+  const href = (lib, hash) => (lib === me ? "" : sites[lib] || "") + (String(hash).charAt(0) === "#" ? hash : "#/");   // only in-page addresses: what is read back from storage is not trusted
   /* the trail */
-  const trail = () => { const d = get(KT); return d && d.kid === kid ? d : {kid, pins: [], seen: []}; };
+  const okRow = r => Array.isArray(r) && !!LIBS[r[0]] && typeof r[1] === "string" && r[1].charAt(0) === "#" && typeof r[2] === "string";
+  const trail = () => { const d = get(KT); return d && d.kid === kid && Array.isArray(d.pins) && Array.isArray(d.seen) ? {kid, pins: d.pins.filter(okRow), seen: d.seen.filter(okRow)} : {kid, pins: [], seen: []}; };
   function visit(hash, title){
     if (!title || !hash || hash === "#/" || hash === "#") return; const d = trail(), same = r => r[0] === me && r[1] === hash;
     d.seen = [[me, hash, title, Date.now()], ...d.seen.filter(r => !same(r))].slice(0, 24); put(KT, d);
@@ -1219,7 +1256,7 @@ function route(keep){
       crumb([[seg.n, "#/p/" + seg.k], [p ? p.n : "?"]]);
     } else { h = segPage(seg, parts[2]); cur = seg.k; crumb([[seg.n]]); }
   } else { h = home(); crumb([["成本总表"]]); }
-  $("view").innerHTML = h; drawCharts(); edStatus();   // the hint beside the button depends on the boxes now on the page
+  $("view").innerHTML = h; drawCharts(); fitTables(); edStatus();   // the hint beside the button depends on the boxes now on the page
   document.body.dataset.page = cur === "home" ? "home" : "view";
   document.title = "成本库 · " + ($("crumb").textContent.split("/").pop() || "") + " · Ryanzzy";
   renderNav(cur);
@@ -1375,7 +1412,7 @@ document.addEventListener("click", ev => {
   if (t.dataset.range) { const [i, d] = t.dataset.range.split(":").map(Number); REG[i].range = d; RANGE.set(REG[i].key, d); drawChart(i);
     t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === t))); return; }
   if (t.dataset.tab) { const [i] = t.dataset.tab.split(":"); t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b === t)));
-    document.querySelectorAll('[data-pane^="' + i + ':"]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.tab; }); return; }
+    document.querySelectorAll('[data-pane^="' + i + ':"]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.tab; }); fitTables(); return; }
   if (t.dataset.fold) { const k = t.dataset.fold, kids = t.closest(".rz2003-seg").querySelector(".kids"), open = kids.hidden; kids.hidden = !open; t.setAttribute("aria-expanded", String(open)); open ? S.open.add(k) : S.open.delete(k); return; }
   if (t.dataset.input != null) { const x = S.doc.inputs[+t.dataset.input]; $("inputChart").innerHTML = lineHtml({n: x.n + "（" + x.code + "）", u: x.u, f: "日", s: [{n: x.n, p: x.p}]}); drawCharts(); $("inputChart").scrollIntoView({behavior: "smooth", block: "nearest"}); }
 });
