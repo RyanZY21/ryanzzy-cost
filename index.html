@@ -30,7 +30,7 @@
   --f-num:"IBM Plex Sans Condensed","MiSans","Noto Sans SC",system-ui,sans-serif;
   --f-serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC","STSong",serif;
   --rz2003-gut:clamp(1rem,3vw,3.6rem);--rz2003-side:clamp(240px,17rem,300px);
-  font-size:clamp(13px,min(0.5vw + 8.6px,1.65vh + 1.5px),24px)}
+  font-size:clamp(13px,min(0.5vw + 8.6px,1.65vh + 1.5px),17px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* ryantey2003 · no functional text under 12px on any screen: every size below .93rem carries a floor, max(12px, …) */
 *{box-sizing:border-box;min-width:0}
@@ -146,7 +146,7 @@ a{color:var(--accent)}
 .rz2003-menu{display:none;align-items:center;justify-content:center;width:2.6rem;height:2.6rem;flex:none;border:0;border-radius:6px;background:none;cursor:pointer;color:var(--ink)}
 .rz2003-menu svg{width:1.35rem;height:1.35rem;stroke:currentColor}
 .rz2003-scrim{position:fixed;inset:0;z-index:35;background:rgba(20,22,26,.32)}
-.rz2003-main{max-width:140rem;padding:1.6rem var(--rz2003-gut) 6rem}
+.rz2003-main{max-width:100rem;padding:1.6rem var(--rz2003-gut) 6rem}
 @media (max-width:960px){
   #app{grid-template-columns:minmax(0,1fr)}
   .rz2003-side{position:fixed;left:0;top:0;bottom:0;z-index:40;width:min(86vw,300px);transform:translateX(-102%);transition:transform .2s}
@@ -154,6 +154,9 @@ a{color:var(--accent)}
   .rz2003-menu{display:inline-flex}
   .rz2003-bar{color-scheme:dark;background:#3B2414;color:var(--ink);--line:rgba(255,255,255,.18);--surface:rgba(0,0,0,.22);--ink-3:#D8C8B8}
 }
+@media (min-width:961px){.rz2003-bar{padding-right:max(var(--rz2003-gut),calc(100% - 100rem + var(--rz2003-gut)))}}   /* the search box ends where the page ends */
+/* fingers: rows and buttons of the drawer are 40 to 44px */
+@media (max-width:960px){.rz2003-nav a,.rz2003-nav a.kid{min-height:44px}.rz2003-caret,.rz2003-menu{width:44px;height:44px}.rz2003-libs a{min-height:40px}.rz2003-side-foot .rz2003-btn{min-height:40px}}
 @media (max-width:640px){.rz2003-sign{padding-right:.8rem}}
 /* page parts */
 .rz2003-head{margin:.4rem 0 1.6rem}
@@ -219,6 +222,7 @@ a{color:var(--accent)}
 .rz2003-tip b{display:block;margin-bottom:.15rem;font-family:var(--f-num);font-weight:600;color:var(--ink-3)}
 .rz2003-tip span{display:flex;align-items:center;gap:.45rem}
 .rz2003-tip span i{flex:none;width:.8rem;height:3px;border-radius:2px}
+.rz2003-tip span.gap{margin-top:.2rem;padding-top:.2rem;border-top:1px solid var(--line)}
 .rz2003-tip span em{margin-left:auto;padding-left:1rem;font:600 max(12px,.9rem)/1.6 var(--f-num);color:var(--ink)}
 .rz2003-legend{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:.2rem .3rem .5rem;font-size:max(12px,.84rem);color:var(--ink-2)}
 .rz2003-legend i{display:inline-block;width:.9rem;height:3px;margin-right:.35rem;vertical-align:middle;border-radius:2px}
@@ -233,7 +237,7 @@ a{color:var(--accent)}
 .rz2003-tbl th{position:sticky;top:0;padding:.5rem .6rem;border-bottom:1px solid var(--line-2);background:var(--surface);color:var(--ink-3);font-weight:600;font-size:max(12px,.8rem);text-align:left;white-space:nowrap}
 .rz2003-tbl td{padding:.42rem .6rem;border-bottom:1px solid var(--grid);vertical-align:top}
 /* ryantey2003 · a table that fits its box gives up the sideways scroller (fitTables), so its head stays under the top bar while the page scrolls */
-:root{--rz2003-top:calc(4.6rem + 1px)}
+:root{--rz2003-bar:calc(4.6rem + 1px);--rz2003-top:var(--rz2003-bar)}
 .rz2003-tw.fit{overflow:visible}
 .rz2003-tw.narrow{width:fit-content;min-width:min(26rem,100%);max-width:100%}   /* two or three columns: no number a screen away from its name */
 @media (max-width:700px){.rz2003-tw.narrow{width:100%}}
@@ -250,7 +254,9 @@ a{color:var(--accent)}
 .rz2003-tbl td.bar{width:16%;min-width:6rem}
 .rz2003-tbl td.bar span{display:block;height:.55rem;border-radius:2px;background:var(--line-2)}
 /* ryantey2003 · 单耗 editing (Ryan's own login only) */
-.rz2003-edbar{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin-top:.9rem;font-size:max(12px,.9rem)}
+.rz2003-edbar{display:flex;align-items:center;gap:.6rem 1rem;flex-wrap:wrap;margin:0 0 1.5rem;font-size:max(12px,.9rem)}.rz2003-head:has(+ .rz2003-edbar){margin-bottom:.9rem}
+.rz2003-edbar .cnt{margin-left:auto;color:var(--ink-2);font-size:max(12px,.86rem)}
+.rz2003-edbar.on{position:sticky;top:var(--rz2003-bar);z-index:8;padding:.55rem 0;background:var(--surface);border-bottom:1px solid var(--line-2)}   /* 已保存 / 没保存上 is in view next to any cell */
 .rz2003-edbtn{border:1px solid var(--accent);border-radius:4px;background:var(--surface);color:var(--accent);padding:.25rem .8rem;font-size:max(12px,.88rem);font-weight:600;cursor:pointer}
 .rz2003-edbtn[aria-pressed=true]{background:var(--accent);color:var(--on-c)}
 #edState{color:var(--ink-3);font-size:max(12px,.86rem)}#edState.err{color:var(--up)}
@@ -258,6 +264,7 @@ a{color:var(--accent)}
 .rz2003-edlogin input{height:2rem;padding:0 .6rem;border:1px solid var(--line-2);border-radius:4px;background:var(--surface);color:var(--ink);font-size:max(12px,.9rem)}
 .rz2003-tbl input.rz2003-ed{width:7rem;height:1.8rem;padding:0 .45rem;border:1px solid var(--accent);border-radius:3px;background:var(--surface);color:var(--ink);font:inherit;font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
 .rz2003-tbl input.rz2003-ed:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.rz2003-tbl input.rz2003-ed.bad{border-color:var(--up);box-shadow:0 0 0 2px var(--up)}
 .rz2003-tbl tr.ed td.qv{background:var(--amber-soft)}
 .rz2003-tbl td.edm,.rz2003-kpi .v.edm{text-decoration:underline dotted var(--amber);text-underline-offset:3px}
 .rz2003-chip.edc{background:var(--amber-soft);color:var(--warn);margin-left:.4rem}
@@ -267,20 +274,25 @@ a{color:var(--accent)}
 .rz2003-kpi .d.cash{margin-top:.2rem;color:var(--ink-2)}.rz2003-kpi .d.cash b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
 /* ryantey2003 · home: the cost sheet */
 .rz2003-sheet{font-size:max(13px,.94rem)}
-.rz2003-sheet thead th{top:0;padding:.55rem .8rem}
-.rz2003-sheet td{padding:.44rem .8rem;vertical-align:baseline}
+.rz2003-sheet thead th{top:0;padding:.5rem .65rem}
+.rz2003-sheet td{padding:.44rem .65rem;vertical-align:baseline}
+@media (min-width:701px){.rz2003-sheet td:first-child{min-width:16.4rem}}
 .rz2003-sheet td a{color:var(--ink);text-decoration:none}.rz2003-sheet tr:hover td a{color:var(--accent);text-decoration:underline}
 .rz2003-sheet tbody tr:not(.sg):hover td{background:var(--bg)}
-.rz2003-sheet td small{margin-left:.6rem;color:var(--ink-3);font-size:max(12px,.82rem)}
+.rz2003-sheet td:first-child a{margin-right:.6rem}
+.rz2003-sheet td small{display:inline-block;color:var(--ink-3);font-size:max(12px,.82rem);white-space:nowrap}   /* drops to the next line in one piece */
+.rz2003-sheet tr[data-prod]{cursor:pointer}
 .rz2003-sheet td.c{font-weight:600;font-size:1.04rem}
 .rz2003-sheet .nil{font-style:normal;color:var(--ink-3)}
 .rz2003-sheet td.u{color:var(--ink-3);font-size:max(12px,.84rem);white-space:nowrap}
-.rz2003-sheet tr.sg th{position:static;padding:1.25rem .8rem .4rem;border-bottom:2px solid var(--accent);background:none;color:var(--ink);font-size:1rem;text-align:left}
+.rz2003-sheet tr.sg th{position:static;padding:1.25rem .65rem .4rem;border-bottom:2px solid var(--accent);background:none;color:var(--ink);font-size:1rem;text-align:left}
 .rz2003-sheet tr.sg th > a{font:700 1.12rem/1.2 var(--f-body);color:var(--accent);text-decoration:none}
 .rz2003-sheet tr.sg span{margin-left:.7rem;font-weight:400;font-size:max(12px,.84rem);color:var(--ink-3)}
 .rz2003-sheet tr.sg .more{float:right;display:inline-flex;gap:1.2rem}.rz2003-sheet tr.sg .more a{color:var(--ink-2);text-decoration:none}.rz2003-sheet tr.sg .more a:hover{color:var(--accent);text-decoration:underline}
-.rz2003-sheet .mg{min-width:12rem;white-space:nowrap}
-.rz2003-sheet .mg .tr{position:relative;display:inline-block;width:7.5rem;height:.6rem;margin-right:.7rem;vertical-align:-.02em;background:linear-gradient(var(--line-2),var(--line-2)) 50% 0/1px 100% no-repeat}
+.rz2003-sheet thead th{vertical-align:bottom;line-height:1.35}.rz2003-sheet td .rz2003-chip.fix{margin-left:-.5rem}
+.rz2003-sheet td small.under{display:block;font-weight:400;line-height:1.3;font-family:var(--f-body)}
+.rz2003-sheet .mg{min-width:9.4rem;white-space:nowrap}
+.rz2003-sheet .mg .tr{position:relative;display:inline-block;width:4.8rem;height:.6rem;margin-right:.7rem;vertical-align:-.02em;background:linear-gradient(var(--line-2),var(--line-2)) 50% 0/1px 100% no-repeat}
 .rz2003-sheet .mg .tr i{position:absolute;top:0;bottom:0}
 .rz2003-sheet .mg .pos{left:50%;background:var(--c1);border-radius:0 2px 2px 0}.rz2003-sheet .mg .neg{right:50%;background:var(--c2);border-radius:2px 0 0 2px}
 .rz2003-sheet .mg em{font:600 max(12px,.9rem)/1 var(--f-num);font-style:normal;color:var(--ink-2)}
@@ -300,7 +312,7 @@ a{color:var(--accent)}
 .rz2003-ctabs button:hover{color:var(--ink)}.rz2003-ctabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink);font-weight:700}
 .rz2003-cpanel{margin:0 0 2.4rem}.rz2003-cpanel .rz2003-block{margin:0}.rz2003-cpanel .rz2003-ctabs + .rz2003-block .rz2003-bh h3,.rz2003-cpanel.multi .rz2003-bh h3{display:none}
 .rz2003-cpanel.multi{position:relative}.rz2003-cpanel.multi .rz2003-bh{margin-top:-2.3rem;min-height:2.3rem;pointer-events:none}.rz2003-cpanel.multi .rz2003-bh > *{pointer-events:auto}.rz2003-cpanel.multi .rz2003-bh .u{display:none}
-.rz2003-kpis{grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr))}
+.rz2003-kpis{grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr))}.rz2003-kpis:has(> .rz2003-kpi:only-child){max-width:20rem}
 .rz2003-tbl td.bar{vertical-align:middle}.rz2003-tbl .nil{font-style:normal;font-weight:400;color:var(--ink-3)}
 .rz2003-head .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem 1rem}.rz2003-head .top .rz2003-xl{margin-left:auto;white-space:nowrap}
 .rz2003-tbl tr.b td{background:var(--bg)}.rz2003-tbl tr.gh td{padding-top:.75rem;padding-bottom:.55rem;border-top:2px solid var(--line-2)}
@@ -313,8 +325,16 @@ a{color:var(--accent)}
 .rz2003-more{margin:0 0 .6rem;border-top:1px solid var(--line)}
 .rz2003-more summary{padding:.7rem .1rem;font-weight:600;color:var(--ink-2);cursor:pointer}.rz2003-more summary:hover{color:var(--accent)}
 .rz2003-more .rz2003-block{margin:.2rem 0 1.4rem}.rz2003-more .rz2003-bh h3,.rz2003-more .rz2003-bh .u{display:none}
-@media (max-width:700px){.rz2003-tbl .bar{display:none}.rz2003-tbl:not(.rz2003-sheet) td:first-child{min-width:8.5rem}.rz2003-cpanel.multi .rz2003-bh{margin-top:.5rem}.rz2003-sheet td small{display:block;margin:0}.rz2003-sheet td:first-child{min-width:9.5rem}.rz2003-sheet tr.sg .more{float:none;display:flex;margin:.3rem 0 0}.rz2003-sheet tr.sg .more a:first-child{margin-left:0}}
-.rz2003-edinfo{max-width:62rem;margin:.8rem 0 0;padding:.6rem .85rem;border-left:3px solid var(--amber);background:var(--amber-soft);color:var(--ink-2);font-size:max(12px,.88rem)}
+@media (max-width:700px){.rz2003-tbl:not(.pct) .bar,.rz2003-tbl.pct td.bar span{display:none}.rz2003-tbl.pct .bar{width:auto;min-width:3.6rem;text-align:right}.rz2003-tbl:not(.rz2003-sheet) td:first-child{min-width:8.5rem}.rz2003-cpanel.multi .rz2003-bh{margin-top:.5rem}.rz2003-sheet td small{display:block;white-space:normal}.rz2003-sheet td:first-child{min-width:9.5rem}.rz2003-sheet tr.sg .more{float:none;display:flex;margin:.3rem 0 0}.rz2003-sheet tr.sg .more a:first-child{margin-left:0}}
+/* ryantey2003 · a table wider than the phone: the names stay while the numbers slide */
+@media (max-width:700px){.rz2003-tw:not(.fit) .rz2003-tbl :is(td,th):first-child:not([colspan]){position:sticky;left:0;z-index:2;background-color:var(--surface);}
+.rz2003-tw:not(.fit) .rz2003-tbl :is(td,th):first-child:not([colspan])::after{content:"";position:absolute;top:0;bottom:0;right:0;width:1px;background:var(--line-2)}
+.rz2003-tw:not(.fit) .rz2003-sheet tr.sg th > a{display:inline-block;position:sticky;left:.65rem;z-index:1;background:var(--surface)}
+.rz2003-tw:not(.fit) .rz2003-tbl tr.b td:first-child{background-color:var(--bg)}.rz2003-tw:not(.fit) .rz2003-tbl tr.key td:first-child{background-color:var(--accent)}.rz2003-tw:not(.fit) .rz2003-tbl tr.cash td:first-child,.rz2003-tw:not(.fit) .rz2003-tbl tr.on td:first-child{background-color:var(--accent-soft)}}
+.rz2003-tw.only:not(.all) tr.still{display:none}.rz2003-foot{margin:.6rem 0 0}.rz2003-foot .rz2003-foldall{margin:0;padding:.2rem .7rem}
+.rz2003-only{border:1px solid var(--line-2);border-radius:4px;background:none;padding:.1rem .6rem;color:var(--ink-2);font-size:max(12px,.8rem);cursor:pointer}.rz2003-only:hover{color:var(--accent)}
+.rz2003-only[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.rz2003-edinfo{max-width:62rem;margin:-.6rem 0 1.4rem;padding:.6rem .85rem;border-left:3px solid var(--amber);background:var(--amber-soft);color:var(--ink-2);font-size:max(12px,.88rem)}
 .rz2003-tbl td.bar span.a{background:var(--c1)}
 .rz2003-foldbtn{display:inline-flex;align-items:center;gap:.35rem;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}
 .rz2003-foldbtn svg{flex:none;width:1rem;height:1rem;fill:none;stroke:var(--accent);stroke-width:2.4;transition:transform .15s}.rz2003-foldbtn[aria-expanded=true] svg{transform:rotate(90deg)}
@@ -328,6 +348,9 @@ a{color:var(--accent)}
 .rz2003-empty{padding:3rem 1rem;text-align:center;color:var(--ink-3)}
 .rz2003-input-row{cursor:pointer}
 .rz2003-input-row:hover td{background:var(--bg)}
+.rz2003-input-row.on td{background:var(--accent-soft)}.rz2003-inchart > td{max-width:0;padding:1rem .6rem .4rem}.rz2003-inchart .rz2003-block{margin:0}
+.rz2003-inchart #inputChart{position:sticky;left:0;max-width:100%}@media (max-width:700px){.rz2003-inchart > td{padding:.8rem 0 .2rem}.rz2003-inchart #inputChart{max-width:none}}
+.rz2003-manual{margin-top:1.8rem}.rz2003-manual td.use a{display:inline-block;margin-right:1rem;white-space:nowrap}
 /* ryantey2003 · the quick-find box in the top bar (same look as the knowledge library's search) */
 .rz2003-search{flex:0 1 22rem;position:relative;margin-left:auto}
 .rz2003-search input{width:100%;height:2.5rem;padding:0 .9rem 0 2.4rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:inherit;font-size:max(16px,.95rem)}
@@ -438,7 +461,31 @@ const today = () => { const d = new Date(); return d.getFullYear() + "-" + Strin
 const $ = id => document.getElementById(id);
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const arr = v => Array.isArray(v) ? v : [];
-const S = {doc: null, dataKey: null, kid: "", who: null, segs: new Map(), open: new Set()};
+/* ---------- how he left the pages (ryantey2003), kept on this device: the last view kind, one chart span, the chart tab per view,
+   opened groups, folds and directory segments. Names and switches only, never a figure. The scroll position is per tab. ---------- */
+const UI_KEY = "rz2003-cost-ui", SCROLL_KEY = "rz2003-cost-scroll";
+const UI = (() => {
+  let o = null; try { o = JSON.parse(localStorage.getItem(UI_KEY) || "null"); } catch (e) {}
+  o = o && typeof o === "object" ? o : {}; const list = v => new Set(arr(v).filter(x => typeof x === "string"));
+  return {view: typeof o.view === "string" ? o.view : "", range: [90, 182, 365, 0].includes(o.range) ? o.range : 365, tab: Object.assign({}, o.tab), groups: list(o.groups), more: list(o.more), segs: list(o.segs)};
+})();
+function uiSave(){ try { localStorage.setItem(UI_KEY, JSON.stringify({...UI, groups: [...UI.groups], more: [...UI.more], segs: [...UI.segs]})); } catch (e) {} }
+const uiSet = (set, k, on) => { on ? set.add(k) : set.delete(k); uiSave(); };
+const S = {doc: null, dataKey: null, kid: "", who: null, segs: new Map(), open: UI.segs};
+// where each page was scrolled to, by its address: a page returned to (back, forward, reload) opens where it was left. An entry of the
+// history that was drawn before carries a mark in history.state; a link makes a new entry, and that page opens at the top.
+const SCROLL = (() => {
+  let at = {}, now = null, t = 0; try { at = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || "{}") || {}; } catch (e) {}
+  const put = () => { clearTimeout(t); t = 0; const ks = Object.keys(at); ks.slice(0, Math.max(0, ks.length - 60)).forEach(k => delete at[k]); try { sessionStorage.setItem(SCROLL_KEY, JSON.stringify(at)); } catch (e) {} };
+  try { history.scrollRestoration = "manual"; } catch (e) {}
+  window.addEventListener("scroll", () => { if (now == null) return; delete at[now]; at[now] = Math.round(window.scrollY); if (!t) t = setTimeout(put, 250); }, {passive: true});
+  window.addEventListener("pagehide", put);
+  return {drawn(){
+    const seen = !!(history.state && history.state.rz2003); now = location.hash || "#/";
+    if (!seen) try { history.replaceState({rz2003: 1}, ""); } catch (e) {}
+    window.scrollTo(0, seen ? +at[now] || 0 : 0);
+  }};
+})();
 
 /* ---------- crypto (same format as the knowledge library: PBKDF2-SHA256 → key-encryption key → AES-GCM data key) ---------- */
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -492,7 +539,7 @@ async function unlockRemembered(){
   for (const [store, name] of [[sessionStorage, SESSION], [localStorage, STORE]]) {
     let saved = null; try { saved = JSON.parse(store.getItem(name) || "null"); } catch (e) {}
     if (!saved || !saved.k) continue;
-    const forget = () => { try { store.removeItem(name); } catch (e) {} };
+    const forget = () => { try { store.removeItem(name); } catch (e) {} try { RZFIND.forget(); } catch (e) {} };   // with the key go the find lists and the trail
     if (key.kid !== saved.kid) { forget(); continue; }
     if (saved.s && saved.s !== "owner" && (!arr(key.slots).some(s => s.id === saved.s) || (saved.x && saved.x < today()))) { forget(); continue; }
     try {
@@ -541,8 +588,13 @@ function tOf(d){
 const PAL = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)", "var(--c6)", "var(--c0)"];  // checked for colour blindness on both surfaces
 
 /* ---------- registry of what the current page can export / redraw (cleared on every route) ---------- */
-let REG = [];
-function reg(o){ REG.push(o); return REG.length - 1; }
+let REG = [], SHEET_PRE = "";   // SHEET_PRE: on a product with two views, which one a sheet comes from (日度· / 周度·)
+function reg(o){
+  const pre = SHEET_PRE, sh = o.sheets;
+  if (pre && sh) o.sheets = () => (typeof sh === "function" ? sh() : sh).map(s => ({...s, name: (pre + s.name).slice(0, 31)}));
+  REG.push(o); return REG.length - 1;
+}
+const VIEW_PRE = {day: "日度·", week: "周度·", sheet: "硅片表·", struct: "结构表·"};
 
 /* ---------- 单耗 editing (ryantey2003): only on Ryan's own login. Saved through the MCP Worker (Cloudflare KV); the
    weekday SMM task (12:30) writes it into the cost model (tools/cost_edits_ryantey2003.py pull → cost_workbook daily).
@@ -596,11 +648,11 @@ function withVat(p){
   const row = r => {
     const c = say(r);
     if (r.aid && r.am) return Object.assign(c, {c: +(r.c / r.am).toPrecision(9), am: 1});             // the row with the other basis
-    return r.ed && r.ed.f === "c" ? c : Object.assign(c, {p: y(r.p), c: x(r.c), d: x(r.d), t: T});   // a factor is not an amount
+    return r.ed && r.ed.f === "c" ? c : Object.assign(c, {p: y(r.p), c: x(r.c), d: x(r.d), w: x(r.w), t: T});   // a factor is not an amount
   };
   const q = Object.assign({}, p, {unit: u(p.unit), blocks: arr(p.blocks).map(b => {
     const c = say(b);
-    if (b.items) c.items = b.items.map(i => Object.assign(say(i), {v: y(i.v), c5: y(i.c5), cash: y(i.cash), t: T}));
+    if (b.items) c.items = b.items.map(i => Object.assign(say(i), {v: y(i.v), c5: y(i.c5), cash: y(i.cash), t: T}, i.sub ? {sub: {...i.sub, v: y(i.sub.v)}} : {}));
     if (b.s) c.s = b.s.map(l => Object.assign(say(l), {p: l.p.map(([d, v]) => [d, y(v)])}));
     if (b.tabs) c.tabs = b.tabs.map(t => Object.assign(say(t), {rows: arr(t.rows).map(row)}));
     return c;
@@ -618,7 +670,7 @@ const adjAll = x => x.ids ? x.ids.reduce((s, i) => s + adj(i), 0) : adj(x.id);  
 function rowView(r){
   const t = r.t || 1, a = r.aid ? adj(r.aid) * (r.am || 1) * t : adjAll(r) * t, v =  // am: 含税 = × 1.13
      r.ed ? E.val[r.ed.k] : undefined;  // aid: a row computed from another cell (现金成本 ← 完全成本)
-  const o = {c: typeof r.c === "number" ? r.c + a : r.c, d: typeof r.d === "number" ? r.d + a : r.d, q: r.qid ? r.q + adj(r.qid) : r.q, p: r.pid ? +r.p + adj(r.pid) * t : r.p, ed: v !== undefined, mv: !!a};
+  const o = {c: typeof r.c === "number" ? r.c + a : r.c, d: typeof r.d === "number" ? r.d + a : r.d, w: typeof r.w === "number" ? r.w + a : r.w, q: r.qid ? r.q + adj(r.qid) : r.q, p: r.pid ? +r.p + adj(r.pid) * t : r.p, ed: v !== undefined, mv: !!a};
   if (r.ep && E.val[r.ep.k] !== undefined) { o.p = E.val[r.ep.k] * t; o.ep = true; }
   if (v !== undefined) { if (r.ed.f === "c") o.c = v; else o.q = v; }
   return o;
@@ -664,7 +716,7 @@ async function edFlush(){
     edSaveQueue(); E.state = "saved"; E.at = new Date();
     if (no.length) {   // the server refused it: back to the saved number, and say so
       E.state = "error"; E.msg = "没保存上：" + no.map(k => set[k].n || k).join("、") + "，已改回原来的数。刷新页面再试一次";
-      edCompute(); redrawSoon();
+      E.bad = no; edCompute(); redrawSoon();
     }
   } catch (e) { E.state = "error"; E.msg = e.status === 401 ? "需要重新输入管理密码（再点一次上面的按钮）" : "没保存上：" + e.message; if (e.status === 401) E.on = false; }
   finally { E.busy = false; edStatus(); }
@@ -675,11 +727,19 @@ function edSet(k, v){
   E.queue[k] = Object.assign({v, n: info.n, was: info.ed.x0}, info.ed.d ? {d: info.ed.d} : {});
   edSaveQueue(); edCompute(); redrawSoon(); edFlush();
 }
+// a refused number: its box turns red for two seconds, so he sees which one went back
+function edBad(t){ t.classList.add("bad"); setTimeout(() => t.classList.remove("bad"), 2000); }
+// how many figures he has changed so far in all products, and how many the model does not have yet
+function edCount(){
+  const all = Object.assign({}, E.edits, E.queue), off = e => typeof e.was !== "number" || Math.abs(e.v - e.was) > 1e-9 * Math.max(1e-9, Math.abs(e.was));
+  const wait = Object.keys(E.val).length, n = new Set(Object.keys(all).filter(k => E.idx.has(k) && off(all[k])).concat(Object.keys(E.val))).size;
+  return n ? "各产品共改过 " + n + " 处，" + (wait ? (wait < n ? "其中 " : "") + wait + " 处等下一次 12:30 写进模型" : "都已写进模型") : "";
+}
 function edCommit(t){
   const k = t.dataset.ek, info = E.idx.get(k); if (!info) return;
   const s = t.value.trim().replace(/[,，\s]/g, ""), n = Number(s), f = +t.dataset.t || 1; let v = n / f;   // data-t: a price shown with VAT is kept without
-  if (!s || !isFinite(v) || v <= 0) { t.value = t.dataset.v; E.state = "error"; E.msg = "请输入大于 0 的数字"; edStatus(); return; }
-  const lim = info.ed.lim; if (lim && (v < lim[0] || v > lim[1])) { t.value = t.dataset.v; E.state = "error"; E.msg = "系数在 1 左右，请输入 " + lim[0] + " 到 " + lim[1] + " 之间的数"; edStatus(); return; }
+  if (!s || !isFinite(v) || v <= 0) { edBad(t); t.value = t.dataset.v; E.state = "error"; E.msg = "请输入大于 0 的数字"; edStatus(); return; }
+  const lim = info.ed.lim; if (lim && (v < lim[0] || v > lim[1])) { edBad(t); t.value = t.dataset.v; E.state = "error"; E.msg = "系数在 1 左右，请输入 " + lim[0] + " 到 " + lim[1] + " 之间的数"; edStatus(); return; }
   if (s && n === +numStr(info.ed.x0 * f)) v = info.ed.x0;   // the model's own number typed back (the box shows 6 digits of it)
   const cur = E.val[k] !== undefined ? E.val[k] : info.ed.x0;
   if (Math.abs(v - cur) <= 1e-12 * Math.max(1, Math.abs(cur))) return;
@@ -687,7 +747,7 @@ function edCommit(t){
 }
 function showEditable(){   // the view of this product that holds the editable 单耗 table
   const m = location.hash.match(/^#\/p\/([^/]+)\/([^/?]+)/), sg = m && S.doc.segments.find(s => s.k === m[1]), p = sg && sg.products.find(x => x.k === decodeURIComponent(m[2]));
-  if (!p) return; const vs = views(p), has = v => hasEd({blocks: v.bs}), cur = vs.find(v => v.k === VIEW[p.k]) || vs[0];
+  if (!p) return; const vs = views(p), has = v => hasEd({blocks: v.bs}), cur = vs.find(v => v.k === viewOf(p, vs));
   if (!has(cur)) { const v = vs.find(has); if (v) VIEW[p.k] = v.k; }
 }
 function showInputs(){   // a read-only tab (the original sheet) is open: go to the one with the inputs
@@ -698,10 +758,10 @@ function showInputs(){   // a read-only tab (the original sheet) is open: go to 
 }
 function edBar(p){
   if (!isOwner() || !hasEd(p)) return "";
-  return '<div class="rz2003-edbar" data-ryantey2003="cost-edit"><button type="button" class="rz2003-edbtn" data-edit aria-pressed="' + E.on + '">' + (E.on ? "改完了" : hasPrice(p) ? "改单价 / 数量" : "改单耗 / 参数") + "</button>" +
-    (E.login ? '<form class="rz2003-edlogin" id="edLogin"><label>管理密码 <input type="password" id="edPw" autocomplete="current-password"></label><button class="rz2003-edbtn" type="submit">确定</button>' +
+  return '<div class="rz2003-edbar' + (E.on ? " on" : "") + '" data-ryantey2003="cost-edit"><button type="button" class="rz2003-edbtn" data-edit aria-pressed="' + E.on + '">' + (E.on ? "改完了" : hasPrice(p) ? "改单价 / 数量" : "改单耗 / 参数") + "</button>" +
+    (E.login ? '<form class="rz2003-edlogin" id="edLogin"><input type="text" name="username" value="ryanzzy-cost-admin" autocomplete="username" hidden><label>管理密码 <input type="password" id="edPw" autocomplete="current-password"></label><button class="rz2003-edbtn" type="submit">确定</button>' +
       '<span class="rz2003-note" style="margin:0">MCP 管理页（/admin）用的那个密码，这台电脑记住 180 天</span></form>' : "") +
-    '<span id="edState" class="' + (E.state === "error" ? "err" : "") + '">' + esc(edStateText()) + "</span></div>" +
+    '<span id="edState" role="status" class="' + (E.state === "error" ? "err" : "") + '">' + esc(edStateText()) + "</span>" + (E.token && edCount() ? '<span class="cnt">' + edCount() + "</span>" : "") + "</div>" +
     (pageEdited(p) ? '<p class="rz2003-edinfo">你改过的数已存到云端（换电脑也在），这一页已按新数重算：改过的格子标黄，跟着变的数字带虚线。' + (E.val && Object.keys(E.val).filter(k => !/^储能!/.test(k)).length > 1 && !hasPrice(p) ? "几处一起改时，页面先把各自的影响相加，互相牵动的那一点差别等下一次更新后按模型算准。" : "") +
       "每个工作日 12:30 的自动更新会把它写进成本模型（12:30 以后改的，下一个工作日写进去），之后所有人看到的、周度定稿用的都是新数。</p>" : "");
 }
@@ -717,6 +777,7 @@ function rerender(){
   route(true);
   tabs.forEach(id => { const b = document.querySelector('[data-tab="' + id + '"]'); if (b && b.getAttribute("aria-selected") !== "true") b.click(); });
   window.scrollTo(0, y);
+  if (E.bad) { E.bad.forEach(k => document.querySelectorAll('input.rz2003-ed[data-ek="' + CSS.escape(k) + '"]').forEach(edBad)); E.bad = null; }
   if (f) { const i = document.querySelector('input.rz2003-ed[data-ek="' + CSS.escape(f) + '"]'); if (i) { i.focus(); i.select(); } }
 }
 
@@ -738,17 +799,17 @@ function kpiHtml(b){
   const i = reg({title: "要点", sheets: () => [{name: "要点", rows: [["项目", "数值", "单位", "日期", "较上一期", ...(hasCash ? ["现金成本"] : []), ...(hasSmm ? ["SMM 发布", "SMM 日期", "同一天模型", "差（模型 − SMM）"] : [])],
     ...b.items.map(x => { const o = kpiView(x), w = x.live && fin.get(base(x)); return [x.n, o.v, x.u || "", x.d || "", w ? +(o.v - w.v).toPrecision(9) : o.c5, ...(hasCash ? [o.cash] : []), ...(hasSmm ? x.smm ? [x.smm.v, x.smm.d, +(x.smm.v + x.smm.diff).toPrecision(9), x.smm.diff] : [null, null, null, null] : [])]; })]}]});
   return '<section class="rz2003-block" data-ryantey2003="kpi">' + (b.n ? blockHead(b.n, "", xlBtn(i)) : "") + '<div class="rz2003-kpis">' + cards.map((x, k) => { const o = kpiView(x), w = x.live && fin.get(base(x));
-    return '<div class="rz2003-kpi' + (k ? "" : " main") + '"><div class="n">' + esc(w ? base(x) : x.n) + (x.live ? '<span class="rz2003-chip live">本周估算</span>' : "") + '</div><div class="v' + (o.mv ? " edm" : "") + '"' + (o.mv ? ' title="按你改过的单耗重算"' : "") + ">" + fmt(o.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
-    '<div class="d">' + esc(x.d || "") + (w ? ' · <span class="rz2003-nb" data-ryantey2003="week-move">较上周定稿 ' + flat(o.v - w.v, x.u, o.v) + "</span>" : o.c5 != null ? ' · <span class="rz2003-ib">较 ' + esc(x.c5d || "上一期") + " " + chg(o.c5, x.u, o.v) + "</span>" : "") + "</div>" +
+    return '<div class="rz2003-kpi' + (k ? "" : " main") + '"><div class="n">' + esc(w ? base(x) : x.n) + (x.live ? '<span class="rz2003-chip live">本周估算</span>' : x.chip ? '<span class="rz2003-chip live">' + esc(x.chip) + "</span>" : "") + '</div><div class="v' + (o.mv ? " edm" : "") + '"' + (o.mv ? ' title="按你改过的单耗重算"' : "") + ">" + fmt(o.v, x.u) + "<small>" + esc(x.u || "") + "</small></div>" +
+    '<div class="d">' + esc(x.d || "") + (w ? ' · <span class="rz2003-nb" data-ryantey2003="week-move">较上周定稿 ' + flat(o.v - w.v, x.u, o.v) + "</span>" : o.c5 != null ? ' · <span class="rz2003-ib">较 ' + esc(x.c5d || "上一期") + " " + flat(o.c5, x.u, o.v) + "</span>" : "") + "</div>" +
     (x.tax ? '<div class="d cash" data-ryantey2003="tax">' + (x.t ? "不含税 <b>" + fmt(o.v / x.t, x.u) : "含税 <b>" + fmt(o.v * x.tax, x.u)) + "</b></div>" : "") +
+    (b.perW && !k ? '<div class="d cash" data-ryantey2003="per-watt">折每瓦 <b>' + fmt(kpiView(b.perW).v, b.perW.u) + '</b> <span class="rz2003-ib">' + esc(b.perW.u) + "（含税）</span></div>" : "") +
+    (x.sub ? '<div class="d cash" data-ryantey2003="part">' + esc(x.sub.n) + " <b>" + fmt(x.sub.v + adj(x.sub.id) * (x.t || 1), x.u) + '</b>，<span class="rz2003-ib">占' + esc(base(b.items[0])) + " " + Math.round((x.sub.v + adj(x.sub.id) * (x.t || 1)) / kpiView(b.items[0]).v * 100) + "%</span></div>" : "") +
     (o.cash != null ? '<div class="d cash" data-ryantey2003="cash">现金成本 <b>' + fmt(o.cash, x.u) + "</b></div>" : "") +
     (w ? '<div class="d" data-ryantey2003="last-week">上周定稿 <b>' + fmt(w.v, w.u) + "</b>（" + esc(md(w.d)) + "）</div>" : "") + smmLine((w || x).smm, x.u, x.d, !!w && w.smm && w.smm.d === w.d) + "</div>"; }).join("") + "</div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
-const RANGE = new Map();   // chart → the span picked by hand, kept when the page is redrawn
 function lineHtml(b){
-  const daily = b.f === "日" || b.f === "周";
-  const key = location.hash + "|" + b.n, range = daily ? RANGE.has(key) ? RANGE.get(key) : 365 : 0;
-  const i = reg({b, range, key, title: b.n, sheets: () => [seriesSheet(b)]});
+  const daily = b.f === "日" || b.f === "周", range = daily ? UI.range : 0;   // one span for every daily and weekly chart
+  const i = reg({b, daily, range, title: b.n, sheets: () => [seriesSheet(b)]});
   const ranges = daily ? '<span class="rz2003-range" role="group" aria-label="时间范围">' + [[90, "3个月"], [182, "6个月"], [365, "1年"], [0, "全部"]].map(([d, t]) =>
     '<button type="button" data-range="' + i + ":" + d + '" aria-pressed="' + (d === range) + '">' + t + "</button>").join("") + "</span>" : "";
   return '<section class="rz2003-block" data-ryantey2003="chart">' + blockHead(b.n, b.u, ranges + xlBtn(i)) +
@@ -762,7 +823,7 @@ function seriesSheet(b){
 /* ---------- line charts (ryantey2003): one module, the same text in the cost and trade libraries — change both ----------
    Drawn at the real pixel width of its box, so text stays 12px and lines 2px on any screen; redrawn when the box changes.
    Lines carry no dots; each ends in one dot with its name and latest value beside it, so the eye needs no legend.
-   RZPLOT.line({w, ser: [{n, c, p: [[ms, value, "label"]…]}], fmt, h}) → {html, geo} */
+   RZPLOT.line({w, ser: [{n, c, p: [[ms, value, "label"]…]}], fmt, h, zero}) → {html, geo}; zero: the axis always shows 0 */
 const RZPLOT = (() => {
   const cv = document.createElement("canvas").getContext("2d"), DAY = 864e5;
   const FONT = '"IBM Plex Sans Condensed","MiSans","Noto Sans SC","PingFang SC",system-ui,sans-serif';
@@ -795,7 +856,7 @@ const RZPLOT = (() => {
   function line(o){
     const ser = o.ser.filter(s => s.p.length), W = Math.max(280, Math.round(o.w)), narrow = W < 560, H = o.h || (narrow ? 230 : W < 760 ? 270 : 310), T = 14, B = 28, fmt = o.fmt;
     if (!ser.length) return {html: '<div class="rz2003-empty">没有数据</div>', geo: null};
-    const ts = ser.flatMap(s => s.p.map(p => p[0])), vs = ser.flatMap(s => s.p.map(p => p[1]));
+    const ts = ser.flatMap(s => s.p.map(p => p[0])), vs = ser.flatMap(s => s.p.map(p => p[1])).concat(o.zero ? [0] : []);
     let t0 = Math.min(...ts), t1 = Math.max(...ts); if (t1 === t0) { t0 -= DAY * 15; t1 += DAY * 15; }
     const Y = yAxis(Math.min(...vs), Math.max(...vs), H < 250 ? 3 : 4), ends = ser.map(s => s.p[s.p.length - 1]);
     const one = ser.length === 1, direct = one || (!narrow && ser.length <= 6);
@@ -836,7 +897,7 @@ const RZPLOT = (() => {
   function show(svg, head, rows, left){
     const tip = svg.parentNode.querySelector(".rz2003-tip"), w = svg.getBoundingClientRect().width; if (!tip) return;
     tip.innerHTML = "<b>" + e(head) + "</b>" + rows.map(([c, n, v]) => '<span><i style="background:' + c + '"></i>' + e(n) + "<em>" + e(v) + "</em></span>").join(""); tip.hidden = false;
-    tip.style.left = Math.max(0, left + 14 + tip.offsetWidth > w ? left - tip.offsetWidth - 14 : left + 14) + "px"; tip.style.top = svg.offsetTop + 10 + "px";
+    tip.style.left = Math.max(0, left + 14 + tip.offsetWidth > w ? left - tip.offsetWidth - 14 : left + 14) + "px"; tip.style.top = Math.round(svg.getBoundingClientRect().top - svg.parentNode.getBoundingClientRect().top) + 10 + "px";   // an <svg> has no offsetTop
   }
   function leave(svg){ const g = svg.querySelector(".hv"); if (g) g.setAttribute("hidden", ""); const tip = svg.parentNode.querySelector(".rz2003-tip"); if (tip) tip.hidden = true; }
   return {line, hover, show, leave, nice, tw, e, yAxis};
@@ -848,38 +909,63 @@ function drawChart(i){
   let ser = b.s.map((s, k) => ({n: s.n, c: PAL[fixed[k] % PAL.length], p: s.p.map(([d, v]) => [tOf(d), v, d]).filter(p => isFinite(p[0]) && typeof p[1] === "number")}));
   const cut = o.range ? Math.max(...ser.flatMap(s => s.p.map(p => p[0]))) - o.range * 864e5 : -Infinity;
   ser = ser.map(s => ({...s, p: s.p.filter(p => p[0] >= cut)}));
-  const r = RZPLOT.line({w: el.clientWidth, ser, fmt: v => fmt(v, b.u), label: b.n, attr: ' data-chart="' + i + '"'});
+  // a wide chart is taller too, up to a limit
+  const w = el.clientWidth, r = RZPLOT.line({w, h: w < 760 ? 0 : Math.round(Math.min(460, Math.max(310, w * 0.26))), ser, fmt: v => fmt(v, b.u), zero: b.zero, label: b.n, attr: ' data-chart="' + i + '"'});
   o.geo = r.geo; el.innerHTML = r.html;
 }
 const drawCharts = () => REG.forEach((o, i) => { if (o && o.b) drawChart(i); else if (o && o.fall) drawFall(i); });
 // a table no wider than its box needs no sideways scroller; without one its head can stick under the top bar (CSS .rz2003-tw.fit)
 function fitTables(){
-  const bar = document.querySelector(".rz2003-bar"); if (bar && bar.offsetHeight) document.documentElement.style.setProperty("--rz2003-top", Math.floor(bar.getBoundingClientRect().height) + "px");   // no gap under the bar
+  const bar = document.querySelector(".rz2003-bar"); if (bar && bar.offsetHeight) document.documentElement.style.setProperty("--rz2003-bar", Math.floor(bar.getBoundingClientRect().height) + "px");   // no gap under the bar
+  const ed = document.querySelector(".rz2003-edbar.on"), top = document.documentElement.style; ed ? top.setProperty("--rz2003-top", "calc(var(--rz2003-bar) + " + Math.floor(ed.getBoundingClientRect().height) + "px)") : top.removeProperty("--rz2003-top");   // and under the edit bar
   document.querySelectorAll("#view .rz2003-tw").forEach(w => { w.classList.remove("fit"); if (w.clientWidth && w.scrollWidth <= w.clientWidth + 1) w.classList.add("fit"); });
 }
 let drawT = 0; window.addEventListener("resize", () => { clearTimeout(drawT); drawT = setTimeout(() => { drawCharts(); fitTables(); }, 120); });
 document.addEventListener("toggle", () => { drawCharts(); fitTables(); }, true);   // what sits inside a fold has no width until the fold opens
-function hover(ev){ const svg = ev.target.closest && ev.target.closest("svg[data-chart]"), o = svg && REG[+svg.dataset.chart]; if (o && o.geo) RZPLOT.hover(svg, o.geo, ev.clientX); }
+function hover(ev){ const svg = ev.target.closest && ev.target.closest("svg[data-chart]"), o = svg && REG[+svg.dataset.chart]; if (o && o.geo) { RZPLOT.hover(svg, o.geo, ev.clientX); const tip = svg.parentNode.querySelector(".rz2003-tip"); if (tip) tip.style.top = Math.round(svg.getBoundingClientRect().top - svg.parentNode.getBoundingClientRect().top) + 10 + "px"; if (isPair(o.b)) gapRow(svg, o.b); } }
+// the readout of a model / SMM chart has the difference as a third line
+function gapRow(svg, b){
+  const tip = svg.parentNode.querySelector(".rz2003-tip"), d = tip && !tip.hidden && tip.querySelector("b").textContent, [m, g] = b.s.map(s => (s.p.find(p => p[0] === d) || [])[1]);
+  if (typeof m === "number" && typeof g === "number") tip.insertAdjacentHTML("beforeend", '<span class="gap"><i></i>差（模型 − SMM）<em>' + (m > g ? "+" : m < g ? "−" : "") + fmtAs(Math.abs(m - g), g, b.u) + "</em></span>");
+}
 function unhover(ev){ const svg = ev.target.closest && ev.target.closest("svg[data-chart]"); if (svg && !svg.contains(ev.relatedTarget)) RZPLOT.leave(svg); }
+const weekHead = wl => "较一周前（" + md(String(wl).replace(/^较 /, "")) + "）";
+const MOVED = 5e-7, still = r => { const o = rowView(r); return !r.b && ![o.d, o.w].some(v => typeof v === "number" && Math.abs(v) > MOVED); };   // moved neither since yesterday nor in a week
+const ONLY = "只看有变化的";
+// the breakdown as a sheet: what the page shows, with the 状态 chip, the price's unit and the share as columns
+function breakSheet(b, t, name){
+  const rows = arr(t.rows), pct = !!(t.m || t.pct), wk = !!b.wl && rows.some(r => r.w != null), pu = rows.some(r => r.pu), tot = pct ? rowView(rows.find(r => isKeyRow(rows)(r)) || {}).c || 0 : 0;
+  return {name: name.slice(0, 28), freeze: {r: 1, c: 2}, rows: [["分组", "项目", t.ph || "价格", ...(pu ? ["价格单位"] : []), t.qh || "单耗", ...(t.m ? ["单位"] : []), t.vh || "成本（" + (b.u || "") + "）", ...(t.m ? [t.mh] : []), ...(pct ? ["占比 %"] : []), b.dl || "较上期", ...(wk ? [weekHead(b.wl)] : []), ...(t.plain ? [] : ["状态"]), t.sh || "来源"],
+    ...rows.map(r => { const o = rowView(r), num = typeof o.c === "number"; return [r.g || "", r.n + (o.ed || o.ep ? "（已改）" : ""), o.p == null ? null : (isFinite(+o.p) ? +o.p : o.p), ...(pu ? [o.p == null ? "" : r.pu || ""] : []), o.q == null ? null : o.q, ...(t.m ? [r.qu || ""] : []), o.c == null ? null : o.c,
+      ...(t.m ? [r.k && !r.aid && !r.m || !num ? null : o.c * t.m] : []), ...(pct ? [tot && !r.k && num ? +(o.c / tot * 100).toFixed(2) : null] : []), typeof o.d === "number" ? o.d : null, ...(wk ? [typeof o.w === "number" ? o.w : null] : []), ...(t.plain ? [] : [r.b || (r.k && !r.a) ? "" : r.a ? "SMM 自动" : "持稳"]), r.s || ""]; })]};
+}
+// the row the whole table adds up to: 完全成本 / 总成本, or 制造成本 in a cell's structure table, which ends there
+const KEYSUB = /^硅片.*（元\/w）|，不含税）/;
+const keyRe = rows => rows.some(r => r.b && /(完全成本|总成本|^成本合计)/.test(r.n)) ? /(完全成本|总成本|^成本合计)/ : /^制造成本/;
+const isKeyRow = rows => { const k = keyRe(rows); return r => r.b && !KEYSUB.test(r.n) && k.test(r.n); };
 function breakHtml(b){
   const tabs = arr(b.tabs); if (!tabs.length) return "";
-  const id = reg({title: b.n, sheets: () => tabs.map(t => ({name: t.n.slice(0, 28), rows: [["分组", "项目", t.ph || "价格", t.qh || "单耗", ...(t.m ? ["单位"] : []), t.vh || "成本（" + (b.u || "") + "）", ...(t.m ? [t.mh] : []), b.dl || "较上期", t.sh || "来源"], ...t.rows.map(r => { const o = rowView(r);
-    return [r.g || "", r.n + (o.ed || o.ep ? "（已改）" : ""), o.p == null ? null : (isFinite(+o.p) ? +o.p : o.p), o.q == null ? null : o.q, ...(t.m ? [r.qu || ""] : []), o.c == null ? null : o.c, ...(t.m ? [r.k && !r.aid && !r.m || typeof o.c !== "number" ? null : o.c * t.m] : []), typeof o.d === "number" ? o.d : null, r.s || ""]; })], freeze: {r: 1, c: 2}}))});
+  const id = reg({title: b.n, sheets: () => tabs.map(t => breakSheet(b, t, tabs.length > 1 ? "细则 " + t.n : "成本细则"))});
   const tabBar = tabs.length > 1 ? '<div class="rz2003-tabs" role="tablist">' + tabs.map((t, k) => '<button type="button" role="tab" data-tab="' + id + ":" + k + '" aria-selected="' + (k === 0) + '">' + esc(t.n) + "</button>").join("") + "</div>" : "";
-  return '<section class="rz2003-block" data-ryantey2003="breakdown">' + (b.head ? blockHead(b.head, b.n.replace(/^成本拆分（|^结构表 · |^结构表（/, "").replace(/）$/, "") + (b.u ? " · " + b.u : ""), xlBtn(id)) : blockHead(b.n, b.u, xlBtn(id))) + tabBar +
-    tabs.map((t, k) => '<div class="rz2003-tw" data-pane="' + id + ":" + k + '"' + (k ? " hidden" : "") + ">" + breakTable(t, b.u, b.bars, b.dl) + "</div>").join("") + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+  // with a week's change in the data: a switch that leaves only the rows that moved (all rows while editing, they hold the inputs)
+  const wkT = b.wl && tabs.some(t => arr(t.rows).some(r => r.w != null)) && !(E.on && isOwner()), n = wkT ? arr(tabs[0].rows).filter(r => !r.b && !r.k && !still(r)).length : 0, only = wkT && n > 0 && UI.more.has(ONLY);
+  const acts = (wkT && n ? '<button type="button" class="rz2003-only" data-keep="' + ONLY + '" aria-pressed="' + only + '">' + ONLY + "（" + n + "）</button>" : "") + xlBtn(id);
+  return '<section class="rz2003-block" data-ryantey2003="breakdown">' + (b.head ? blockHead(b.head, b.n.replace(/^结构表 · /, "").replace(/^(?:成本拆分|结构表)（(.*)）$/, "$1") + (b.u ? " · " + b.u : ""), acts) : blockHead(b.n, b.u, acts)) + tabBar +
+    tabs.map((t, k) => '<div class="rz2003-tw' + (only ? " only" : "") + '" data-pane="' + id + ":" + k + '"' + (k ? " hidden" : "") + ">" + breakTable(t, b.u, b.bars, b.dl, b.wl) + "</div>").join("") + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
 // t.m (Wh in one set): a bill of materials, with a column per set; t.fold: groups folded to their subtotals until opened; t.pct or t.m: each row's share
-const FOLD = new Map();   // group → opened (true) or folded (false) by hand; untouched groups are open only while they hold a change
+// group → opened (true) or folded (false) by hand; untouched groups are open only while they hold a change. Only the opened ones are kept on the device
+const FOLD = new Map([...UI.groups].map(k => [k, true]));
+const foldSet = (k, open) => { FOLD.set(k, open); uiSet(UI.groups, k, open); };
 const plainNum = v => v.toLocaleString("en-US", {maximumFractionDigits: Math.abs(v) < 1 ? 4 : 2});
-function breakTable(t, u, bars, dl){
-  const rows = arr(t.rows), hasP = rows.some(r => r.p != null), hasQ = rows.some(r => r.q != null), hasD = rows.some(r => r.d != null), bom = !!t.m, pct = bom || !!t.pct;
+function breakTable(t, u, bars, dl, wl){
+  const rows = arr(t.rows), hasP = rows.some(r => r.p != null), hasQ = rows.some(r => r.q != null), hasD = rows.some(r => r.d != null), hasW = !!wl && rows.some(r => r.w != null), bom = !!t.m, pct = bom || !!t.pct;
   const top = Math.max(...rows.filter(r => !r.k && !r.b && typeof r.c === "number").map(r => Math.abs(r.c)), 0) || 1;
-  const isKey = r => r.b && !/^硅片.*（元\/w）|，不含税）/.test(r.n) && /(完全成本|总成本|^成本合计)/.test(r.n), tot = pct ? (rowView(rows.find(isKey) || {}).c || 0) : 0;
+  const KEY = keyRe(rows), isKey = isKeyRow(rows), tot = pct ? (rowView(rows.find(isKey) || {}).c || 0) : 0;
   const editing = E.on && isOwner(), fk = g => t.fold + ":" + g, gs = t.fold ? [...new Set(rows.filter(r => r.b && r.g && r.g !== "汇总").map(r => r.g))] : [];
   const open = new Set(gs.filter(g => editing || (FOLD.has(fk(g)) ? FOLD.get(fk(g)) : rows.some(r => r.g === g && eds(r).some(x => E.val[x.k] !== undefined)))));
-  let g = null, h = '<table class="rz2003-tbl' + (bom ? " bom" : "") + (pct ? " pct" : "") + '"><thead><tr><th>项目' + (gs.length && !editing ? '<button type="button" class="rz2003-foldall" data-foldall="' + esc(gs.map(fk).join("|")) + '">' + (open.size < gs.length ? "全部展开" : "全部收起") + "</button>" : "") + "</th>" + (hasP ? '<th class="num">' + esc(t.ph || "价格") + "</th>" : "") + (hasQ ? '<th class="num">' + esc(t.qh || "单耗") + "</th>" : "") + '<th class="num">' + esc(t.vh || "成本") + "</th>" + (bom ? '<th class="num">' + esc(t.mh) + "</th>" : "") + (hasD ? '<th class="num">' + esc(dl || "较上期") + "</th>" : "") + (bars ? '<th class="bar">' + (pct ? "占比" : "") + "</th>" : "") + "<th>" + esc(t.sh || "来源") + "</th></tr></thead><tbody>";
-  const cols = 3 + !!bars + hasP + hasQ + hasD + bom, hasPu = rows.some(r => r.pu), pu = r => hasPu ? '<span class="pu">' + esc(r.p == null ? "" : r.pu || "") + "</span>" : "";
+  let g = null, h = '<table class="rz2003-tbl' + (bom ? " bom" : "") + (pct ? " pct" : "") + '"><thead><tr><th>项目' + (gs.length && !editing ? '<button type="button" class="rz2003-foldall" data-foldall="' + esc(gs.map(fk).join("|")) + '">' + (open.size < gs.length ? "全部展开" : "全部收起") + "</button>" : "") + "</th>" + (hasP ? '<th class="num">' + esc(t.ph || "价格") + "</th>" : "") + (hasQ ? '<th class="num">' + esc(t.qh || "单耗") + "</th>" : "") + '<th class="num">' + esc(t.vh || "成本") + "</th>" + (bom ? '<th class="num">' + esc(t.mh) + "</th>" : "") + (hasD ? '<th class="num">' + esc(dl || "较上期") + "</th>" : "") + (hasW ? '<th class="num">' + esc(weekHead(wl)) + "</th>" : "") + (bars ? '<th class="bar">' + (pct ? "占比" : "") + "</th>" : "") + "<th>" + esc(t.sh || "来源") + "</th></tr></thead><tbody>";
+  const cols = 3 + !!bars + hasP + hasQ + hasD + hasW + bom, hasPu = rows.some(r => r.pu), pu = r => hasPu ? '<span class="pu">' + esc(r.p == null ? "" : r.pu || "") + "</span>" : "";
   const cf = v => bom && typeof v === "number" && v && Math.abs(v) < 1e-3 ? v.toFixed(5) : fmt(v, u), pf = v => bom ? plainNum(v) : fmt(v);
   const box = (x, v, lab, t) => '<input class="rz2003-ed" type="text" inputmode="decimal" data-ek="' + esc(x.k) + (t ? '" data-t="' + t : "") + '" data-v="' + esc(numStr(v)) + '" value="' + esc(numStr(v)) + '" aria-label="' + esc(lab) + '">';
   for (const r of rows) {
@@ -891,16 +977,17 @@ function breakTable(t, u, bars, dl){
     const mv = typeof o.d === "number" && Math.abs(o.d) > 5e-7 ? (o.d > 0 ? " up" : " dn") : "";
     const tag = (x, lab) => { const was = esc(numStr(x === r.ep ? x.x0 * (r.t || 1) : x.x0)); return '<span class="rz2003-chip edc" title="模型里原来是 ' + was + '">' + lab + "已改 · 原 " + was + "</span>" + (editing ? '<button type="button" class="rz2003-undo" data-undo="' + esc(x.k) + '" title="改回模型里的数">撤销</button>' : ""); };
     const edTag = (o.ep ? tag(r.ep, "单价") : "") + (o.ed ? tag(r.ed, r.ep ? "数量" : "") : "");
-    const sub = /^硅片.*（元\/w）|，不含税）/.test(r.n), key = !r.b || sub ? "" : /(完全成本|总成本|^成本合计)/.test(r.n) ? " key" : /现金成本/.test(r.n) ? " cash" : "";
+    const sub = KEYSUB.test(r.n), key = !r.b || sub ? "" : KEY.test(r.n) ? " key" : /现金成本/.test(r.n) ? " cash" : "";
     const share = tot && !r.k && typeof o.c === "number" ? o.c / tot * 100 : null, ed = o.ed || o.ep;
     const name = head ? '<button type="button" class="rz2003-foldbtn" data-foldg="' + esc(fk(g)) + '" aria-expanded="' + open.has(g) + '"' + (editing ? " disabled" : "") + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' + esc(r.n) + "<small>" + rows.filter(x => x.g === g && !x.b && !x.k).length + " 项</small></button>" : esc(r.n);
-    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : t.vh ? "m" : "") + gh + key + mv + (ed ? " ed" : "") + (inFold ? " sub" : "") + '"' + (inFold && !open.has(g) ? " hidden" : "") + "><td>" + name + edTag + "</td>" + (hasP ? '<td class="num' + (o.ep ? " qv" : "") + '">' + (canP ? box(r.ep, o.p, r.n + " 单价", r.t) : o.p == null ? "" : esc(isFinite(+o.p) ? pf(+o.p) : o.p)) + pu(r) + "</td>" : "") +
+    h += '<tr class="' + (r.b ? "b" : r.k ? "k" : t.vh ? "m" : "") + gh + key + mv + (ed ? " ed" : "") + (hasW && still(r) ? " still" : "") + (inFold ? " sub" : "") + '"' + (inFold && !open.has(g) ? " hidden" : "") + "><td>" + name + edTag + "</td>" + (hasP ? '<td class="num' + (o.ep ? " qv" : "") + '">' + (canP ? box(r.ep, o.p, r.n + " 单价", r.t) : o.p == null ? "" : esc(isFinite(+o.p) ? pf(+o.p) : o.p)) + pu(r) + "</td>" : "") +
       (hasQ ? '<td class="num' + (o.ed && r.ed.f === "q" ? " qv" : "") + '">' + (canQ ? box(r.ed, o.q, r.n + (bom ? " 数量" : " 单耗")) : o.q == null ? "" : pf(o.q)) + (r.qu ? '<span class="qu">' + esc(r.qu) + "</span>" : "") + "</td>" : "") +
       '<td class="num cv' + (o.ed && r.ed.f === "c" ? " qv" : o.mv ? " edm" : "") + '">' + (canC ? box(r.ed, o.c, r.n) : cf(o.c)) + "</td>" +
       (bom ? '<td class="num">' + (r.k && !r.aid && !r.m || typeof o.c !== "number" ? "" : Math.round(o.c * t.m).toLocaleString("en-US")) + "</td>" : "") +
       (hasD ? '<td class="num">' + (typeof o.d !== "number" ? "" : mv ? chg(o.d, u, o.c) : '<i class="nil">0</i>') + "</td>" : "") +
+      (hasW ? '<td class="num">' + (typeof o.w !== "number" ? "" : Math.abs(o.w) > MOVED ? chg(o.w, u, o.c) : '<i class="nil">0</i>') + "</td>" : "") +
       (bars ? '<td class="bar">' + (pct ? (share == null || key ? "" : "<em>" + share.toFixed(share < 9.95 ? 1 : 0) + '%</em><span class="' + (auto ? "a" : "") + '" style="width:' + Math.max(0, Math.min(100, share)).toFixed(1) + '%"></span>') : r.b || r.k || typeof o.c !== "number" ? "" : '<span class="' + (r.a ? "a" : "") + '" style="width:' + Math.min(100, Math.abs(o.c) / top * 100).toFixed(1) + '%"></span>') + "</td>" : "") +
-      "<td>" + chip + (r.s ? ' <span class="rz2003-note" style="margin:0">' + esc(r.s) + "</span>" : "") + "</td></tr>";
+      "<td>" + chip + (r.s ? ' <span class="rz2003-note" style="margin:0">' + (r.to ? esc(r.s).replace(/「[^」]+」/, m => '<a href="' + esc(r.to) + '">' + m + "</a>") : esc(r.s)) + "</span>" : "") + "</td></tr>";
     // Ryan: BC 银耗大概主栅 30%、副栅 70% — a reminder under the two silver rows while editing
     if (editing && r.ed && /^工作表6!/.test(r.ed.k) && /^副栅银/.test(r.n)) {
       const m = rows.find(x => x.ed && /^主栅银/.test(x.n) && x.ed.k.split("!")[1].replace(/\d+/, "") === r.ed.k.split("!")[1].replace(/\d+/, ""));
@@ -930,22 +1017,30 @@ function drawFall(i){
   if (b.total) { const y = 8 + steps.length * rowH; g += name(b.total.n, y, true) + '<rect x="' + x(0).toFixed(1) + '" y="' + (y + by) + '" width="' + (x(b.total.v) - x(0)).toFixed(1) + '" height="' + bh + '" fill="var(--ink-2)"/><text class="ax" x="' + (x(b.total.v) + 6).toFixed(1) + '" y="' + (y + ty) + '" style="font-weight:700;fill:var(--ink)">' + fmt(b.total.v, b.u) + "</text>"; }
   el.innerHTML = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(b.n) + '">' + g + "</svg>";
 }
+// 本周编辑栏用的价格, under the chart: which prices moved this week, the biggest first; the ones that did not are one click away
+const isWeekPrices = b => b.t === "table" && arr(b.chg).length && /^本周/.test(b.n || "");
+function weekPrices(b){
+  const c = b.chg[0], rel = r => typeof r[c] === "number" && Math.abs(r[c]) > MOVED ? Math.abs(r[c] / (r[c - 1] || 1)) : 0, rows = arr(b.rows).slice().sort((x, y) => rel(y) - rel(x)), n = rows.filter(rel).length, KEY = "本周没动的价格";
+  const all = UI.more.has(KEY), rest = rows.length - n;
+  return tableHtml({...b, n: n ? "本周动了 " + n + " 个价格" : "本周价格都没动", u: b.n.replace(/^本周编辑栏用的价格（?|）$/g, ""), sheet: b.n, rows, only: !all && n > 0,
+    foot: n && rest ? '<button type="button" class="rz2003-foldall" data-keep="' + KEY + '" aria-expanded="' + all + '">' + (all ? "收起没动的 " : "展开没动的 ") + rest + " 个价格</button>" : ""});
+}
 function tableHtml(b){
   const cols = arr(b.cols), rows = arr(b.rows), lk = b.link, cc = arr(b.chg);
-  const i = reg({title: b.n, sheets: [{name: b.n.slice(0, 28), rows: [cols, ...rows]}]});
+  const i = reg({title: b.sheet || b.n, sheets: [{name: (b.sheet || b.n).slice(0, 28), rows: [cols, ...rows]}]});
   const isNum = c => rows.length && rows.every(r => r[c] == null || typeof r[c] === "number");
   const nc = cols.map((_, c) => isNum(c));
   // one number of decimals down a column: none when every value is whole, one for a percentage, else what the largest value gets
   // (a column that mixes magnitudes, 0.4 元 beside 9,817 元, keeps each value's own)
   const dec = cols.map((h, c) => { if (!nc[c] || cc.includes(c)) return null; const vs = rows.map(r => r[c]).filter(v => typeof v === "number" && isFinite(v)), ab = vs.map(Math.abs).filter(Boolean); if (!vs.length) return null;
     if (/%/.test(h)) return 1; if (vs.every(Number.isInteger)) return 0; const hi = Math.max(...ab), lo = Math.min(...ab);
-    return hi / lo >= 1000 ? null : hi >= 1000 ? 0 : hi >= 100 ? 1 : hi >= 10 ? 2 : hi >= 1 ? 3 : hi >= 0.001 ? 4 : null; });
+    return hi / lo >= 1000 ? null : hi >= 1000 ? (lo >= 100 ? 0 : 1) : hi >= 100 ? 1 : hi >= 10 ? 2 : hi >= 1 ? 3 : hi >= 0.001 ? 4 : null; });
   const num = (v, c) => dec[c] == null ? fmt(v) : v.toLocaleString("en-US", {minimumFractionDigits: dec[c], maximumFractionDigits: dec[c]});
-  return '<section class="rz2003-block" data-ryantey2003="table">' + blockHead(b.n, "", xlBtn(i)) + '<div class="rz2003-tw' + (cols.length <= 3 ? " narrow" : "") + '"><table class="rz2003-tbl"><thead><tr>' + cols.map((c, k) => '<th class="' + (nc[k] ? "num" : "") + '">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+  return '<section class="rz2003-block" data-ryantey2003="table">' + blockHead(b.n, b.u || "", xlBtn(i)) + '<div class="rz2003-tw' + (cols.length <= 3 ? " narrow" : "") + (b.only ? " only" : "") + '"><table class="rz2003-tbl"><thead><tr>' + cols.map((c, k) => '<th class="' + (nc[k] ? "num" : "") + '">' + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
     rows.map(r => { const mv = cc.map(k => r[k]).find(v => typeof v === "number" && Math.abs(v) > 5e-7);
-      return '<tr class="' + (mv > 0 ? "up" : mv < 0 ? "dn" : "") + '">' + r.map((v, k) => '<td class="' + (nc[k] ? "num" : "") + '">' + (lk && k === lk.col && r[lk.code] ? '<a href="' + SITES.research + "#/f/c/" + encodeURIComponent(r[lk.code]) + '">' + esc(v) + "</a>" :
+      return '<tr class="' + (mv > 0 ? "up" : mv < 0 ? "dn" : cc.length ? "still" : "") + '">' + r.map((v, k) => '<td class="' + (nc[k] ? "num" : "") + '">' + (lk && k === lk.col && r[lk.code] ? '<a href="' + SITES.research + "#/f/c/" + encodeURIComponent(r[lk.code]) + '">' + esc(v) + "</a>" :
         cc.includes(k) && typeof v === "number" ? (Math.abs(v) > 5e-7 ? chg(v, "", r[k - 2]) : "0") : typeof v === "number" ? num(v, k) : esc(v)) + "</td>").join("") + "</tr>"; }).join("") +
-    "</tbody></table></div>" + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
+    "</tbody></table></div>" + (b.foot ? '<p class="rz2003-foot">' + b.foot + "</p>" : "") + (b.note ? '<p class="rz2003-note">' + esc(b.note) + "</p>" : "") + "</section>";
 }
 const BLOCKS = {kpi: kpiHtml, line: lineHtml, break: breakHtml, fall: fallHtml, table: tableHtml};
 const blocksHtml = bs => arr(bs).map(b => (BLOCKS[b.t] || (() => ""))(b)).join("");
@@ -963,60 +1058,104 @@ function crossLinks(seg){
 }
 function firstKpi(p){ const b = arr(p.blocks).find(b => b.t === "kpi"); return b && b.items[0]; }
 function srcChip(p){ return p.src === "模型" ? '<span class="rz2003-chip auto">成本模型</span>' : p.src === "SMM" ? '<span class="rz2003-chip src">SMM 成本数据</span>' : '<span class="rz2003-chip src">' + esc(p.src || "") + "</span>"; }
+// the chart line a key number belongs to: the same last day and the same name (or the number's name goes on: 直流侧总成本（设备材料）)
+function seriesOf(p, x){
+  const all = arr(p.blocks).filter(b => b.t === "line").flatMap(b => arr(b.s).map(s => ({f: b.f, n: s.n, p: s.p}))).filter(s => s.p.length && s.p[s.p.length - 1][0] === x.d);
+  return all.find(s => s.n === x.n) || all.find(s => String(x.n).startsWith(s.n)) || {f: "", p: []};
+}
+const DAYKEY = /^\d{4}-\d{2}-\d{2}$/;
+// how much a cost moved: against a week ago, a monthly figure against the month before (its date cell says 月度), else against the point it has (wl names it: 较 10-12); the week's estimate against last week's final figure
+function costMove(p, x, items){
+  const v = kpiView(x), move = (w, wd, wl) => ({w: +w.toPrecision(9), wd, wl});
+  if (x.live) { const f = items.find(y => y.n === String(x.n).replace(/（本周估算）$/, "（上周）")); return f ? move(v.v - f.v, f.d, "") : {}; }
+  const gap = d => (tOf(x.d) - tOf(d)) / 864e5, name = d => DAYKEY.test(d) ? "较 " + md(d) : /^\d{4}-\d{2}$/.test(d) ? gap(d) < 40 ? "" : "较 " + +d.slice(5) + " 月" : "较 " + d;
+  if (DAYKEY.test(x.d) && !(x.c5d && gap(x.c5d) >= 5 && gap(x.c5d) <= 10)) {
+    const q = seriesOf(p, x).p.filter(([d, y]) => typeof y === "number" && gap(d) >= 7).pop();
+    if (q && gap(q[0]) <= 10) return move(v.v - q[1], q[0], "");
+  }
+  if (v.c5 == null || !x.c5d) return {};
+  return move(v.c5, x.c5d, DAYKEY.test(x.d) && gap(x.c5d) >= 5 && gap(x.c5d) <= 10 ? "" : name(x.c5d));
+}
+// the date cell of the sheet: today's rows print the day; older or slower ones carry a tag (周度 12-18, 月度 11 月)
+function dateCell(o){
+  const d = String(o.d || ""), now = String(S.doc.updated || ""), yr = d.slice(0, 4) === now.slice(0, 4) ? "" : d.slice(0, 4) + " 年 ";
+  if (!d || d === now) return esc(md(d));
+  const m = d.match(/^\d{4}-(\d{2})$/), t = m ? yr + +m[1] + " 月" : DAYKEY.test(d) ? (yr ? d : md(d)) : d, f = m ? /^\d{4}-\d{2}$/.test(o.wd || "") && tOf(d) - tOf(o.wd) > 80 * 864e5 ? "季度 " : "月度 " : {"周": "周度 ", "季": "季度 ", "年": "年度 "}[o.f] || "";
+  return '<span class="rz2003-chip fix" title="最近一期：' + esc(d) + '">' + f + esc(t) + "</span>";
+}
+// a price from an earlier month (or an earlier day) than the cost beside it says so
+const olderPrice = o => { const c = String(o.d || ""), q = String(o.pd || ""), n = Math.min(c.length, q.length); return q && c && q.slice(0, n) < c.slice(0, n) ? /^\d{4}-\d{2}$/.test(q) ? +q.slice(5) + " 月" : md(q) : ""; };
 // one line of the cost sheet: the product's cost, cash cost, SMM price and profit, all from its own blocks
+// the last full (or 制造) cost row of a structure table: the key number of a product that has no number cards
+const structRow = bs => bs.filter(b => b.t === "break").flatMap(b => arr(b.tabs)[0] ? arr(b.tabs)[0].rows : []).filter(r => r.b && /完全成本|制造成本/.test(r.n)).pop();
+const BUYS = [["组件", "电池片"], ["电池片", "硅片"], ["硅片", "硅料"]];   // what each stage of the daily model buys at SMM's price
 function sheetRow(p){
   const ks = arr(p.blocks).filter(b => b.t === "kpi"), day = ks.find(b => /^日度模型/.test(b.n || "")), it = arr((day || ks[0] || {}).items), n = x => String(x.n), o = {u: p.unit || ""};
-  const take = (k, x) => { if (x) { o[k] = kpiView(x).v; o.u = x.u || o.u; if (k === "c") o.d = x.d; } };
+  const take = (k, x) => { if (x) { o[k] = kpiView(x).v; o.u = x.u || o.u; if (k === "c") o.d = x.d; if (k === "p") o.pd = x.d; } };
   if (!it.length) {   // BC, HJT cells: only a structure table
-    const rows = arr(p.blocks).filter(b => b.t === "break").flatMap(b => arr(b.tabs)[0] ? arr(b.tabs)[0].rows : []), r = rows.filter(r => r.b && /完全成本|制造成本/.test(r.n)).pop();
+    const r = structRow(arr(p.blocks));
     if (!r) return null;
-    o.c = rowView(r).c; o.u = "元/W"; o.d = S.doc.updated; o.t = r.n.replace(/（.*$/, ""); return o;
+    o.c = rowView(r).c; o.u = "元/W"; o.d = S.doc.updated; o.t = r.n.replace(/（.*$/, "") + " · 本周价格"; return o;
   }
   const pf = it.findIndex(x => /^利润（|^利润$|^价格 −/.test(n(x))), price = it.find(x => /^SMM (价格|售价)/.test(n(x))) || (pf > 1 && !day ? it[pf - 1] : /价格指数/.test(n(it[0])) ? it[0] : null);
   const cost = it.find(x => x.live) || (it[0] !== price ? it[0] : null);
   take("p", price); if (pf >= 0 && !it[pf].np) take("m", it[pf]);   /* np: a gap that is not a profit yet */ take("c", cost);
-  if (!cost) { o.d = price.d; return o; }
+  if (!cost) { o.d = price.d; o.f = seriesOf(p, price).f; return o; }
+  Object.assign(o, costMove(p, cost, it)); o.f = cost.live ? "" : seriesOf(p, cost).f;
   const cash = it.find(x => n(x) === "现金成本"); if (cash) o.h = kpiView(cash).v; else if (cost.cash != null) o.h = kpiView(cost).cash;
   if (!/^(总成本|完全成本)$/.test(n(cost))) o.t = n(cost).replace(/（本周估算）/, " · 本周估算").replace(/（上周）/, " · 上周");
   const g = cost.smm || (it.find(x => n(x) === n(cost).replace(/（本周估算）$/, "（上周）")) || {}).smm; if (g) { o.g = g.v; o.gd = g.d; }
+  if (!o.t) o.t = day ? BUYS.reduce((t, [k, n]) => t || (String(p.n).includes(k) ? "日度 · 外购" + n : ""), "") || "日度模型" : p.src === "SMM" ? "SMM 成本模型" : arr(p.blocks).some(b => arr(b.tabs).some(t => t.m)) ? "按物料清单" : "按材料单耗";
+  if (day) { const w = ks.filter(b => b !== day).flatMap(b => arr(b.items)).find(x => x.live && /^产量加权/.test(n(x))); if (w) o.k = kpiView(w).v;
+    const pc = ks.filter(b => b !== day).flatMap(b => arr(b.items)).find(x => n(x) === "完全成本" && x.u === "元/片"); if (pc) o.e = kpiView(pc).v; }   // the basis BC and HJT are on
   if (typeof o.m === "number" && o.c > 0 && cost.u !== "%") o.r = o.m / o.c * 100;
   return o;
 }
-const XLHEAD = ["产业链", "环节", "产品", "口径", "成本", "现金成本", "SMM 发布的成本", "SMM 价格", "利润", "利润率 %（利润 ÷ 成本）", "单位", "日期"];
-function sheetSeg(s, xl, head){
+const XLHEAD = ["产业链", "环节", "产品", "口径", "成本", "周度产量加权成本（本周估算）", "每片成本（元/片，不含税）", "较一周前", "和哪一期比", "现金成本", "SMM 发布的成本", "SMM 价格", "价格日期", "利润", "利润率 %（利润 ÷ 成本）", "单位", "日期"];
+// one row prints one number of decimals, its cost's; none from 1,000 up
+const refOf = o => { const r = typeof o.c === "number" ? o.c : o.p; return Math.abs(r) >= 1000 ? Math.round(r) : r; };
+const SHEET_COLS = ["w", "h", "g", "p", "m", "r"];   // columns a segment page leaves out when none of its products has them
+function sheetSeg(s, xl, head, skip = new Set()){
   const fin = s.products.find(p => p.k === "fin"), fb = fin && arr(fin.blocks).find(b => b.t === "kpi"), fk = fb && arr(fb.items).slice(-1)[0], rest = [];
   let rows = "";
   for (const p of s.products) {
     if (p === fin) continue;
     const o = sheetRow(withVat(p)), href = "#/p/" + esc(s.k) + "/" + esc(p.k);
     if (!o) { rest.push('<a href="' + href + '" data-prod="' + esc(p.k) + '">' + esc(p.n) + "</a>"); continue; }
-    xl.push([chainName(s.chain), s.n, p.n, o.t || "", o.c, o.h, o.g, o.p, o.m, o.r, o.u, o.d || ""].map(v => v === undefined ? null : v));
-    const num = v => '<td class="num">' + (typeof v === "number" ? fmt(v, o.u) : '<i class="nil">—</i>') + "</td>", w = typeof o.r === "number" ? Math.min(50, Math.abs(o.r) / 40 * 50) : 0;
-    rows += '<tr data-prod="' + esc(p.k) + '"><td><a href="' + href + '">' + esc(p.n) + "</a>" + (o.t ? "<small>" + esc(o.t) + "</small>" : "") + '</td><td class="num c">' + (typeof o.c === "number" ? fmt(o.c, o.u) : '<i class="nil">—</i>') + "</td>" + num(o.h) + (typeof o.g === "number" ? '<td class="num" title="SMM ' + esc(o.gd) + ' 发布">' + fmt(o.g, o.u) + "</td>" : num()) + num(o.p) + num(o.m) +
-      '<td class="mg">' + (typeof o.r === "number" ? '<span class="tr"><i class="' + (o.r < 0 ? "neg" : "pos") + '" style="width:' + w.toFixed(1) + '%"></i></span><em>' + (o.r > 0 ? "+" : "") + o.r.toFixed(1) + "%</em>" : "") + '</td><td class="u">' + esc(o.u) + '</td><td class="u">' + esc(o.d || "") + "</td></tr>";
+    xl.push([chainName(s.chain), s.n, p.n, o.t || "", o.c, o.k, o.e, o.w, o.wd || "", o.h, o.g, o.p, o.pd || "", o.m, o.r, o.u, o.d || ""].map(v => v === undefined ? null : v));
+    const ref = refOf(o), as = v => fmtAs(v, ref, o.u), nil = '<i class="nil">—</i>', w = typeof o.r === "number" ? Math.min(50, Math.abs(o.r) / 40 * 50) : 0;
+    const cell = (k, tip, show) => skip.has(k) ? "" : '<td class="num' + (k === "w" ? " wk" : "") + '"' + (tip ? ' title="' + esc(tip) + '"' : "") + ">" + (typeof o[k] === "number" ? (show || as)(o[k]) : nil) + "</td>";
+    rows += '<tr data-prod="' + esc(p.k) + '"><td><a href="' + href + '">' + esc(p.n) + "</a>" + (o.t ? "<small>" + esc(o.t) + "</small>" : "") + '</td><td class="num c">' + (typeof o.c === "number" ? as(o.c) : nil) + (typeof o.k === "number" ? '<small class="under" title="周度成本指数的产量加权，本周估算：和 BC、HJT 组件同一个口径">周度 ' + as(o.k) + "</small>" : "") + (typeof o.e === "number" ? '<small class="under" title="硅片表的完全成本，不含税">' + fmt(o.e) + " 元/片</small>" : "") + "</td>" +
+      cell("w", o.wd ? "和 " + o.wd + " 比" : "", v => flat(v, o.u, ref) + (o.wl ? '<small class="under">' + esc(o.wl) + "</small>" : "")) + cell("h") + cell("g", o.gd ? "SMM " + o.gd + " 发布" : "") +
+      cell("p", "", v => as(v) + (olderPrice(o) ? '<small class="under">' + olderPrice(o) + "</small>" : "")) + cell("m") +
+      (skip.has("r") ? "" : '<td class="mg">' + (typeof o.r === "number" ? '<span class="tr"><i class="' + (o.r < 0 ? "neg" : "pos") + '" style="width:' + w.toFixed(1) + '%"></i></span><em>' + (o.r > 0 ? "+" : "") + o.r.toFixed(1) + "%</em>" : "") + "</td>") + '<td class="u">' + esc(o.u) + '</td><td class="u">' + dateCell(o) + "</td></tr>";
   }
   if (fk) rest.push('<a href="#/p/' + esc(s.k) + '/fin" data-prod="fin">上市公司毛利率 ' + fmt(fk.v, "%") + "%（" + esc(fk.d) + "）</a>");
-  return '<tbody data-seg="' + esc(s.k) + '" class="' + s.chain + '"><tr class="sg"><th colspan="9" scope="rowgroup">' + (head ? '<a href="#/p/' + esc(s.k) + '">' + esc(s.n) + "</a><span>" + chainName(s.chain) + "</span>" : "") + (s.products.some(p => p.vat) ? taxSwitch(true) : "") + (rest.length ? '<span class="more">' + rest.join("") + "</span>" : "") + "</th></tr>" + rows + "</tbody>";
+  return '<tbody data-seg="' + esc(s.k) + '" class="' + s.chain + '"><tr class="sg"><th colspan="' + (10 - skip.size) + '" scope="rowgroup">' + (head ? '<a href="#/p/' + esc(s.k) + '">' + esc(s.n) + "</a><span>" + chainName(s.chain) + "</span>" : "") + (s.products.some(p => p.vat) ? taxSwitch(true) : "") + (rest.length ? '<span class="more">' + rest.join("") + "</span>" : "") + "</th></tr>" + rows + "</tbody>";
 }
-const sheetTable = body => '<div class="rz2003-tw"><table class="rz2003-tbl rz2003-sheet" data-ryantey2003="cost-sheet"><thead><tr><th>产品</th><th class="num">成本</th><th class="num">现金成本</th><th class="num">SMM 发布的成本</th><th class="num">SMM 价格</th><th class="num">利润</th><th class="mg">利润率（利润 ÷ 成本）</th><th>单位</th><th>日期</th></tr></thead>' + body + "</table></div>";
+const sheetHead = (k, skip, html, cls) => skip.has(k) ? "" : '<th class="' + (cls || "num") + '">' + html + "</th>";
+const sheetTable = (body, skip = new Set()) => '<div class="rz2003-tw"><table class="rz2003-tbl rz2003-sheet" data-ryantey2003="cost-sheet"><thead><tr><th>产品</th><th class="num">成本</th>' + sheetHead("w", skip, "较一周前") + sheetHead("h", skip, "现金成本") + sheetHead("g", skip, "SMM 发布<br>的成本") + sheetHead("p", skip, "SMM 价格") + sheetHead("m", skip, "利润") + sheetHead("r", skip, "利润率<br>利润 ÷ 成本", "mg") + '<th>单位</th><th>日期</th></tr></thead>' + body + "</table></div>";
 function home(){
   const d = S.doc, inp = arr(d.inputs), held = inp.filter(isHeld).length, xl = [XLHEAD];
   const body = ["pv", "ess"].map(ch => d.segments.filter(s => s.chain === ch).map(s => sheetSeg(s, xl, true)).join("")).join("");
   const i = reg({title: "成本总表", sheets: [{name: "成本总表", rows: xl, freeze: {r: 1, c: 3}}]});
   return '<div class="rz2003-head"><h1>成本总表</h1><p>各环节每个产品的成本、现金成本、SMM 价格和利润，按 SMM 价格每个工作日重算。点产品看走势和成本细则。</p>' +
     '<div class="meta">模型价格更新到 ' + esc(d.updated) + " · " + inp.length + " 个 SMM 价格自动更新" + (held ? "，其中 " + held + " 个 SMM 当天未出价、沿用上一天" : "") + ' · <a href="#/i">看模型用的价格 →</a> · <button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button></div></div>' + RZFIND.trailHtml(8) +
-    sheetTable(body) + '<p class="rz2003-note">硅片、电池片、组件是日度模型的数（上一环节按 SMM 价买进）；写着「本周估算」的是周度结构表。硅片、电池片、组件的「成本」是我们的模型，「SMM 发布的成本」是 SMM 自己最近一期的数，放在旁边对照；储能系统和大电芯按物料清单和材料单耗算；其他产品的成本就是 SMM 的数。储能电芯和储能系统可以切换含税 / 不含税，成本和价格都折成同一个口径再比（SMM 的电芯理论成本不含税，选含税时 × 1.13）。现金成本 = 成本 − 折旧 − 三费；储能系统减的是制造费用 / 折旧和质保准备。</p>';
+    sheetTable(body) + '<p class="rz2003-note">「较一周前」是成本的涨跌：「本周估算」和上周定稿比，月度的数和上月比。产品名后面写着口径：「日度」是上一环节按 SMM 价外购；「产量加权 · 本周估算」是周度结构表，几种一体化程度按产量加权。两种口径不能直接比，TOPCon 183、210 组件成本下面的「周度」和 BC、HJT 组件是同一个口径。硅片、电池片、组件的「成本」是我们的模型，「SMM 发布的成本」是 SMM 自己最近一期的数，放在旁边对照；储能系统和大电芯按物料清单和材料单耗算；其他产品的成本就是 SMM 的数。储能电芯和储能系统可以切换含税 / 不含税，成本和价格都折成同一个口径再比（SMM 的电芯理论成本不含税，选含税时 × 1.13）。现金成本 = 成本 − 折旧 − 三费；储能系统减的是制造费用 / 折旧和质保准备。</p>';
 }
 function segPage(seg, iso){
   let h = '<div class="rz2003-head"><h1>' + esc(seg.n) + "</h1><p>" + seg.products.length + " 个产品，点进去看走势和成本细则。</p>" + crossLinks(seg) + "</div>";
   if (iso) h += '<p class="rz2003-note">到某个国家的到岸成本（' + esc(iso) + "）还在做：先看这里的中国成本，再到贸易库看该国进口单价：" +
     '<a href="' + SITES.trade + "#/p/" + encodeURIComponent(seg.k) + "/" + encodeURIComponent(iso) + '">贸易库 · ' + esc(seg.n) + " × " + esc(iso) + " →</a></p>";
-  const xl = [XLHEAD], body = sheetSeg(seg, xl, false), i = reg({title: seg.n + " 成本", sheets: [{name: seg.n, rows: xl, freeze: {r: 1, c: 3}}]});
-  h += sheetTable(body) + '<p class="rz2003-note"><button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button></p>';
+  const lines = seg.products.filter(p => p.k !== "fin").map(p => sheetRow(withVat(p))).filter(Boolean), skip = new Set(lines.length ? SHEET_COLS.filter(k => !lines.some(o => typeof o[k] === "number")) : []);
+  const both = lines.some(o => typeof o.k === "number");
+  const xl = [XLHEAD], body = sheetSeg(seg, xl, false, skip), i = reg({title: seg.n + " 成本", sheets: [{name: seg.n, rows: xl, freeze: {r: 1, c: 3}}]});
+  h += sheetTable(body, skip) + (both ? '<p class="rz2003-note">「日度」的成本是上一环节按 SMM 价外购；「产量加权 · 本周估算」按几种一体化程度的产量加权。和 BC、HJT 比，看成本下面「周度」那个数。</p>' : "") + '<p class="rz2003-note"><button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel</button></p>';
   return h;
 }
 // a product's blocks as one or two views, each read the same way: key numbers → one chart → cost details → the rest folded away
-const VIEW = {}, CTAB = {};
+const VIEW = {};   // product → a view opened for him (改单耗 goes to the table with the inputs); the kind he picks himself is UI.view
+const viewOf = (p, vs) => [VIEW[p.k], UI.view].find(k => vs.some(v => v.k === k)) || vs[0].k;
 function views(p){
   const bs = arr(p.blocks), i = bs.findIndex(b => b.t === "kpi" && /^日度模型/.test(b.n || ""));
   if (i < 0) return [{k: "all", bs}];
@@ -1027,41 +1166,85 @@ function views(p){
   o.bs = rest;
   return o.k === "sheet" ? [o, day] : [day, o];
 }
+// our model and SMM's own figure run on top of each other: one more chart, their difference around a zero line (one line per compared pair)
+const isPair = b => b.t === "line" && arr(b.s).length === 2 && b.s[0].n === "我们的模型" && b.s[1].n === "SMM 发布";
+function gapChart(ln){
+  const ps = ln.filter(isPair), s = ps.map(b => { const g = new Map(b.s[1].p); return {n: ps.length > 1 ? shortT(b.n) : "模型 − SMM", p: b.s[0].p.filter(([d, v]) => typeof v === "number" && typeof g.get(d) === "number").map(([d, v]) => [d, +(v - g.get(d)).toPrecision(6)])}; }).filter(x => x.p.length > 1);
+  return s.length ? [{t: "line", n: "模型 − SMM 的差", u: ps[0].u, f: ps[0].f, s, zero: 1, note: "同一" + (ps[0].f === "周" ? "周" : "天") + "我们的模型减 SMM 发布的数：在零线上面是模型高，下面是模型低。"}] : [];
+}
 const shortT = n => String(n).replace(/^[^：（]*：/, "").replace(/（[^）]*）/g, "");
 function viewHtml(p, v){
-  const of = t => v.bs.filter(b => b.t === t), kp = of("kpi"), ln = of("line"), br = of("break"), more = v.bs.filter(b => b.t === "table" || b.t === "fall"), id = p.k + ":" + v.k, on = Math.min(CTAB[id] || 0, ln.length - 1);
-  let h = kp.map(b => kpiHtml({...b, n: ""})).join("");
+  const of = t => v.bs.filter(b => b.t === t), kp = of("kpi"), ln = of("line").concat(gapChart(of("line"))), br = of("break"), wp = v.bs.filter(isWeekPrices), more = v.bs.filter(b => (b.t === "table" || b.t === "fall") && !wp.includes(b)), id = v.k, on = Math.max(0, ln.findIndex(b => shortT(b.n) === UI.tab[id]));
+  const sr = kp.length ? null : structRow(v.bs);   // only a structure table: its last key row is the card
+  if (sr) kp.push({items: [{n: String(sr.n).replace(/（.*$/, ""), v: sr.c, u: "元/W", d: S.doc.updated, id: sr.id, chip: "本周价格"}]});
+  // the wafer sheet is per piece, the cost sheet he comes from per watt: the main card carries both
+  const dk = v.k === "sheet" && arr(p.blocks).find(b => b.t === "kpi" && /^日度模型/.test(b.n || "")), perW = dk && arr(dk.items).find(x => x.n === "总成本");
+  let h = kp.map((b, i) => kpiHtml({...b, n: "", ...(perW && !i ? {perW} : {})})).join("");
   if (ln.length) h += '<div class="rz2003-cpanel' + (ln.length > 1 ? " multi" : "") + '" data-ryantey2003="chart-panel">' + (ln.length > 1 ? '<div class="rz2003-ctabs" role="tablist" aria-label="走势图">' + ln.map((b, k) => '<button type="button" role="tab" data-ctab="' + esc(id) + ":" + k + '" aria-selected="' + (k === on) + '">' + esc(shortT(b.n)) + "</button>").join("") + "</div>" : "") +
     ln.map((b, k) => '<div data-cpane="' + esc(id) + ":" + k + '"' + (k === on ? "" : " hidden") + ">" + lineHtml({...b, n: shortT(b.n)}) + "</div>").join("") + "</div>";
-  h += br.map(b => breakHtml({...b, head: "成本细则"})).join("");
-  h += br.length ? more.map(b => '<details class="rz2003-more"><summary>' + esc(b.n) + "</summary>" + BLOCKS[b.t](b) + "</details>").join("") : blocksHtml(more);
+  h += wp.map(weekPrices).join("") + br.map(b => breakHtml({...b, head: "成本细则"})).join("");
+  h += br.length ? more.map(b => '<details class="rz2003-more" data-more="' + esc(shortT(b.n)) + '"' + (UI.more.has(shortT(b.n)) ? " open" : "") + '><summary>' + esc(b.n) + "</summary>" + BLOCKS[b.t](b) + "</details>").join("") : blocksHtml(more);
   return h;
 }
 function prodPage(seg, p){
   const all = reg({title: seg.n + " · " + p.n + taxWord(p), sheets: () => REG.filter(o => o && o.sheets && o !== REG[all]).flatMap(o => typeof o.sheets === "function" ? o.sheets() : o.sheets)});
-  const links = crossLinks(seg).replace(/^<div class="rz2003-links">|<\/div>$/g, "") + (p.tree ? '<a data-lib="research" href="' + SITES.research + esc(p.tree) + '" data-ryantey2003="cost-tree">在知识库改价格做联动测算 →</a>' : "");
+  const links = crossLinks(seg).replace(/^<div class="rz2003-links">|<\/div>$/g, "") + (p.tree ? '<a data-lib="research" href="' + SITES.research + esc(taxOn && p.treeT || p.tree) + '" data-ryantey2003="cost-tree">在知识库改价格做联动测算 →</a>' : "");
   const body = prodBody(p); if (p.vat) REG.forEach((o, k) => { if (k !== all) o.title += taxWord(p); });   // the file names say which basis
-  return '<div class="rz2003-head"><div class="top"><h1>' + esc(p.n) + '</h1><button class="rz2003-xl" type="button" data-xl="' + all + '">整页导出 Excel</button></div>' + (links ? '<div class="rz2003-links">' + links + "</div>" : "") + edBar(p) + "</div>" + body;
+  return '<div class="rz2003-head"><div class="top"><h1>' + esc(p.n) + '</h1><button class="rz2003-xl" type="button" data-xl="' + all + '">整页导出 Excel</button></div>' + (links ? '<div class="rz2003-links">' + links + "</div>" : "") + "</div>" + edBar(p) + body;
 }
 function prodBody(p0){
   const p = withVat(p0);
-  const vs = views(p), cur = vs.some(v => v.k === VIEW[p.k]) ? VIEW[p.k] : vs[0].k;
+  const vs = views(p), cur = viewOf(p, vs);
   return (p.vat ? taxSwitch() : "") + (vs.length > 1 ? '<div class="rz2003-views" role="tablist" aria-label="口径" data-ryantey2003="views">' + vs.map(v => '<button type="button" role="tab" data-view="' + esc(p.k) + ":" + v.k + '" aria-selected="' + (v.k === cur) + '">' + esc(v.n) + "<small>" + esc(v.s) + "</small></button>").join("") + "</div>" : "") +
-    vs.map(v => '<div data-vpane="' + v.k + '"' + (v.k === cur ? "" : " hidden") + ">" + viewHtml(p, v) + "</div>").join("");
+    vs.map(v => { SHEET_PRE = vs.length > 1 ? VIEW_PRE[v.k] || "" : ""; try { return '<div data-vpane="' + v.k + '"' + (v.k === cur ? "" : " hidden") + ">" + viewHtml(p, v) + "</div>"; } finally { SHEET_PRE = ""; } }).join("");
+}
+// SMM quotes this price about once a week: the last few points are five days or more apart
+const isWeekly = x => { const g = arr(x.p).slice(-5).map(q => tOf(q[0])), d = g.slice(1).map((t, k) => (t - g[k]) / 864e5); return d.length > 1 && d.every(v => v >= 5); };
+// the items of the cost tables SMM has no price for (chip 持稳): one line per item and segment, its values, and the products that use it
+function manualItems(){
+  const out = new Map();
+  for (const s of S.doc.segments) for (const p of s.products) for (const b of arr(p.blocks)) if (b.t === "break") for (const t of arr(b.tabs)) if (!t.plain) for (const r of arr(t.rows)) {
+    if (r.a || r.b || r.k || typeof r.c !== "number" || (!r.c && r.p == null)) continue;
+    const o = rowView(r), un = String(r.n).match(/（(元\/[^）]+)）$/), n = String(r.n).replace(/（元\/[^）]+）$/, ""), price = o.p != null, u = price ? r.pu || (t.m ? "元" : "") : un ? un[1] : b.u || "";
+    const k = [s.k, n, price, u].join("|"), v = price ? (isFinite(+o.p) ? plainNum(+o.p) : String(o.p)) : fmt(o.c, u);
+    if (!out.has(k)) out.set(k, {s, n, price, u, v: new Set(), ps: new Map()});
+    const e = out.get(k); e.v.add(v); e.ps.set(p.k, p.n);
+  }
+  return [...out.values()];
 }
 function inputsPage(){
-  const inp = arr(S.doc.inputs);
+  const inp = arr(S.doc.inputs), man = manualItems(), held = inp.filter(isHeld), wk = inp.filter(x => !isHeld(x) && isWeekly(x)), wd = wk.map(x => x.last && x.last.d).filter(Boolean).sort().pop();
   const i = reg({title: "模型用的 SMM 价格", sheets: () => [{name: "最新", rows: [["价格", "SMM 编码", "单位", "最新值", "日期", "SMM 最近出价日"], ...inp.map(x => [x.n, x.code, x.u, x.last && x.last.v, x.last && x.last.d, x.smm || ""])]},
-    seriesSheet({n: "历史（一价一列）", s: inp.map(x => ({n: x.n, p: x.p}))})]});
-  return '<div class="rz2003-head"><h1>模型用的 SMM 价格</h1><p>成本模型用的 ' + inp.length + " 个价格，每个工作日从 SMM 自动取，SMM 每周报一次价的每周变。某天 SMM 没有出价的，沿用上一天的价格（持稳）。点一行看走势。</p>" +
+    seriesSheet({n: "历史（一价一列）", s: inp.map(x => ({n: x.n, p: x.p}))}),
+    {name: "手填持稳的项", rows: [["环节", "项目", "单价 / 成本", "数值", "单位", "用在哪些产品"], ...man.map(e => [e.s.n, e.n, e.price ? "单价" : "成本", [...e.v].join(" / "), e.u, [...e.ps.values()].join("、")])]}]});
+  return '<div class="rz2003-head"><h1>模型用的 SMM 价格</h1><p data-ryantey2003="inputs-answer"><b>' + esc(md(S.doc.updated)) + (held.length ? "：" + inp.length + " 个价格里 " + (inp.length - held.length) + " 个取到了 SMM 的数，" + held.length + " 个沿用上一天（排在最前面）。" : "：" + inp.length + " 个价格都取到了 SMM 的数，0 个沿用上一天。") + "</b>" +
+    (wk.length ? wk.length + " 个是周度价（最新 " + esc(md(wd)) + "）。" : "") + "每个工作日从 SMM 自动取，某天 SMM 没有出价的沿用上一天（持稳）。点一行看走势。</p>" +
     '<div class="meta"><button class="rz2003-xl" type="button" data-xl="' + i + '">导出 Excel（最新 + 历史）</button></div></div>' +
     '<div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr><th>价格</th><th>SMM 编码</th><th>单位</th><th class="num">最新</th><th class="num">较上一期</th><th class="num">较一周前</th><th>日期</th><th>状态</th></tr></thead><tbody>' +
-    inp.map((x, k) => { const p = arr(x.p), v = p.length ? p[p.length - 1][1] : null, d1 = p.length > 1 ? v - p[p.length - 2][1] : null, 
+    inp.map((x, k) => [x, k]).sort((a, b) => isHeld(b[0]) - isHeld(a[0])).map(([x, k]) => { const p = arr(x.p), v = p.length ? p[p.length - 1][1] : null, d1 = p.length > 1 ? v - p[p.length - 2][1] : null, 
         wk = p.length ? tOf(p[p.length - 1][0]) - 7 * 864e5 : 0, w = p.filter(q => tOf(q[0]) <= wk).pop(), d5 = w ? v - w[1] : null;   // by date: some prices are weekly
       const cell = d => d == null ? "" : Math.abs(d) > 1e-9 ? chg(d, x.u, v) : "0", mv = d1 && Math.abs(d1) > 1e-9 ? (d1 > 0 ? " up" : " dn") : "";
       return '<tr class="rz2003-input-row' + mv + '" data-input="' + k + '"><td>' + esc(x.n) + "</td><td>" + esc(x.code) + "</td><td>" + esc(x.u) + '</td><td class="num cv">' + fmt(x.last && x.last.v) + '</td><td class="num">' + cell(d1) + '</td><td class="num">' + cell(d5) + "</td><td>" + esc(x.last && x.last.d) + "</td><td>" +
-      (isHeld(x) ? '<span class="rz2003-chip fix">持稳' + (x.smm ? "（SMM 最近 " + esc(x.smm) + "）" : "") + "</span>" : '<span class="rz2003-chip auto">SMM 自动</span>') + "</td></tr>"; }).join("") + "</tbody></table></div>" +
-    '<div id="inputChart" style="margin-top:1.6rem"></div>';
+      (isHeld(x) ? '<span class="rz2003-chip fix">持稳' + (x.smm ? "（SMM 最近 " + esc(x.smm) + "）" : "") + "</span>" : '<span class="rz2003-chip auto">SMM 自动' + (isWeekly(x) ? " · 周度" : "") + "</span>") + "</td></tr>"; }).join("") + "</tbody></table></div>" + manualHtml(man);
+}
+function manualHtml(man){
+  if (!man.length) return "";
+  let g = null, h = "";
+  for (const e of man) {
+    if (e.s.k !== g) { g = e.s.k; h += '<tr class="g"><td colspan="5">' + esc(e.s.n) + "</td></tr>"; }
+    h += "<tr><td>" + esc(e.n) + "</td><td>" + (e.price ? "单价" : "成本") + '</td><td class="num">' + [...e.v].map(esc).join(" / ") + "</td><td>" + esc(e.u) + '</td><td class="use">' + [...e.ps].map(([k, n]) => '<a href="#/p/' + esc(e.s.k) + "/" + esc(k) + '">' + esc(n) + "</a>").join("") + "</td></tr>";
+  }
+  const key = "手填持稳的项";
+  return '<details class="rz2003-more rz2003-manual" data-more="' + key + '"' + (UI.more.has(key) ? " open" : "") + "><summary>SMM 没有价格、手填持稳的项（" + man.length + ' 项）</summary><div class="rz2003-tw"><table class="rz2003-tbl"><thead><tr><th>项目</th><th>单价 / 成本</th><th class="num">数值</th><th>单位</th><th>用在哪些产品</th></tr></thead><tbody>' + h +
+    '</tbody></table></div><p class="rz2003-note">同一项在几个产品里数不一样的，用 / 隔开。点产品名看它的成本细则。</p></details>';
+}
+// a price's chart opens right under its row; a second click closes it
+function inputChart(row){
+  const old = $("inputChart"), was = old && old.closest("tr"), same = was && was.previousElementSibling === row, tw = row.closest(".rz2003-tw");
+  if (was) { was.previousElementSibling.classList.remove("on"); was.remove(); } if (same) return;
+  const x = S.doc.inputs[+row.dataset.input], tr = document.createElement("tr"); tr.className = "rz2003-inchart";
+  tr.innerHTML = '<td colspan="' + row.cells.length + '"><div id="inputChart"' + (tw.classList.contains("fit") ? "" : ' style="width:' + tw.clientWidth + 'px"') + ">" + lineHtml({n: x.n + "（" + x.code + "）", u: x.u, f: "日", s: [{n: x.n, p: x.p}]}) + "</div></td>";
+  row.classList.add("on"); row.after(tr); drawChart(REG.length - 1); tr.scrollIntoView({behavior: "smooth", block: "nearest"});
 }
 
 /* ---------- directory ---------- */
@@ -1130,7 +1313,9 @@ const RZFIND = (() => {
       (seen.length ? '<div><b>最近看过</b>' + seen.map(chip).join("") + "</div>" : "") + "</div>" : "";
   }
   /* the list under a search box */
-  const mark = (s, toks) => { let h = esc(s); for (const w of toks) { if (!w) continue; const i = h.toLowerCase().indexOf(esc(w)); if (i >= 0 && !/[<>&]/.test(w)) h = h.slice(0, i) + "<mark>" + h.slice(i, i + esc(w).length) + "</mark>" + h.slice(i + esc(w).length); } return h; };
+  // marks are cut on the raw text and each piece escaped once (a later word must never match inside an earlier <mark>)
+  const mark = (s0, toks) => { const s = String(s0), low = s.toLowerCase(), cut = []; if (low.length === s.length) for (const w of toks) { if (!w) continue; const i = low.indexOf(w); if (i >= 0) cut.push([i, i + w.length]); }
+    cut.sort((a, b) => a[0] - b[0]); let h = "", at = 0; for (const [a, b] of cut) { if (a < at) continue; h += esc(s.slice(at, a)) + "<mark>" + esc(s.slice(a, b)) + "</mark>"; at = b; } return h + esc(s.slice(at)); };
   const hint = s => esc(s).replace(/(▲[\d.,]+%?)/g, '<em class="up">$1</em>').replace(/(▼[\d.,]+%?)/g, '<em class="dn">$1</em>');
   function draw(){
     if (!input) return; const q = input.value.trim(), toks = q.toLowerCase().split(/[\s,，、/]+/).filter(Boolean); let h = "";
@@ -1153,7 +1338,8 @@ const RZFIND = (() => {
   function move(d){ const n = rows.length; if (!n) return; cur = (cur + d + n + (cur < 0 && d < 0 ? 1 : 0)) % n; box.querySelectorAll("a").forEach((a, i) => a.classList.toggle("on", i === cur));
     const a = box.querySelector("a.on"); if (a) { a.scrollIntoView({block: "nearest"}); input.setAttribute("aria-activedescendant", a.id); } }
   // remember which row to show on the page it opens (land() finds it there)
-  function go(r){ if (!r) return; try { sessionStorage.setItem(KF, JSON.stringify({lib: r.lib, text: r.t[0], at: Date.now()})); } catch (e) {} close(); if (input) input.blur(); }
+  function go(r){ if (!r) return; try { sessionStorage.setItem(KF, JSON.stringify({lib: r.lib, text: r.t[0], at: Date.now()})); } catch (e) {} close(); if (input) input.blur();
+    if (r.lib === me && r.t[2] === location.hash) setTimeout(() => land(document.getElementById("view")), 0); }   // already on that page: no navigation will come, show the row now
   function attach(el, opt){
     inputs = inputs.filter(e => e.isConnected); if (!el || inputs.includes(el)) return; inputs.push(el); const first = !!(opt && opt.first);
     if (!box) { box = document.createElement("div"); box.className = "rz2003-find"; box.id = "rzFind"; box.hidden = true; box.setAttribute("role", "listbox"); box.setAttribute("aria-label", "快速查找"); box.dataset.ryantey2003 = "find"; document.body.appendChild(box);
@@ -1207,11 +1393,11 @@ function freshLine(note){ $("synced").innerHTML = note ? esc(note) : "模型价�
 function findPublish(){ RZFIND.init({lib: "cost", sites: {research: libUrl("research"), trade: libUrl("trade")}, kid: S.kid}); RZFIND.publish(findTargets()); RZFIND.attach($("q"), {first: true}); }
 const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>';
 // after a page is drawn: the row the quick find pointed at, the trail, and the pin beside the title
-function findAfter(){
-  RZFIND.land($("view"));
+function findAfter(keep){
+  if (!keep) RZFIND.land($("view"));
   const h1 = document.querySelector("#view .rz2003-head h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : "", hash = location.hash;
   if (!title || hash.length < 3) return;
-  RZFIND.visit(hash, title + (/成本|价格|毛利率|产能/.test(title) ? "" : " 成本"));
+  if (!keep) RZFIND.visit(hash, title + (/成本|价格|毛利率|产能/.test(title) ? "" : " 成本"));
   if (!h1.querySelector(".rz2003-pin")) h1.insertAdjacentHTML("beforeend", '<button type="button" class="rz2003-pin" data-pin data-lib="cost" aria-pressed="' + RZFIND.pinned(hash) + '" title="设为常用：在查找框和总表上面一点就到" aria-label="设为常用">' + PIN_SVG + "</button>");
 }
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-pin]"); if (!b) return; const h1 = b.closest("h1"), title = h1 ? h1.textContent.trim().slice(0, 40) : ""; b.setAttribute("aria-pressed", RZFIND.pin(location.hash, title + (/成本|价格|毛利率|产能/.test(title) ? "" : " 成本"))); });
@@ -1261,8 +1447,8 @@ function route(keep){
   document.title = "成本库 · " + ($("crumb").textContent.split("/").pop() || "") + " · Ryanzzy";
   renderNav(cur);
   document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true;
-  if (!keep && !location.hash.includes("/i")) window.scrollTo(0, 0);
-  if (!keep) findAfter();
+  if (!keep) SCROLL.drawn();
+  findAfter(keep);   // redrawn in place: only the pin beside the title comes back
 }
 
 /* ---------- Excel ---------- */
@@ -1392,16 +1578,18 @@ async function xlSave(book, btn){
 
 /* ---------- events ---------- */
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-xl],[data-range],[data-tab],[data-fold],[data-input],[data-edit],[data-undo],[data-view],[data-ctab],[data-foldg],[data-foldall],[data-tax]"); if (!t) return;
+  const m = ev.target.closest("details[data-more] > summary"); if (m) uiSet(UI.more, m.parentNode.dataset.more, !m.parentNode.open);   // before it toggles
+  const t = ev.target.closest("[data-xl],[data-range],[data-tab],[data-fold],[data-input],[data-edit],[data-undo],[data-view],[data-ctab],[data-foldg],[data-foldall],[data-tax],[data-keep]"); if (!t) return;
+  if (t.dataset.keep) { const k = t.dataset.keep; uiSet(UI.more, k, !UI.more.has(k)); rerender(); const b = document.querySelector('[data-keep="' + CSS.escape(k) + '"]'); if (b) b.focus({preventScroll: true}); return; }
   if (t.dataset.tax) {
     const all = [...document.querySelectorAll("[data-tax]")], at = all.indexOf(t);
     taxOn = t.dataset.tax === "1"; try { localStorage.setItem(TAX_KEY, taxOn ? "1" : "0"); } catch (e) {}
     rerender(); const b = document.querySelectorAll("[data-tax]")[at]; if (b) b.focus({preventScroll: true}); return;
   }
-  if (t.dataset.foldg) { const k = t.dataset.foldg; FOLD.set(k, t.getAttribute("aria-expanded") !== "true"); rerender(); const b = document.querySelector('[data-foldg="' + CSS.escape(k) + '"]'); if (b) b.focus({preventScroll: true}); return; }
-  if (t.dataset.foldall) { const open = [...t.closest("table").querySelectorAll("[data-foldg]")].some(b => b.getAttribute("aria-expanded") !== "true"); t.dataset.foldall.split("|").forEach(k => FOLD.set(k, open)); rerender(); return; }
-  if (t.dataset.view) { const [pk, vk] = t.dataset.view.split(":"); VIEW[pk] = vk; rerender(); return; }
-  if (t.dataset.ctab) { const a = t.dataset.ctab.split(":"), k = +a.pop(); CTAB[a.join(":")] = k; rerender(); return; }
+  if (t.dataset.foldg) { const k = t.dataset.foldg; foldSet(k, t.getAttribute("aria-expanded") !== "true"); rerender(); const b = document.querySelector('[data-foldg="' + CSS.escape(k) + '"]'); if (b) b.focus({preventScroll: true}); return; }
+  if (t.dataset.foldall) { const open = [...t.closest("table").querySelectorAll("[data-foldg]")].some(b => b.getAttribute("aria-expanded") !== "true"); t.dataset.foldall.split("|").forEach(k => foldSet(k, open)); rerender(); return; }
+  if (t.dataset.view) { const [pk, vk] = t.dataset.view.split(":"); delete VIEW[pk]; UI.view = vk; uiSave(); rerender(); return; }
+  if (t.dataset.ctab) { UI.tab[t.dataset.ctab.split(":")[0]] = t.textContent; uiSave(); rerender(); return; }
   if (t.dataset.edit != null) {
     if (E.on || E.login) { E.on = false; E.login = false; if (E.state !== "error") E.state = ""; rerender(); return; }
     if (!E.token) { E.login = true; rerender(); const i = $("edPw"); if (i) i.focus(); return; }
@@ -1409,12 +1597,17 @@ document.addEventListener("click", ev => {
   }
   if (t.dataset.undo) { const info = E.idx.get(t.dataset.undo); if (info) edSet(t.dataset.undo, info.ed.x0); return; }
   if (t.dataset.xl != null) { const o = REG[+t.dataset.xl]; if (o) xlSave(o, t); return; }
-  if (t.dataset.range) { const [i, d] = t.dataset.range.split(":").map(Number); REG[i].range = d; RANGE.set(REG[i].key, d); drawChart(i);
-    t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === t))); return; }
+  if (t.dataset.range) { const d = +t.dataset.range.split(":")[1]; UI.range = d; uiSave(); REG.forEach((o, i) => { if (o && o.daily) { o.range = d; drawChart(i); } });
+    document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.range.split(":")[1] === d))); return; }
   if (t.dataset.tab) { const [i] = t.dataset.tab.split(":"); t.parentNode.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b === t)));
     document.querySelectorAll('[data-pane^="' + i + ':"]').forEach(p => { p.hidden = p.dataset.pane !== t.dataset.tab; }); fitTables(); return; }
-  if (t.dataset.fold) { const k = t.dataset.fold, kids = t.closest(".rz2003-seg").querySelector(".kids"), open = kids.hidden; kids.hidden = !open; t.setAttribute("aria-expanded", String(open)); open ? S.open.add(k) : S.open.delete(k); return; }
-  if (t.dataset.input != null) { const x = S.doc.inputs[+t.dataset.input]; $("inputChart").innerHTML = lineHtml({n: x.n + "（" + x.code + "）", u: x.u, f: "日", s: [{n: x.n, p: x.p}]}); drawCharts(); $("inputChart").scrollIntoView({behavior: "smooth", block: "nearest"}); }
+  if (t.dataset.fold) { const k = t.dataset.fold, kids = t.closest(".rz2003-seg").querySelector(".kids"), open = kids.hidden; kids.hidden = !open; t.setAttribute("aria-expanded", String(open)); uiSet(S.open, k, open); return; }
+  if (t.dataset.input != null) inputChart(t);
+});
+// a click anywhere on a product's row of the cost sheet opens it, unless he is selecting text or hit a link or a button
+document.addEventListener("click", ev => {
+  const r = ev.target.closest && ev.target.closest("tr[data-prod]"), a = r && !ev.target.closest("a,button,input") && r.querySelector("td a"); if (!a || String(window.getSelection())) return;
+  if (ev.metaKey || ev.ctrlKey) window.open(a.href, "_blank"); else location.hash = a.getAttribute("href");
 });
 document.addEventListener("change", ev => { const t = ev.target; if (t.matches && t.matches("input.rz2003-ed")) edCommit(t); });
 document.addEventListener("keydown", ev => {
@@ -1439,9 +1632,9 @@ window.addEventListener("hashchange", () => route());
 $("menuBtn").addEventListener("click", () => { document.body.classList.add("rz2003-drawer"); $("scrim").hidden = false; });
 $("scrim").addEventListener("click", () => { document.body.classList.remove("rz2003-drawer"); $("scrim").hidden = true; });
 $("pwToggle").addEventListener("click", () => { const on = $("pw").type === "password"; $("pw").type = on ? "text" : "password"; $("pwToggle").setAttribute("aria-pressed", String(on)); $("pwToggle").querySelector("span").textContent = on ? "隐藏" : "显示"; });
-$("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { sessionStorage.removeItem(SESSION); localStorage.removeItem(STORE); } catch (e) {} location.reload(); });
+$("lockBtn").addEventListener("click", () => { RZFIND.forget(); try { sessionStorage.removeItem(SESSION); localStorage.removeItem(STORE); sessionStorage.removeItem("rz2003-cost-scroll"); sessionStorage.removeItem("rz2003-find-focus"); } catch (e) {} location.reload(); });
 $("refreshBtn").addEventListener("click", async () => { const b = $("refreshBtn"), was = S.doc.updated; b.disabled = true;
-  try { const doc = await unlockRemembered(); if (doc) { S.doc = doc; show(); if (doc.updated === was) { freshLine("已经是最新的。模型价格每个工作日 " + rzSmmAt() + " 后更新。"); setTimeout(() => freshLine(), 9000); } } } finally { b.disabled = false; } });
+  try { const doc = await unlockRemembered(); if (doc) { S.doc = doc; show(true); if (doc.updated === was) { freshLine("已经是最新的。模型价格每个工作日 " + rzSmmAt() + " 后更新。"); setTimeout(() => freshLine(), 9000); } } } finally { b.disabled = false; } });
 const THEME_KEY = "rz2003-theme", darkMQ = matchMedia("(prefers-color-scheme: dark)");
 const themeNow = () => document.documentElement.dataset.theme || (darkMQ.matches ? "dark" : "light");
 const THEME_ICON = {dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
@@ -1450,7 +1643,7 @@ function themeBtn(){ const d = themeNow() === "dark", b = $("themeBtn"); b.inner
 $("themeBtn").addEventListener("click", () => { const t = themeNow() === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} themeBtn(); });
 darkMQ.addEventListener("change", themeBtn); themeBtn();
 
-function show(){
+function show(keep){   // keep: refreshed in place, the page stays at its height
   $("lock").hidden = true; $("app").hidden = false;
   renderLibs();
   const w = S.who || {};
@@ -1460,7 +1653,7 @@ function show(){
   edIndex();
   if (isOwner()) { edLoad(); edCompute(); }
   findPublish();
-  route();
+  keep ? rerender() : route();
   if (isOwner() && E.token) edPull();
 }
 $("lockForm").addEventListener("submit", async ev => {

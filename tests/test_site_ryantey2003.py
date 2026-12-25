@@ -12,6 +12,7 @@ import hashlib
 import http.server
 import json
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -46,7 +47,7 @@ def bom_product():
     first = [{"g": "电池", "n": "电池合计", "c": 0.7, "b": 1}, {"g": "电池", "n": "测试电芯", "p": 0.6, "q": 1000, "qu": "Wh", "c": 0.6, "a": 1, "s": "测试规格"},
              {"g": "汇总", "n": "直流侧总成本（设备材料）", "c": 0.7, "b": 1}]
     head = {"ph": "单价（元）", "qh": "数量", "m": 1000, "mh": "每套（元）"}
-    return {"k": "bom", "n": "测试直流舱", "unit": u, "vat": 1.13, "src": "模型", "blocks": [
+    return {"k": "bom", "n": "测试直流舱", "unit": u, "vat": 1.13, "src": "模型", "tree": "#/k/test-ex/cell", "treeT": "#/k/test/cell", "blocks": [
         {"t": "kpi", "items": [kp("直流侧总成本（设备材料）", 0.6002, "DC", tax=1.13), {"n": "SMM 价格（测试直流舱）", "v": 0.6005, "u": u, "d": "2026-12-11", "tax": 1.13}, kp("价格 − 设备材料成本", 0.0003, "GAP", np=1)]},
         {"t": "line", "n": "成本和价格（测试）", "u": u, "f": "周", "s": [{"n": "直流侧总成本", "p": [["2026-12-04", 0.6102], ["2026-12-11", 0.6002]]},
                                                                             {"n": "测试价（折不含税）", "nT": "测试价（含税）", "p": [["2026-12-04", 0.62], ["2026-12-11", 0.6005]]}], "note": "说明：不含税。", "noteT": "说明：含税。"},
@@ -55,6 +56,9 @@ def bom_product():
 
 
 BOM_PRODUCT = bom_product()
+BOM2 = dict(BOM_PRODUCT, k="bom2", n="测试整套系统", vat=None, unit="元/Wh", blocks=[{"t": "kpi", "items": [{"n": "完全成本", "v": 0.7, "u": "元/Wh", "d": "2026-12-11"},
+    {"n": "其中直流侧", "v": 0.5, "u": "元/Wh", "d": "2026-12-11", "sub": {"n": "其中电芯", "v": 0.35, "id": "储能!C1"}}]},
+                                                                             {"t": "break", "n": "成本拆分（测试）", "u": "元/Wh", "bars": 1, "tabs": [{"n": "测试", "m": 1000, "mh": "每套（元）", "rows": [{"n": "直流舱合计", "c": 0.7, "b": 1, "s": "明细和修改在「直流舱」页", "to": "#/p/system/bom"}, {"g": "汇总", "n": "完全成本", "c": 0.7, "b": 1}]}]}])
 DOC = {
     "generator": RT2003 + "-cost-library", "updated": "2026-12-16", "model": "光伏成本模型", "applied": {"工作表6!E35": "2026-12-23T03:00:00.000Z"},
     "sites": {"research": "https://ryanzy21.github.io/ryanzzy-research/", "trade": "https://ryanzy21.github.io/ryanzzy-trade/", "cost": "https://ryanzy21.github.io/ryanzzy-cost/"},
@@ -84,7 +88,15 @@ DOC = {
                         {"t": "kpi", "n": "日度模型（TOPCon 183 硅片，元/W）", "items": [{"n": "总成本", "v": 0.1307, "u": "元/W", "d": "2026-12-16", "smm": {"v": 0.1305, "d": "2026-12-15", "diff": 0.0002}}, {"n": "现金成本", "v": 0.1027, "u": "元/W", "d": "2026-12-16"}, {"n": "SMM 价格", "v": 0.1006, "u": "元/W", "d": "2026-12-16"}, {"n": "利润", "v": -0.0301, "u": "元/W", "d": "2026-12-16"}]},
                         {"t": "line", "n": "TOPCon 183 硅片：总成本与 SMM 价格（日度模型）", "u": "元/W", "f": "日", "s": [{"n": "总成本", "p": [[d, 0.13] for d in DAYS]}, {"n": "SMM 价格", "p": [[d, 0.1] for d in DAYS]}]},
                         {"t": "line", "n": "TOPCon 183 硅片：利润（价格 − 总成本）", "u": "元/W", "f": "日", "s": [{"n": "利润", "p": [[d, -0.03] for d in DAYS]}]},
-                        {"t": "break", "n": "成本拆分（TOPCon 183 硅片，2026-12-16）", "u": "元/W", "bars": 1, "tabs": [{"n": "日度模型", "rows": [{"n": "硅料成本", "c": 0.05, "a": 1}, {"n": "硅片总成本", "c": 0.1307, "b": 1}]}]}]}]},
+                        {"t": "break", "n": "成本拆分（TOPCon 183 硅片，2026-12-16）", "u": "元/W", "bars": 1, "tabs": [{"n": "日度模型", "rows": [{"n": "硅料成本", "c": 0.05, "a": 1}, {"n": "硅片总成本", "c": 0.1307, "b": 1}]}]}]},
+            {"k": "n-210", "n": "N型 210 硅片（测试）", "unit": "元/W", "src": "模型", "lead": "测试：两条线。",
+             "blocks": [{"t": "kpi", "items": [{"n": "总成本", "v": 0.14, "u": "元/W", "d": "2026-12-16"}]},
+                        {"t": "line", "n": "测试 210 硅片：和 SMM 发布的成本比（日度模型）", "u": "元/W", "f": "日", "s": [
+                            {"n": "我们的模型", "p": [["2026-12-14", 0.16], ["2026-12-15", 0.15], ["2026-12-16", 0.14]]}, {"n": "SMM 发布", "p": [["2026-12-15", 0.16], ["2026-12-16", 0.15]]}]}]}]},
+        {"k": "cell", "n": "电池片", "chain": "pv", "node": "pv:cell", "products": [
+            {"k": "bc", "n": "BC 电池片（测试）", "unit": "元/W", "src": "模型", "blocks": [{"t": "break", "n": "结构表 · BC 电池片段（本周价格）", "u": "元/W", "tabs": [{"n": "测试", "rows": [
+                {"g": "测试硅片", "n": "硅片成本（元/W）", "c": 0.11, "b": 1}, {"g": "测试电池片", "n": "非硅成本（元/W）", "c": 0.2, "b": 1}, {"g": "测试电池片", "n": "测试试剂", "p": "0.5", "q": 0.4, "c": 0.2, "a": 0},
+                {"g": "测试电池片", "n": "制造成本（元/W）", "c": 0.31, "b": 1, "id": "工作表6!M20"}]}]}]}]},
         {"k": "module", "n": "组件", "chain": "pv", "node": "pv:module", "products": [
             {"k": "topcon-183", "n": "TOPCon 183 组件（测试）", "unit": "元/W", "src": "模型", "lead": "测试：周度成本指数和日度模型。", "tree": "#/k/183/module",
              "blocks": [{"t": "kpi", "items": [{"n": "一体化（上周）", "v": 0.699, "u": "元/W", "d": "2026-12-11", "c5": -0.006, "c5d": "2026-12-04", "smm": {"v": 0.712, "d": "2026-12-11", "diff": -0.013}},
@@ -103,14 +115,17 @@ DOC = {
                                                          {"g": "N型183组件", "n": "组件完全成本（元/W）", "c": 0.69, "b": 1, "id": "工作表9!F59"},
                                                          {"g": "N型183组件", "n": "组件现金成本（元/W）", "c": 0.62, "b": 1, "aid": "工作表9!F59"}]},
                             {"n": "专业化（测试）", "rows": [{"g": "N型182组件", "n": "接线盒专业化测试", "c": 0.03, "a": 0}]}]},
-                        {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "dl": "较 2026-12-15", "tabs": [{"n": "日度模型", "rows": [
-                            {"n": "电池片", "p": "0.264", "pu": "元/W", "c": 0.26, "a": 1, "d": 0.002}, {"n": "人工", "c": 0.02, "a": 0, "d": 0.0}, {"n": "银浆", "p": "9800", "pu": "元/千克", "c": 0.08, "a": 1, "d": -0.001}, {"n": "总成本", "c": 0.36, "b": 1, "d": 0.001}]}]},
+                        {"t": "break", "n": "成本拆分（测试）", "u": "元/W", "bars": 1, "dl": "较 2026-12-15", "wl": "较 2026-12-09", "tabs": [{"n": "日度模型", "rows": [
+                            {"n": "电池片", "p": "0.264", "pu": "元/W", "c": 0.26, "a": 1, "d": 0.002, "w": -0.01}, {"n": "人工", "c": 0.02, "a": 0, "d": 0.0, "w": 0.0}, {"n": "银浆", "p": "9800", "pu": "元/千克", "c": 0.08, "a": 1, "d": -0.001, "w": 0.003}, {"n": "总成本", "c": 0.36, "b": 1, "d": 0.001, "w": -0.007}]}]},
                         {"t": "table", "n": "本周编辑栏用的价格（测试）", "cols": ["价格", "本周", "上周", "变化", "来源"], "chg": [3],
                          "rows": [["测试硅料", 35.6, 35.95, -0.35, "SMM"], ["测试电价", 0.4, 0.4, 0.0, "手填"], ["测试银浆", 9809, 9500, 309, "SMM"]]},
                         {"t": "fall", "n": "从硅料到组件售价（测试）", "u": "元/W", "steps": [{"n": "硅料", "v": 0.053}, {"n": "硅片利润", "v": -0.031}, {"n": "组件材料与加工", "v": 0.67}], "total": {"n": "组件价格", "v": 0.6945}},
                         {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试组件A", "999001", 8.0], ["测试组件B", "999002", -12.34]], "link": {"col": 0, "code": 1}},
-                        {"t": "table", "n": "分企业产能（测试）", "cols": ["企业", "产能（MWh/月）"], "rows": [["测试甲", 1000], ["测试乙", 950.0], ["测试丙", 66.0]]}]}]},
-        {"k": "system", "n": "储能系统", "chain": "ess", "node": "ess:system", "products": [BOM_PRODUCT]}]}
+                        {"t": "table", "n": "分企业产能（测试）", "cols": ["企业", "产能（MWh/月）"], "rows": [["测试甲", 1000], ["测试乙", 950.0], ["测试丙", 66.0]]}]},
+            {"k": "topcon-210", "n": "TOPCon 210 组件（测试）", "unit": "元/W", "src": "模型", "blocks": [
+                {"t": "kpi", "items": [{"n": "产量加权（上周）", "v": 0.66, "u": "元/W", "d": "2026-12-11"}, {"n": "产量加权（本周估算）", "v": 0.65, "u": "元/W", "d": "2026-12-16", "live": 1}]},
+                {"t": "kpi", "n": "日度模型（测试 210）", "items": [{"n": "总成本", "v": 0.61, "u": "元/W", "d": "2026-12-16", "c5": -0.01, "c5d": "2026-12-09"}, {"n": "SMM 价格", "v": 0.7, "u": "元/W", "d": "2026-12-16"}]}]}]},
+        {"k": "system", "n": "储能系统", "chain": "ess", "node": "ess:system", "products": [BOM_PRODUCT, BOM2]}]}
 
 
 def b64(x):
@@ -220,16 +235,37 @@ class CostSiteTest(unittest.TestCase):
 
     def test_home_segments_and_libraries(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
-        self.assertEqual(p.locator("#view tbody[data-seg]").count(), 4)   # home is one cost sheet, grouped by segment
+        self.assertEqual(p.locator("#view tbody[data-seg]").count(), 5)   # home is one cost sheet, grouped by segment
         self.assertIn("2026-12-16", p.inner_text("#view"))
         # one line per product: cost, cash cost, SMM price, profit and profit ÷ cost, from the daily model where there is one
-        self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:8], ["0.1307", "0.1027", "0.1305", "0.1006", "-0.0301", "-23.0%", "元/W"])
+        self.assertEqual(p.locator("#view tr[data-prod=n-183] td").all_inner_texts()[1:9], ["0.1307\n0.9770 元/片", "▲0.0007", "0.1027", "0.1305", "0.1006", "-0.0301", "-23.0%", "元/W"])
         self.assertIn("一体化 · 本周估算", p.inner_text("#view tr[data-prod=topcon-183]"))
+        self.assertIn("日度 · 外购硅料", p.inner_text("#view tr[data-prod=n-183]"))   # every row says what its cost is made on
+        self.assertIn("制造成本 · 本周价格", p.inner_text("#view tr[data-prod=bc]")); self.assertIn("按物料清单", p.inner_text("#view tr[data-prod='bom2']"))
+        # a module with a daily model carries its weekly, output-weighted figure too: the basis of BC and HJT
+        self.assertEqual(p.locator("#view tr[data-prod=topcon-210] td.c").inner_text().split("\n"), ["0.6100", "周度 0.6500"])
+        # how much the cost moved in a week, red up and green down: a daily model from its own chart, the week's estimate against last week's
+        # final figure, a monthly figure against the month before; a row that is not today's says which period it is
+        cell = lambda k, i: p.locator("#view tr[data-prod='%s'] td" % k).nth(i)
+        self.assertEqual([cell(k, 2).inner_text() for k in ("topcon-183", "553", "bom")], ["▼0.0109", "持平", "▼0.0100"])
+        self.assertEqual(cell("n-183", 2).locator(".rz2003-up").count(), 1); self.assertEqual(cell("topcon-183", 2).locator(".rz2003-dn").count(), 1)
+        self.assertEqual([cell(k, 9).inner_text() for k in ("n-183", "topcon-183", "553", "bom")], ["12-16", "12-16", "月度 10 月", "周度 12-11"])
+        p.set_viewport_size({"width": 1440, "height": 420}); p.evaluate("window.scrollTo(0, 150)"); p.wait_for_timeout(200); y = p.evaluate("scrollY"); self.assertGreater(y, 0)
+        p.click("#refreshBtn"); p.wait_for_timeout(1500)
+        self.assertIn("已经是最新的", p.inner_text("#synced")); self.assertEqual(p.evaluate("scrollY"), y)   # refreshed where he was
         # this library's own look: the seal, the tab icon, its colour on the sidebar and the switcher
         self.assertEqual(p.inner_text("[data-ryantey2003=sign]").replace("\n", ""), "成成本库")
         self.assertIn("%E6%88%90", p.get_attribute("link[rel=icon]", "href"))
         self.assertTrue(p.title().startswith("成本库"))
         self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('#side')).backgroundColor"), "rgb(59, 36, 20)")
+        # a figure from 1,000 up has no decimals; anywhere on a row opens the product; a sub-label is one piece
+        self.assertEqual(cell("553", 1).inner_text(), "9,356"); self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('.rz2003-sheet td small')).whiteSpace"), "nowrap")
+        cell("n-183", 5).click(); p.wait_for_timeout(300); self.assertIn("#/p/wafer/n-183", p.url)
+        # a segment page leaves out the columns none of its products has; the overview keeps them all
+        p.goto(self.srv.url + "#/p/silicon"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator(".rz2003-sheet thead th").all_inner_texts(), ["产品", "成本", "较一周前", "单位", "日期"])
+        self.assertEqual(p.locator(".rz2003-sheet tr[data-prod] td").count(), 5); self.assertEqual(p.get_attribute(".rz2003-sheet tr.sg th", "colspan"), "5")
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(300); self.assertEqual(p.locator(".rz2003-sheet thead th").count(), 10)
         self.assertIn("1 个 SMM 当天未出价", p.inner_text("#view"))  # SMM-T-2: SMM's last price 12-14, the model 12-16
         libs = {a.get_attribute("data-lib"): a for a in p.locator("#libs a").all()}
         self.assertEqual(libs["research"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/")
@@ -269,7 +305,7 @@ class CostSiteTest(unittest.TestCase):
     def test_segment_and_product_pages(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/module"); p.wait_for_timeout(300)
-        self.assertEqual(p.locator("#view tr[data-prod]").count(), 1)
+        self.assertEqual(p.locator("#view tr[data-prod]").count(), 2)
         links = p.inner_html(".rz2003-links")
         self.assertIn("ryanzzy-research/#/n/pv%3Amodule", links)
         self.assertIn("ryanzzy-trade/#/p/module", links)
@@ -320,6 +356,7 @@ class CostSiteTest(unittest.TestCase):
         vis = lambda sel: [x.inner_text() for x in p.locator(sel).all() if x.is_visible()]
         self.assertEqual(vis(".rz2003-kpi .v"), ["0.9770元/片", "0.7690元/片"])
         self.assertEqual(vis("[data-ryantey2003=smm]"), ["SMM 12-16 发布 0.9900，模型低 0.0130"])   # SMM's day is the card's day
+        self.assertEqual(vis("[data-ryantey2003=per-watt]"), ["折每瓦 0.1307 元/W（含税）"])   # the figure of the cost sheet he came from
         self.assertEqual(vis("[data-ctab]"), ["完全成本与售价", "利润率"])
         self.assertEqual(p.locator("svg[data-chart]:visible").count(), 1)
         self.assertEqual(p.locator("svg[data-chart] text.el:visible").all_text_contents(), ["完全成本 0.9690", "现金成本 0.7700", "SMM 售价（不含税） 0.7200"])
@@ -336,7 +373,7 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(vis("[data-ryantey2003=smm]"), ["SMM 12-15 发布 0.1305；同一天模型 0.1307，差 0.0002"])   # within 0.0005: no 高 / 低
         self.assertEqual(p.inner_text("tr.key:visible td:first-child"), "硅片总成本")
         p.goto(self.srv.url + "#/"); p.wait_for_timeout(200)   # the overview has SMM's figure next to the cost
-        self.assertEqual([p.locator('[data-prod="%s"] td' % k).nth(3).inner_text() for k in ("n-183", "topcon-183")], ["0.1305", "0.7120"])
+        self.assertEqual([p.locator('[data-prod="%s"] td' % k).nth(4).inner_text() for k in ("n-183", "topcon-183")], ["0.1305", "0.7120"])
         self.assertEqual(p.errors, [])
 
     @staticmethod
@@ -421,10 +458,22 @@ class CostSiteTest(unittest.TestCase):
             p.locator(".rz2003-block", has=p.locator("table.bom")).locator("[data-xl]").first.click()
         with zipfile.ZipFile(d.value.path()) as z:
             text = "".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
-        for x in ("每套（元）", "单价（元）", "测试标签", "测试规格"):
+        for x in ("每套（元）", "单价（元）", "测试标签", "测试规格", "占比 %", "状态", "SMM 自动", "持稳"):
             self.assertIn(x, text)
         self.assertEqual(p.errors, [])
         ctx.close()
+
+    def test_whole_system_names_the_cells_and_links_the_cabin(self):
+        """ryantey2003 · the DC-side card says what the cells are and their share of the whole; the note's 「直流舱」 is a link; a
+        phone keeps the share as a number without its bar"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/system/bom2"); p.wait_for_timeout(300)
+        self.assertEqual(p.inner_text("[data-ryantey2003=part]"), "其中电芯 0.3500，占完全成本 50%")
+        self.assertTrue(p.locator("td.bar span").first.is_visible())
+        p.set_viewport_size({"width": 390, "height": 844}); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("td.bar").first.inner_text().strip(), "100%"); self.assertFalse(p.locator("td.bar span").first.is_visible())
+        a = p.locator("tr td a", has_text="直流舱"); self.assertEqual(a.inner_text(), "「直流舱」"); a.click(); p.wait_for_timeout(300)
+        self.assertIn("#/p/system/bom", p.url); self.assertEqual(p.errors, [])
 
     def test_with_and_without_vat(self):
         """ryantey2003 · the storage pages switch between 不含税 and 含税: every amount × 1.13, usage, factors and shares as they
@@ -452,6 +501,8 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(p.locator("[data-ryantey2003=tax-switch]").count(), 0); self.assertIn("0.6881", p.inner_text("#view"))
         # the product page keeps the choice: figures, chart, breakdown
         p.goto(self.srv.url + "#/p/system/bom"); p.wait_for_timeout(300)
+        tree = lambda: p.get_attribute("[data-ryantey2003=cost-tree]", "href").split("#")[1]
+        self.assertEqual(tree(), "/k/test/cell"); pick(0); self.assertEqual(tree(), "/k/test-ex/cell"); pick(1)   # the cost tree of the same basis
         self.assertIn("0.6782", kpi(0)); self.assertIn("元/Wh 含税", kpi(0)); self.assertIn("▼0.0113", kpi(0)); self.assertIn("不含税 0.6002", kpi(0))
         chart = p.inner_text(".rz2003-cpanel")
         self.assertIn("0.6782", chart); self.assertIn("测试价（含税） 0.6786", chart); self.assertIn("说明：含税。", chart); self.assertNotIn("不含税", chart)
@@ -519,7 +570,7 @@ class CostSiteTest(unittest.TestCase):
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
         est = lambda: p.locator(".rz2003-kpi").nth(0).locator(".v").inner_text()
         self.assertEqual(p.locator("input.rz2003-ed").count(), 0)
-        p.click("[data-edit]"); p.fill("#edPw", "wrong"); p.press("#edPw", "Enter"); p.wait_for_timeout(300)
+        p.click("[data-edit]"); self.assertEqual(p.input_value("#edLogin [autocomplete=username]"), "ryanzzy-cost-admin"); p.fill("#edPw", "wrong"); p.press("#edPw", "Enter"); p.wait_for_timeout(300)
         self.assertIn("管理密码不对", p.inner_text("#edState"))
         p.fill("#edPw", "admin-pw"); p.press("#edPw", "Enter"); p.wait_for_timeout(400)
         self.assertEqual(p.locator("input.rz2003-ed").count(), 3)
@@ -543,14 +594,23 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual([cv("投料"), p.locator("tr.key td.cv:visible").nth(0).inner_text(), p.locator("tr.key td.cv:visible").nth(1).inner_text()], ["0.5500", "1.027", "1.161"])
         self.assertEqual((store["edits"]["参数!E39"]["v"], store["edits"]["参数!E39"]["d"]), (22, "2026-12-16"))
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        # the state line stays in view beside any cell; the browser keeps this password apart from the site's
+        p.set_viewport_size({"width": 1440, "height": 420}); p.evaluate("window.scrollTo(0, 700)"); p.wait_for_timeout(250)
+        bar, state = p.locator(".rz2003-bar").bounding_box(), p.locator("#edState").bounding_box()
+        self.assertTrue(bar["height"] - 1 <= state["y"] <= bar["height"] + 40, state)
+        head = p.evaluate("[...document.querySelectorAll('.rz2003-tw.fit thead th')].find(x => x.offsetParent).getBoundingClientRect().top")
+        self.assertGreaterEqual(head, p.locator(".rz2003-edbar").bounding_box()["y"] + p.locator(".rz2003-edbar").bounding_box()["height"] - 2)
+        self.assertIn("各产品共改过 3 处，其中 2 处等下一次 12:30 写进模型", p.inner_text(".rz2003-edbar .cnt"))   # one of the three is in the model already
+        p.set_viewport_size({"width": 1440, "height": 900})
         # bad input is refused and nothing is saved
         n = len(calls); box = p.locator('input.rz2003-ed[data-ek="工作表6!E34"]'); box.fill("abc"); box.press("Enter"); p.wait_for_timeout(300)
         self.assertIn("大于 0", p.inner_text("#edState")); self.assertEqual(len(calls), n)
+        self.assertEqual(p.locator("input.rz2003-ed.bad").count(), 1); p.wait_for_timeout(2000); self.assertEqual(p.locator("input.rz2003-ed.bad").count(), 0)   # which one, for two seconds
         box = p.locator('input.rz2003-ed[data-ek="工作表6!E34"]'); box.fill("0"); box.press("Enter"); p.wait_for_timeout(300)
         self.assertIn("大于 0", p.inner_text("#edState")); self.assertEqual(len(calls), n)
         # the server refuses one: said on the page, the old number is back, nothing is shown as edited
         box = p.locator('input.rz2003-ed[data-ek="工作表6!E34"]'); box.fill("2000000"); box.press("Enter"); p.wait_for_timeout(500)
-        self.assertIn("没保存上", p.inner_text("#edState")); self.assertNotIn("工作表6!E34", store["edits"])
+        self.assertIn("没保存上", p.inner_text("#edState")); self.assertNotIn("工作表6!E34", store["edits"]); self.assertEqual(p.locator("input.rz2003-ed.bad").get_attribute("data-ek"), "工作表6!E34")
         self.assertEqual(p.locator('input.rz2003-ed[data-ek="工作表6!E34"]').input_value(), "30")
         # back from the cloud after a reload, shown without editing mode
         p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(600)
@@ -576,6 +636,63 @@ class CostSiteTest(unittest.TestCase):
         self.assertTrue(tip.is_visible())
         self.assertIn("2026-12-16", tip.inner_text())
 
+    def test_model_against_smm_has_a_difference_chart(self):
+        """ryantey2003 · our model and SMM's figure lie on top of each other, so their difference is one more chart around a zero
+        line, over the days both have; the readout of the two-line chart prints the difference too"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/wafer/n-210"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("[data-ctab]").all_inner_texts(), ["和 SMM 发布的成本比", "模型 − SMM 的差"])
+        box = p.locator("svg[data-chart]:visible").bounding_box()
+        p.mouse.move(box["x"] + box["width"] * 0.95, box["y"] + box["height"] * 0.5); p.wait_for_timeout(100)
+        tip = p.locator(".rz2003-tip:visible"); self.assertIn("差（模型 − SMM）", tip.inner_text().replace("\n", "")); self.assertIn("−0.0100", tip.inner_text())
+        self.assertLess(tip.bounding_box()["y"], box["y"] + 40)                       # over the chart, not under it
+        p.click("[data-ctab$=':1']"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("svg[data-chart] text.el:visible").all_text_contents(), ["-0.0100"])
+        self.assertIn("0.0000", p.locator("svg[data-chart] text.ax:visible").all_text_contents())   # every difference is negative, zero is still drawn
+        i = p.locator("[data-xl]:visible").nth(1).get_attribute("data-xl")
+        with p.expect_download() as dl:
+            p.click("[data-xl='%s']" % i)
+        z = zipfile.ZipFile(dl.value.path())
+        self.assertEqual("".join(z.read(n).decode() for n in z.namelist() if n.startswith("xl/worksheets/")).count("<v>-0.01</v>"), 2)
+        self.assertEqual(p.errors, [])
+
+    def test_structure_table_only_page_has_a_key_number(self):
+        """ryantey2003 · a cell with nothing but a structure table opens with its cost on a card; 制造成本 is the dark row there"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/cell/bc"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator(".rz2003-kpi").count(), 1)
+        for t in ("制造成本", "本周价格", "0.3100", "元/W", "2026-12-16"):
+            self.assertIn(t, p.inner_text(".rz2003-kpi"))
+        self.assertEqual(p.locator("tr.key td:first-child").all_inner_texts(), ["制造成本（元/W）"])
+        self.assertIn("BC 电池片段（本周价格） · 元/W", p.inner_text("[data-ryantey2003=breakdown] .u"))
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)   # with a full cost in the table nothing else is dark
+        self.assertEqual(p.locator("tr.key:visible td:first-child").all_inner_texts(), ["组件完全成本（元/W）", "总成本"])
+        self.assertEqual(p.errors, [])
+
+    def test_which_input_moved_this_week(self):
+        """ryantey2003 · the daily cost table has a week's change beside yesterday's and a switch that leaves the rows that moved;
+        the weekly view lists the prices that moved right under the chart, the biggest first"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        day = lambda: p.locator("[data-ryantey2003=breakdown]").nth(1)
+        self.assertIn("较一周前（12-09）", day().locator("thead").inner_text())
+        self.assertEqual(day().locator("tr", has_text="电池片").locator("td").nth(4).inner_text(), "▼0.0100")
+        self.assertEqual(day().locator("tr.key td").nth(4).inner_text(), "▼0.0070")
+        self.assertTrue(day().locator("tr", has_text="人工").is_visible())
+        self.assertEqual(p.inner_text(".rz2003-only"), "只看有变化的（2）"); p.click(".rz2003-only"); p.wait_for_timeout(200)
+        self.assertFalse(day().locator("tr", has_text="人工").is_visible()); self.assertTrue(day().locator("tr", has_text="银浆").is_visible())
+        # the first structure table has no week in its data: no such column, nothing hidden
+        self.assertNotIn("一周前", p.locator("[data-ryantey2003=breakdown]").first.locator("thead").first.inner_text())
+        week = p.locator("[data-ryantey2003=table]").first
+        self.assertIn("本周动了 2 个价格", week.inner_text())
+        self.assertEqual(week.locator("tbody tr:visible td:first-child").all_inner_texts(), ["测试银浆", "测试硅料"])
+        self.assertLess(week.bounding_box()["y"], p.locator("[data-ryantey2003=breakdown]").first.bounding_box()["y"])
+        week.locator("text=展开没动的 1 个价格").click(); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("[data-ryantey2003=table]").first.locator("tbody tr:visible").count(), 3)
+        p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(400)   # both choices are kept
+        self.assertFalse(day().locator("tr", has_text="人工").is_visible()); self.assertEqual(p.locator("[data-ryantey2003=table]").first.locator("tbody tr:visible").count(), 3)
+        self.assertEqual(p.errors, [])
+
     def test_excel_export(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
@@ -590,13 +707,36 @@ class CostSiteTest(unittest.TestCase):
         xml = "".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.startswith("xl/worksheets/"))
         self.assertIn("<v>-0.0109</v>", xml)   # 要点: the week's estimate against last week's final figure
         self.assertIn(RT2003, z.read("docProps/core.xml").decode())
+        self.assertIn("价格单位", xml); self.assertIn("元/千克", xml); self.assertIn("状态", xml)
+        p.goto(self.srv.url + "#/p/wafer/n-183"); p.wait_for_timeout(300)            # two views: each sheet says which one it is from
+        with p.expect_download() as dl:
+            p.click("text=整页导出 Excel")
+        with zipfile.ZipFile(dl.value.path()) as y:
+            names = re.findall(r'<sheet name="([^"]+)"', y.read("xl/workbook.xml").decode())
+        self.assertIn("日度·要点", names); self.assertIn("硅片表·要点", names); self.assertIn("日度·成本细则", names); self.assertIn("硅片表·成本细则", names)
+        self.assertEqual(len(names), len(set(names))); self.assertTrue(all(len(n) <= 31 for n in names))
         p.goto(self.srv.url + "#/i"); p.wait_for_timeout(300)
         self.assertEqual(p.locator(".rz2003-input-row.up").count(), 1)  # 测试多晶硅指数 rose on the last day
         self.assertIn("▲", p.locator(".rz2003-input-row.up").inner_text())
         week = p.locator(".rz2003-input-row", has_text="测试周价").locator("td").all_inner_texts()
         self.assertEqual([x.strip() for x in week[4:6]], ["▼0.0100", "▼0.0100"])   # a weekly price: a week ago is the point before, not five points back
+        # the answer first: how many follow SMM, how many carry the day before, which are weekly; the carried one is on top
+        say = p.inner_text("[data-ryantey2003=inputs-answer]")
+        self.assertIn("12-16：3 个价格里 2 个取到了 SMM 的数，1 个沿用上一天", say); self.assertIn("1 个是周度价（最新 12-11）", say)
+        self.assertEqual([x.split("\t")[0] for x in p.locator(".rz2003-input-row").all_inner_texts()], ["测试银浆", "测试多晶硅指数", "测试周价"])
+        self.assertIn("SMM 自动 · 周度", p.locator(".rz2003-input-row").nth(2).inner_text())
+        # a price's chart opens under its own row; the next one replaces it; a second click closes it
         p.click("[data-input='0']"); p.wait_for_timeout(300)
         self.assertEqual(p.locator("#inputChart svg path.ln").count(), 1)
+        under = "document.querySelector('#inputChart').closest('tr').previousElementSibling.dataset.input"
+        self.assertEqual(p.evaluate(under), "0"); self.assertEqual(p.locator(".rz2003-input-row.on").count(), 1)
+        p.click("[data-input='2']"); p.wait_for_timeout(300); self.assertEqual(p.evaluate(under), "2"); self.assertEqual(p.locator("#inputChart").count(), 1)
+        p.click("[data-input='2']"); p.wait_for_timeout(200); self.assertEqual(p.locator("#inputChart, .rz2003-input-row.on").count(), 0)
+        # what SMM has no price for: folded, with the products that use it
+        p.click(".rz2003-manual summary"); p.wait_for_timeout(200)
+        man = p.locator(".rz2003-manual tr", has_text="焊带"); self.assertEqual([x.strip() for x in man.locator("td").all_inner_texts()][:3], ["焊带", "单价", "100.07"])
+        self.assertEqual(man.locator("a").get_attribute("href"), "#/p/module/topcon-183")
+        self.assertEqual(p.locator(".rz2003-manual tr", has_text="铝边框").count(), 0)   # follows SMM: not in this list
         self.assertIn("持稳", p.inner_text("#view"))
 
     def test_product_without_cost_data(self):
@@ -665,6 +805,7 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(day.locator("tr", has_text="电池片").locator(".pu").inner_text(), "元/W")
         right = [round(b["x"] + b["width"]) for b in (day.locator("tr", has_text=n).locator(".pu").bounding_box() for n in ("银浆", "电池片"))]
         self.assertEqual(right[0], right[1])                                             # the numbers still line up before their units
+        p.click("text=展开没动的 1 个价格")
         for f in p.locator("details").all():
             f.locator("summary").click()
         p.wait_for_timeout(200)
@@ -673,7 +814,7 @@ class CostSiteTest(unittest.TestCase):
         self.assertLess(cap.locator(".rz2003-tw").bounding_box()["width"], 520)             # its own width, not the page's
         fin = p.locator("[data-ryantey2003=table]", has_text="各公司毛利率")
         self.assertEqual(fin.locator("td.num").all_inner_texts(), ["8.0", "-12.3"])          # a percentage: one decimal
-        wk = p.locator("[data-ryantey2003=table]", has_text="本周编辑栏")
+        wk = p.locator("[data-ryantey2003=table]", has_text="本周动了")
         self.assertGreater(wk.locator(".rz2003-tw").bounding_box()["width"], 900)           # five columns keep the full width
         self.assertEqual(wk.locator("tr", has_text="测试电价").locator("td").nth(1).inner_text(), "0.4000")   # 0.4 元 beside 9,809 元: each its own
         self.assertEqual(p.errors, [])
@@ -698,6 +839,39 @@ class CostSiteTest(unittest.TestCase):
         self.assertNotIn("fit", ph.get_attribute("#view .rz2003-tw", "class"))
         self.assertLessEqual(ph.evaluate("document.documentElement.scrollWidth"), 391)
 
+    def test_choices_and_scroll_are_remembered(self):
+        """ryantey2003 · the view, the chart, its span, opened groups, folds and directory segments are as he left them after a
+        reload and on the next product; back / forward / reload return to the same height, a link opens at the top"""
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 700})
+        p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/wafer/n-183"); p.wait_for_timeout(300)
+        p.click("[data-view$=':day']"); p.click("[data-ctab$=':1']:visible"); p.click("[data-range$=':90']:visible")
+        p.click("[data-fold=silicon]")
+        state = lambda: (p.inner_text("[data-view][aria-selected=true]"), p.inner_text("[data-ctab][aria-selected=true]:visible"),
+                         p.inner_text("[data-range][aria-pressed=true]:visible"), p.get_attribute("[data-fold=silicon]", "aria-expanded"))
+        left = ("日度模型元/W", "利润", "3个月", "true")
+        self.assertEqual(state(), left)
+        p.evaluate("window.scrollTo(0, 260)"); p.wait_for_timeout(400); y = p.evaluate("scrollY"); self.assertGreater(y, 100)
+        p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(400)
+        self.assertEqual(state(), left); self.assertEqual(p.evaluate("scrollY"), y)
+        p.goto("about:blank"); p.go_back(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(400)   # another library and back
+        self.assertEqual(state(), left); self.assertEqual(p.evaluate("scrollY"), y)
+        p.evaluate("document.querySelector('#nav a[href=\"#/p/module\"]').click()"); p.wait_for_timeout(300)
+        self.assertEqual(p.evaluate("scrollY"), 0)                                  # a link: from the top
+        p.go_back(); p.wait_for_timeout(300); self.assertEqual(p.evaluate("scrollY"), y)
+        p.go_forward(); p.wait_for_timeout(300); self.assertEqual(p.evaluate("scrollY"), 0)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)     # another product: the same span, and a fold opened by hand stays open
+        self.assertEqual(p.inner_text("[data-range][aria-pressed=true]:visible"), "3个月")
+        p.click("details[data-more] >> nth=1 >> summary"); p.goto(self.srv.url + "#/p/system/bom"); p.wait_for_timeout(300)
+        p.click("[data-foldg='t:电池']"); p.wait_for_timeout(200)
+        p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(400)
+        self.assertEqual(p.get_attribute("[data-foldg='t:电池']", "aria-expanded"), "true")
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        self.assertEqual(p.evaluate("[...document.querySelectorAll('details[data-more]')].map(d => d.open)"), [False, True, False])
+        kept = p.evaluate("localStorage.getItem('rz2003-cost-ui') + sessionStorage.getItem('rz2003-cost-scroll')")
+        self.assertNotIn("0.", kept)                                                # names and switches, no figure
+        self.assertEqual(p.errors, []); ctx.close()
+
     SMALL_TEXT = """() => { const out = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.textContent.trim() || !e.getClientRects().length || e.closest('.rz2003-tile, svg')) continue;
         const f = parseFloat(getComputedStyle(e).fontSize); if (f < 11.99) out.add((e.className || e.tagName) + ' ' + f.toFixed(1)); }
@@ -721,12 +895,32 @@ class CostSiteTest(unittest.TestCase):
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), size[0] + 1)
             self.assertEqual(p.errors, [])
 
+    def test_big_screen_stays_compact(self):
+        """ryantey2003 · on a 2560 screen the text stops growing at 17px, the page at 100rem, and the chart gets taller instead"""
+        p = self.page(2560, 1440); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        self.assertEqual(p.evaluate("getComputedStyle(document.documentElement).fontSize"), "17px")
+        self.assertLessEqual(p.locator("#view").bounding_box()["width"], 1700)
+        chart, table = p.locator("svg[data-chart]:visible").first.bounding_box(), p.locator(".rz2003-tw").first.bounding_box()
+        self.assertTrue(380 <= chart["height"] <= 460, chart); self.assertLess(chart["width"], 1650)
+        theme = p.locator("#themeBtn").bounding_box(); self.assertLess(abs(theme["x"] + theme["width"] - table["x"] - table["width"]), 2)   # the bar ends with the page
+        self.assertEqual(p.errors, [])
+
     def test_phone_layout(self):
         p = self.page(390, 844); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
         self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 391)
         p.click("#menuBtn"); p.wait_for_timeout(300)
         self.assertTrue(p.is_visible("#nav"))
+        size = lambda sel: p.locator(sel).first.bounding_box()                          # big enough for a finger
+        self.assertGreaterEqual(size("#nav a")["height"], 44); self.assertGreaterEqual(size("#nav a.kid:visible")["height"], 44)
+        self.assertGreaterEqual(size(".rz2003-caret")["width"], 44); self.assertGreaterEqual(size("#libs a")["height"], 40); self.assertGreaterEqual(size("#menuBtn")["height"], 44)
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(300)                            # sliding the sheet sideways keeps the product names
+        name = lambda: p.locator("tr[data-prod=n-183] td").first.bounding_box()["x"]
+        x = name(); p.evaluate("document.querySelector('.rz2003-tw').scrollLeft = 250"); p.wait_for_timeout(200)
+        self.assertLess(abs(name() - x), 1); self.assertLess(p.locator("tr[data-prod=n-183] td").nth(1).bounding_box()["x"], x)
+        self.assertNotEqual(p.evaluate("getComputedStyle(document.querySelector('tr[data-prod=n-183] td')).backgroundColor"), "rgba(0, 0, 0, 0)")
+        self.assertEqual(p.errors, [])
 
     def test_watermark(self):
         with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
