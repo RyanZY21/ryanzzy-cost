@@ -153,6 +153,33 @@ DOC = {
         {"k": "system", "n": "储能系统", "chain": "ess", "node": "ess:system", "products": [BOM_PRODUCT, BOM2, CELL_PRODUCT]}]}
 
 
+# the shared map (RZMAP in index.html), written out: the four blocks and their 环节 are one contract between the three libraries
+SEGS = {"pv": ("光伏", ["工业硅", "多晶硅", "硅片", "电池片", "组件", "辅材", "逆变器与支架", "设备", "装机与项目", "贸易与政策"]),
+        "ess": ("储能", ["锂矿", "锂盐", "正极", "负极", "电解液", "隔膜", "铜箔铝箔", "钠电材料", "电芯", "储能系统", "招标与项目", "装机与需求", "政策与市场"]),
+        "power": ("电力", ["发电与消纳", "现货市场", "中长期与零售", "新能源机制电价", "分时电价", "容量与辅助服务", "绿电绿证", "海外电力市场"]),
+        "aidc": ("AIDC", ["电力接入", "现场发电", "变压器与 SST", "UPS 与 800V 直流", "备电电池", "数据中心储能", "液冷", "机房与算力"])}
+
+
+def doc_with_more():
+    """DOC (invented numbers) with a TOPCon 210R module that has a long cost table, the listed companies of the module makers, and a segment the map
+    does not know."""
+    doc = json.loads(json.dumps(DOC)); mod = next(s for s in doc["segments"] if s["k"] == "module")
+    rows = [{"n": "测试项%d" % i, "p": "%d" % (10 * i), "pu": "元/吨", "c": 0.01 * i, "a": i % 2, "d": 0.0} for i in range(1, 10)]
+    mod["products"].append({"k": "topcon-210r", "n": "TOPCon 210R 组件（测试）", "unit": "元/W", "src": "模型", "blocks": [
+        {"t": "kpi", "n": "日度模型（测试 210R）", "items": [{"n": "总成本", "v": 0.45, "u": "元/W", "d": "2026-12-16"}, {"n": "现金成本", "v": 0.43, "u": "元/W", "d": "2026-12-16"},
+                                                           {"n": "SMM 价格", "v": 0.7, "u": "元/W", "d": "2026-12-15"}, {"n": "利润", "v": 0.25, "u": "元/W", "d": "2026-12-16"}]},
+        {"t": "line", "n": "TOPCon 210R 组件：总成本与 SMM 价格（日度模型）", "u": "元/W", "f": "日", "s": [
+            {"n": "总成本", "p": [[d, 0.56 - i * 0.01] for i, d in enumerate(DAYS)]}, {"n": "SMM 价格", "p": [[d, 0.7 + (i % 3) * 0.02] for i, d in enumerate(DAYS[:-1])]}]},
+        {"t": "break", "n": "成本拆分（TOPCon 210R 组件，2026-12-16）", "u": "元/W", "bars": 1, "dl": "较 2026-12-15", "tabs": [{"n": "日度模型", "rows": rows + [{"n": "总成本", "c": 0.45, "b": 1, "d": 0.0}]}]}]})
+    mod["products"].append({"k": "fin", "n": "上市公司毛利率", "unit": "%", "src": "财报", "blocks": [
+        {"t": "kpi", "items": [{"n": "合计毛利率（年报）", "v": 11.0, "u": "%", "d": "2025", "c5": 2.0, "c5d": "2024"}, {"n": "合计毛利率（2026Q3 累计）", "v": 12.0, "u": "%", "d": "2026Q3"}]},
+        {"t": "line", "n": "合计毛利率（测试）", "u": "%", "f": "年", "s": [{"n": "合计毛利率", "p": [["2023", 14], ["2024", 9], ["2025", 11]]}]},
+        {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试公司%d" % i, "99900%d" % i, 20.0 - i] for i in range(1, 10)], "link": {"col": 0, "code": 1}}]})
+    doc["segments"].append({"k": "newseg", "n": "测试新环节", "chain": "pv", "node": "pv:newseg", "products": [
+        {"k": "x1", "n": "测试新产品", "unit": "元/吨", "src": "SMM", "blocks": [{"t": "kpi", "items": [{"n": "平均成本", "v": 1234, "u": "元/吨", "d": "2026-11"}]}]}]})
+    return doc
+
+
 def b64(x):
     return base64.b64encode(x).decode()
 
@@ -164,14 +191,14 @@ def guest_slot(password, raw, name, last_day):
     return {"id": password[:4], "salt": b64(salt), "iv": b64(iv), "w": b64(AESGCM(kek).encrypt(iv, body, None))}
 
 
-def make_data(folder, kid="testkid00001"):
+def make_data(folder, kid="testkid00001", doc=None):
     """data/ in the format tools/build_cost_lib_ryantey2003.py writes (private repo), with PASSWORD and one guest."""
     raw, salt, wrap_iv, iv = os.urandom(32), os.urandom(16), os.urandom(12), os.urandom(12)
     kek = hashlib.pbkdf2_hmac("sha256", PASSWORD.encode(), salt, 600000, 32)
     key = {"generator": RT2003 + "-research-site", "v": 1, "kid": kid, "kdf": "PBKDF2-SHA256", "iter": 600000,
            "salt": b64(salt), "wrapIv": b64(wrap_iv), "wrapped": b64(AESGCM(kek).encrypt(wrap_iv, raw, None)),
            "slots": [guest_slot(GUEST, raw, GUEST_NAME, "2099-12-31")]}
-    plain = json.dumps(DOC, ensure_ascii=False).encode()
+    plain = json.dumps(doc or DOC, ensure_ascii=False).encode()
     box = {"generator": RT2003 + "-cost-library", "v": 1, "kid": kid, "iv": b64(iv), "ct": b64(AESGCM(raw).encrypt(iv, gzip.compress(plain), None))}
     os.makedirs(os.path.join(folder, "data"), exist_ok=True)
     with open(os.path.join(folder, "data", "key_" + RT2003 + ".json"), "w") as f:
@@ -224,6 +251,17 @@ class CostSiteTest(unittest.TestCase):
         p.fill("#pw", password)
         p.press("#pw", "Enter")
         p.wait_for_selector("#app:not([hidden])", timeout=15000)
+
+    def more(self):
+        """A server with doc_with_more() for one test."""
+        tmp = tempfile.mkdtemp(); shutil.copy(os.path.join(ROOT, "index.html"), tmp); make_data(tmp, doc=doc_with_more()); srv = Server(tmp)
+        self.addCleanup(shutil.rmtree, tmp); self.addCleanup(srv.close)
+        return srv
+
+    @staticmethod
+    def folds(p):
+        """the open folds of the directory"""
+        return p.evaluate("[...document.querySelectorAll('#nav [data-nav]')].filter(d => !d.querySelector('.kids').hidden).map(d => d.dataset.nav)")
 
     def test_reads_data_from_the_knowledge_repository(self):
         """ryantey2003 · on ryanzy21.github.io the data and key come from /ryanzzy-research/data/ (the sync pushes there);
@@ -289,8 +327,8 @@ class CostSiteTest(unittest.TestCase):
         # a segment page leaves out the columns none of its products has; the overview keeps them all
         p.goto(self.srv.url + "#/p/silicon"); p.wait_for_timeout(300)
         self.assertEqual(p.locator(".rz2003-sheet thead th").all_inner_texts(), ["产品", "成本", "较一周前", "单位", "日期"])
-        self.assertEqual(p.locator(".rz2003-sheet tr[data-prod] td").count(), 5); self.assertEqual(p.get_attribute(".rz2003-sheet tr.sg th", "colspan"), "5")
-        p.goto(self.srv.url + "#/"); p.wait_for_timeout(300); self.assertEqual(p.locator(".rz2003-sheet thead th").count(), 10)
+        self.assertEqual(p.locator(".rz2003-sheet tr[data-prod] td").count(), 5); self.assertEqual(p.locator(".rz2003-sheet tr.sg").count(), 0)   # the page's title names the 环节
+        p.goto(self.srv.url + "#/"); p.wait_for_timeout(300); self.assertEqual(p.locator(".rz2003-sheet thead th").count(), 10); self.assertEqual(p.get_attribute(".rz2003-sheet tr.sg th", "colspan"), "10")
         self.assertIn("1 个 SMM 当天未出价", p.inner_text("#view"))  # SMM-T-2: SMM's last price 12-14, the model 12-16
         libs = {a.get_attribute("data-lib"): a for a in p.locator("#libs a").all()}
         self.assertEqual(libs["research"].get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/")
@@ -327,13 +365,159 @@ class CostSiteTest(unittest.TestCase):
         p = self.page(); p.goto(self.srv.url); self.unlock(p, GUEST)
         self.assertIn(GUEST_NAME, p.inner_text("#who"))
 
+    def test_directory_has_four_parts(self):
+        """ryantey2003 · Ryan, 2026-12-25: 首页，产业链（光伏 / 储能 / 电力 / AIDC，下面是全部环节，没有数据的也列出来），工具，其余的折进「其他」"""
+        srv = self.more(); p = self.page(); p.goto(srv.url); self.unlock(p)
+        tops = p.evaluate("""[...document.querySelectorAll('#nav > a > span, #nav > h4, #nav .row > a > span, #nav .row > button.rz2003-navmore > span')].map(x => x.textContent)""")
+        self.assertEqual(tops, ["成本总表", "模型用的 SMM 价格", "产业链", "光伏", "储能", "电力", "AIDC", "工具", "组件成本拆解", "储能成本拆解", "其他"])
+        self.assertEqual(self.folds(p), [])                                          # home: all closed, 其他 too
+        kids = lambda k: p.evaluate("k => [...document.querySelectorAll('#nav [data-nav=' + k + '] a.kid')].map(a => [a.querySelector('span').textContent, a.classList.contains('off'), a.innerText.includes('暂无') || !!a.querySelector('small')])", k)
+        has = {"pv": ["工业硅", "硅片", "电池片", "组件"], "ess": ["储能系统"], "power": [], "aidc": []}
+        for k, (name, segs) in SEGS.items():                                         # every 环节 of the shared map, in its order; the empty ones greyed with 暂无
+            self.assertEqual([x[0] for x in kids(k)], segs, name)
+            self.assertEqual([x[0] for x in kids(k) if not x[1]], has[k], name); self.assertTrue(all(off == no for _, off, no in kids(k)), name)
+            self.assertEqual(p.get_attribute("#nav [data-nav=%s] .row a" % k, "href"), "#/c/" + k)
+        self.assertEqual(p.locator("#nav a.kid", has_text="TOPCon").count(), 0)      # products are on their 环节's page, not here
+        # one fold at a time
+        p.click(".rz2003-caret[data-fold=ess]"); self.assertEqual(self.folds(p), ["ess"])
+        p.click(".rz2003-caret[data-fold=power]"); self.assertEqual(self.folds(p), ["power"])
+        p.click(".rz2003-caret[data-fold=power]"); self.assertEqual(self.folds(p), [])
+        # the block of the page on screen opens by itself and its 环节 is marked
+        p.goto(srv.url + "#/p/system"); p.wait_for_timeout(300); self.assertEqual(self.folds(p), ["ess"]); self.assertEqual(p.inner_text("#nav a.kid[aria-current=page]"), "储能系统")
+        p.goto(srv.url + "#/c/aidc"); p.wait_for_timeout(300); self.assertEqual(self.folds(p), ["aidc"]); self.assertIn("AIDC", p.inner_text("#nav .row a[aria-current=page]"))
+        # 工具: the knowledge library's two cost trees, marked as its pages
+        for name, h in (("组件成本拆解", "#/k"), ("储能成本拆解", "#/k/ess-314")):
+            a = p.locator("#nav > a", has_text=name); self.assertEqual(a.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/" + h); self.assertIn("知识库", a.inner_text())
+        # 其他: the listed companies' margins and the segment the map does not know; it stays open while he goes through them
+        p.click(".rz2003-navmore"); self.assertEqual(self.folds(p), ["other"])
+        self.assertEqual([(a.inner_text(), a.get_attribute("href")) for a in p.locator("#nav [data-nav=other] a.kid").all()], [("组件", "#/p/module/fin"), ("测试新环节", "#/p/newseg")])
+        p.click("#nav a[href='#/p/module/fin']"); p.wait_for_timeout(300); self.assertEqual(self.folds(p), ["other"]); self.assertEqual(p.inner_text("#view h1").strip(), "组件 · 上市公司毛利率")
+        p.click("#nav a[href='#/p/newseg']"); p.wait_for_timeout(300); self.assertIn("1,234", p.inner_text("#view"))
+        p.goto(srv.url + "#/"); p.wait_for_timeout(300); self.assertIn("1,234", p.inner_text("#view"))   # and in the cost sheet
+        self.assertEqual(p.errors, [])
+
+    def test_block_page_has_a_row_for_every_segment(self):
+        """ryantey2003 · #/c/pv: one table, a row per 环节 in the map's order with its leading product's cost, week's move, cash cost, price and profit;
+        暂无 where there is nothing; every row opens the 环节; Excel has the figure, its unit and its date in columns of their own"""
+        srv = self.more(); p = self.page(); p.goto(srv.url); self.unlock(p)
+        p.goto(srv.url + "#/c/pv"); p.wait_for_timeout(300)
+        self.assertEqual(p.inner_text("#view h1").strip(), "光伏")
+        tb = p.locator("[data-ryantey2003=block]")
+        self.assertEqual(tb.locator("thead th").all_inner_texts(), ["环节", "产品", "成本", "较一周前", "现金成本", "SMM 价格", "利润"])
+        self.assertEqual(tb.locator("tbody tr td:first-child b").all_inner_texts(), SEGS["pv"][1])
+        self.assertEqual(tb.locator("tr.off td:first-child b").all_inner_texts(), ["多晶硅", "辅材", "逆变器与支架", "设备", "装机与项目", "贸易与政策"])
+        self.assertTrue(all("暂无" in x for x in tb.locator("tr.off").all_inner_texts()))
+        cells = lambda k: [x.strip() for x in tb.locator("tr[data-row=%s] td" % k).all_inner_texts()][1:]
+        self.assertEqual([x.split("\n")[0] for x in cells("wafer")], ["N型 183 硅片（测试）", "0.1307", "▲0.0007", "0.1027", "0.1006", "-0.0301"])
+        self.assertIn("元/W", cells("wafer")[1]); self.assertIn("利润率 -23.0%", cells("wafer")[5]); self.assertIn("12-16", cells("wafer")[0])
+        # TOPCon 210R speaks for the module where there is one; a price of another day than the cost beside it says which
+        self.assertEqual([x.split("\n")[0] for x in cells("module")], ["TOPCon 210R 组件（测试）", "0.4500", "▼0.0500", "0.4300", "0.7000", "+0.2500"])
+        self.assertIn("12-15", cells("module")[4]); self.assertNotIn("12-1", cells("wafer")[4]); self.assertIn("共 3 个产品", cells("module")[0])
+        with p.expect_download() as d:
+            p.click(".rz2003-head [data-xl]")
+        self.assertTrue(d.value.suggested_filename.endswith("_" + RT2003 + ".xlsx"))
+        with zipfile.ZipFile(d.value.path()) as z:
+            self.assertEqual(re.findall(r'<sheet name="([^"]+)"', z.read("xl/workbook.xml").decode())[:2], ["各环节", "全部产品"])
+            sheet = z.read("xl/worksheets/sheet1.xml").decode()
+        rows = [re.findall(r'<c r="([A-Z]+)\d+"[^>]*>(?:<is><t[^>]*>([^<]*)</t></is>|<v>([^<]*)</v>)</c>', x) for x in re.findall(r"<row .*?</row>", sheet, re.S)]
+        head = {t1: c for c, t1, _ in rows[0]}; wafer = {c: t1 or v for c, t1, v in rows[3]}
+        self.assertEqual([wafer[head[h]] for h in ("环节", "成本", "单位", "现金成本", "SMM 价格", "利润")], ["硅片", "0.1307", "元/W", "0.1027", "0.1006", "-0.0301"])
+        self.assertEqual(float(wafer[head["日期"]]), 46372)                            # 2026-12-16 as a date, not a text
+        self.assertEqual(len(rows), 1 + len(SEGS["pv"][1]))
+        tb.locator("tr[data-row=wafer] td").nth(4).click(); p.wait_for_timeout(300); self.assertTrue(p.url.endswith("#/p/wafer"))
+        p.go_back(); p.wait_for_timeout(300); tb.locator("tr.off td:first-child", has_text="设备").click(); p.wait_for_timeout(300)
+        self.assertEqual(urllib.parse.unquote(p.url.split("#")[1]), "/c/pv/设备")
+        # a block without any cost data: the same table, said in the line under the title, nothing to export
+        p.goto(srv.url + "#/c/power"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("[data-ryantey2003=block] tbody tr.off td:first-child b").all_inner_texts(), SEGS["power"][1])
+        self.assertIn("成本库还没有电力的成本数据", p.inner_text("#view")); self.assertEqual(p.locator("#view [data-xl]").count(), 0)
+        # home says so in one line each, with the way in
+        p.goto(srv.url + "#/"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("#view tbody[data-block]").evaluate_all("x => x.map(b => b.dataset.block)"), list(SEGS))
+        self.assertIn("还没有成本数据", p.inner_text("#view tbody[data-block=power]")); self.assertEqual(p.locator("#view tbody[data-block=aidc] a[href='#/c/aidc']").count() > 0, True)
+        self.assertEqual(p.errors, [])
+
+    def test_empty_segment_and_old_addresses(self):
+        """ryantey2003 · a 环节 without cost data is a short page with the way to the other libraries; addresses kept from before, and the other
+        libraries' product names, land on the page that has the answer, and 后退 is not caught by the redirect"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        where = lambda: urllib.parse.unquote(p.url.split("#")[1])
+        hrefs = lambda: [urllib.parse.unquote(a.get_attribute("href")) for a in p.locator("[data-ryantey2003=no-data] a").all()]
+        know, trade = "https://ryanzy21.github.io/ryanzzy-research/#/n/", "https://ryanzy21.github.io/ryanzzy-trade/#/p/"
+        for h, title, links in (("#/c/pv/" + urllib.parse.quote("设备"), "光伏 · 设备", [know + "pv:equip"]), ("#/c/aidc/" + urllib.parse.quote("液冷"), "AIDC · 液冷", [know + "aidc:cool"]),
+                                ("#/c/ess/" + urllib.parse.quote("负极"), "储能 · 负极", [know + "ess:material/负极", trade + "material/负极"]),
+                                ("#/p/poly", "光伏 · 多晶硅", [know + "pv:poly", trade + "poly"])):   # in the map, no data for it here yet
+            p.goto(self.srv.url + h); p.wait_for_timeout(250)
+            self.assertEqual(p.inner_text("#view h1").strip(), title); self.assertIn("这个环节还没有成本数据", p.inner_text("#view")); self.assertEqual(hrefs(), links)
+            self.assertEqual(p.inner_text("#nav a.kid[aria-current=page] span"), title.split(" · ")[1])
+            self.assertEqual(p.locator("#view table, #view svg[data-chart]").count(), 0)
+        p.goto(self.srv.url + "#/i"); p.wait_for_timeout(250)
+        for old, new in (("#/c/pv/" + urllib.parse.quote("组件"), "/p/module"), ("#/p/inverter", "/c/pv/逆变器与支架"), ("#/p/ore", "/c/ess/锂矿")):
+            p.goto(self.srv.url + old); p.wait_for_timeout(300); self.assertEqual(where(), new)
+            p.go_back(); p.wait_for_timeout(300); self.assertEqual(where(), "/i")      # one step back is the page before, not the old address
+        p.goto(self.srv.url + "#/p/nothing"); p.wait_for_timeout(250); self.assertIn("找不到这个环节", p.inner_text("#view"))
+        self.assertEqual(p.errors, [])
+
+    def test_segment_page_sections(self):
+        """ryantey2003 · 「光伏 · 组件」: what goes in and out, a row of buttons that stays in view, then products → charts → the leading product's cost
+        items → listed companies; the first figures of each, the rest one click away in place and kept that way"""
+        srv = self.more(); ctx = self.browser.new_context(viewport={"width": 1440, "height": 900}); p = self.page(ctx=ctx); p.goto(srv.url); self.unlock(p)
+        p.goto(srv.url + "#/p/module"); p.wait_for_timeout(300)
+        self.assertEqual(p.inner_text("#view h1").strip(), "光伏 · 组件"); self.assertIn("串焊 · 层压 → 组件 → 电站 · 出口", p.inner_text(".rz2003-head"))
+        self.assertEqual([x.split()[0] for x in p.locator("[data-ryantey2003=sections] [data-jump]").all_inner_texts()], ["各产品成本", "走势", "成本细则", "上市公司毛利率"])
+        self.assertEqual(p.locator("[data-ryantey2003=section] h2").all_inner_texts(), ["各产品成本", "走势", "成本细则", "上市公司毛利率"])
+        self.assertEqual(p.locator("#sec-prod tr[data-prod]").count(), 3)
+        # a small chart per product: rounded lines through the figures, at most four grid lines, the first and the last date
+        minis = p.locator("[data-ryantey2003=mini]"); self.assertEqual(minis.count(), 2)   # 183 and 210R; 210 has no series in the data
+        fig = minis.filter(has_text="210R"); self.assertIn("0.4500", fig.inner_text()); self.assertIn("SMM 价格 0.7000（12-15）", fig.inner_text())
+        self.assertEqual(fig.locator("path.ln").count(), 2); self.assertTrue(all("C" in x.get_attribute("d") for x in fig.locator("path.ln").all()))
+        self.assertLessEqual(fig.locator("line.gl").count(), 4); self.assertEqual(fig.locator("text.ax[text-anchor=middle]").all_text_contents(), ["12-01", "12-16"])
+        p.locator("#sec-line").scroll_into_view_if_needed(); box = fig.locator("svg").bounding_box()
+        p.mouse.move(box["x"] + box["width"] - 16, box["y"] + 60); p.wait_for_timeout(150)
+        self.assertIn("0.4500", fig.locator(".rz2003-tip").inner_text()); self.assertIn("2026-12-16", fig.locator(".rz2003-tip").inner_text())   # the exact figure
+        # the five biggest items and the total; all nine after a click, and after a reload
+        names = lambda: [x for x in p.locator("#sec-item tbody tr:visible td:first-child").all_inner_texts()]
+        self.assertEqual(names(), ["测试项5", "测试项6", "测试项7", "测试项8", "测试项9", "总成本"])
+        self.assertEqual(p.inner_text("#sec-item [data-keep]"), "展开全部 9 项"); p.click("#sec-item [data-keep]"); p.wait_for_timeout(200)
+        self.assertEqual(names(), ["测试项%d" % i for i in range(1, 10)] + ["总成本"])
+        p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(400); self.assertEqual(len(names()), 10)
+        p.click("#sec-item [data-keep]"); p.wait_for_timeout(200); self.assertEqual(len(names()), 6)
+        co = p.locator("#sec-fin tbody tr:visible"); self.assertEqual(co.count(), 6); p.click("#sec-fin [data-keep]"); p.wait_for_timeout(200); self.assertEqual(p.locator("#sec-fin tbody tr:visible").count(), 9)
+        self.assertIn("展开全部", p.inner_text("#sec-item")); self.assertIn("12.0", p.inner_text("#sec-fin .rz2003-mini")); self.assertIn("2026Q3", p.inner_text("#sec-fin .rz2003-mini"))
+        # a button brings its section right under the buttons, which stay under the top bar
+        p.evaluate("window.scrollTo(0, 0)"); p.set_viewport_size({"width": 1440, "height": 500}); p.click("[data-jump=sec-item]"); p.wait_for_timeout(1000)
+        nav, sec = p.locator("[data-ryantey2003=sections]").bounding_box(), p.locator("#sec-item").bounding_box()
+        self.assertLess(abs(nav["y"] - p.locator(".rz2003-bar").bounding_box()["height"]), 2); self.assertTrue(-1 <= sec["y"] - nav["y"] - nav["height"] <= 30, (nav, sec))
+        # a segment without a breakdown or companies has only the parts it has something for
+        p.goto(srv.url + "#/p/silicon"); p.wait_for_timeout(300); self.assertEqual(p.locator("[data-ryantey2003=section] h2").all_inner_texts(), ["各产品成本", "走势"])
+        self.assertEqual(p.errors, []); ctx.close()
+
+    def test_lines_and_bars_are_rounded(self):
+        """ryantey2003 · Ryan, 2026-12-25: 「折线图…圆润一点」. One curve in all three libraries: rounded, through every figure, never above or below them"""
+        p = self.page(); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        line = p.locator("svg[data-chart] path.ln").first
+        self.assertIn("C", line.get_attribute("d")); self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('svg[data-chart] path.ln')).strokeLinejoin"), "round")
+        for h in ("#/p/wafer/n-183", "#/p/module", "#/p/system/bom"):
+            p.goto(self.srv.url + h); p.wait_for_timeout(300); self.assertGreater(p.locator("svg path.ln").count(), 0, h)
+        # the curve itself, on figures with a peak, a dip and a flat stretch: every point on it, nothing outside the span between two neighbours
+        out = p.evaluate("""() => { const src = [...document.scripts].map(s => s.textContent).join(';'), a = src.indexOf('function rzCurve'), b = src.indexOf('function rzThin', a), f = new Function(src.slice(a, b) + ';return rzCurve;')();
+          const pts = [[0, 50], [10, 20], [20, 20], [30, 80], [40, 10], [50, 40]], d = f(pts), el = document.createElementNS('http://www.w3.org/2000/svg', 'path'); el.setAttribute('d', d); let bad = 0; const n = el.getTotalLength(), hit = new Set();
+          for (let i = 0; i <= 4000; i++) { const q = el.getPointAtLength(n * i / 4000), k = Math.min(4, Math.floor(q.x / 10 - 1e-6 < 0 ? 0 : q.x / 10 - 1e-6)), lo = Math.min(pts[k][1], pts[k + 1][1]), hi = Math.max(pts[k][1], pts[k + 1][1]); if (q.y < lo - .3 || q.y > hi + .3) bad++; pts.forEach((z, j) => { if (Math.hypot(z[0] - q.x, z[1] - q.y) < .3) hit.add(j); }); }
+          return [bad, hit.size]; }""")
+        self.assertEqual(out, [0, 6])
+        p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
+        fold = p.locator("details", has_text="从硅料到组件售价"); fold.locator("summary").click(); p.wait_for_timeout(300)
+        self.assertTrue(all(float(x.get_attribute("rx")) > 0 for x in fold.locator("svg rect").all())); self.assertEqual(fold.locator("svg rect").count(), 4)
+        self.assertEqual(p.errors, [])
+
     def test_segment_and_product_pages(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/module"); p.wait_for_timeout(300)
         self.assertEqual(p.locator("#view tr[data-prod]").count(), 2)
-        links = p.inner_html(".rz2003-links")
-        self.assertIn("ryanzzy-research/#/n/pv%3Amodule", links)
-        self.assertIn("ryanzzy-trade/#/p/module", links)
+        links = p.inner_html("[data-ryantey2003=sections] .go")
+        self.assertIn('href="https://ryanzy21.github.io/ryanzzy-research/#/n/pv:module/price"', links); self.assertIn('ryanzzy-research/#/n/pv:module/cap"', links)
+        self.assertIn('href="https://ryanzy21.github.io/ryanzzy-trade/#/p/module"', links)
         p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
         self.assertEqual(p.get_attribute("[data-ryantey2003=cost-tree]", "href"), "https://ryanzy21.github.io/ryanzzy-research/#/k/183/module")
         p.goto(self.srv.url + "#/p/module"); p.wait_for_timeout(300)
@@ -368,8 +552,10 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(p.get_attribute("text=测试组件A", "href"), "https://ryanzy21.github.io/ryanzzy-research/#/f/c/999001")
         # range buttons redraw the chart
         p.click("[data-range$=':90']"); self.assertEqual(p.locator(".rz2003-chart svg path.ln").count(), 2)
-        # the directory opens the segment and marks the product
-        self.assertEqual(p.inner_text(".rz2003-nav a.kid[aria-current=page]"), "TOPCon 183 组件（测试）")
+        # the directory lists 环节, not products: the block is open, the product's 环节 is marked; the products are a row of buttons on the page
+        self.assertEqual(p.inner_text(".rz2003-nav a.kid[aria-current=true]"), "组件"); self.assertEqual(p.locator(".rz2003-nav a.kid", has_text="TOPCon").count(), 0)
+        pills = p.locator("[data-ryantey2003=products] a")
+        self.assertEqual(pills.all_inner_texts(), ["组件总表", "TOPCon 183 组件（测试）", "TOPCon 210 组件（测试）"]); self.assertEqual(pills.nth(1).get_attribute("aria-current"), "page")
         self.assertEqual(p.errors, [])
 
     def test_views_chart_tabs_and_marked_rows(self):
@@ -817,9 +1003,10 @@ class CostSiteTest(unittest.TestCase):
 
     def test_product_without_cost_data(self):
         p = self.page(); p.goto(self.srv.url); self.unlock(p)
-        p.goto(self.srv.url + "#/p/inverter"); p.wait_for_timeout(300)
+        p.goto(self.srv.url + "#/p/inverter"); p.wait_for_timeout(300)               # the trade library's product: the map's 环节 it belongs to
+        self.assertEqual(urllib.parse.unquote(p.url.split("#")[1]), "/c/pv/逆变器与支架")
         self.assertIn("还没有成本数据", p.inner_text("#view"))
-        self.assertIn("ryanzzy-research/#/n/pv%3Abos", p.inner_html("#view"))
+        self.assertIn('ryanzzy-research/#/n/pv:bos"', p.inner_html("#view")); self.assertIn('ryanzzy-trade/#/p/inverter"', p.inner_html("#view"))
         p.goto(self.srv.url + "#/p/module/IND"); p.wait_for_timeout(300)
         self.assertIn("ryanzzy-trade/#/p/module/IND", p.inner_html("#view"))
 
@@ -855,6 +1042,8 @@ class CostSiteTest(unittest.TestCase):
         self.assertEqual(other.locator(".lb").inner_text(), "知")
         p.fill("#q", "测试银浆"); p.wait_for_timeout(400)
         self.assertIn("持稳", p.inner_text("#rzFind"))   # a model price SMM did not quote that day
+        p.fill("#q", "储能系统"); p.wait_for_timeout(400); self.assertEqual(p.locator("#rzFind a[href='#/p/system']").count(), 1)   # a 环节 by the shared map's name
+        p.fill("#q", "电力成本"); p.wait_for_timeout(400); self.assertIn("还没有成本数据", p.locator("#rzFind a[href='#/c/power']").inner_text())
         p.keyboard.press("Escape"); self.assertFalse(p.is_visible("#rzFind"))
         p.goto(self.srv.url + "#/p/silicon/553"); p.wait_for_timeout(300); p.goto(self.srv.url + "#/"); p.wait_for_timeout(400)
         trail = p.inner_text(".rz2003-trail")
@@ -922,14 +1111,16 @@ class CostSiteTest(unittest.TestCase):
         p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/wafer/n-183"); p.wait_for_timeout(300)
         p.click("[data-view$=':day']"); p.click("[data-ctab$=':1']:visible"); p.click("[data-range$=':90']:visible")
-        p.click("[data-fold=silicon]")
+        p.click(".rz2003-caret[data-fold=other]")
         state = lambda: (p.inner_text("[data-view][aria-selected=true]"), p.inner_text("[data-ctab][aria-selected=true]:visible"),
-                         p.inner_text("[data-range][aria-pressed=true]:visible"), p.get_attribute("[data-fold=silicon]", "aria-expanded"))
-        left = ("日度模型元/W", "利润", "3个月", "true")
+                         p.inner_text("[data-range][aria-pressed=true]:visible"))
+        left = ("日度模型元/W", "利润", "3个月")
+        self.assertEqual(self.folds(p), ["other"])                                  # one fold at a time
         self.assertEqual(state(), left)
         p.evaluate("window.scrollTo(0, 260)"); p.wait_for_timeout(400); y = p.evaluate("scrollY"); self.assertGreater(y, 100)
         p.reload(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(400)
         self.assertEqual(state(), left); self.assertEqual(p.evaluate("scrollY"), y)
+        self.assertEqual(self.folds(p), ["pv"])                                     # loaded afresh: the block of the page on screen
         p.goto("about:blank"); p.go_back(); p.wait_for_selector("#app:not([hidden])"); p.wait_for_timeout(400)   # another library and back
         self.assertEqual(state(), left); self.assertEqual(p.evaluate("scrollY"), y)
         p.evaluate("document.querySelector('#nav a[href=\"#/p/module\"]').click()"); p.wait_for_timeout(300)
@@ -960,7 +1151,7 @@ class CostSiteTest(unittest.TestCase):
             p = self.page(*size); p.goto(self.srv.url)
             self.assertEqual(p.evaluate(self.SMALL_TEXT), [])                      # the lock screen
             self.unlock(p)
-            for h in ("#/", "#/i", "#/p/module/topcon-183", "#/p/wafer/n-183", "#/p/system/bom"):
+            for h in ("#/", "#/i", "#/c/pv", "#/c/power", "#/c/pv/" + urllib.parse.quote("设备"), "#/p/module", "#/p/module/topcon-183", "#/p/wafer/n-183", "#/p/system/bom"):
                 p.goto(self.srv.url + h); p.wait_for_timeout(300)
                 self.assertEqual(p.evaluate(self.SMALL_TEXT), [], "%s at %s" % (h, size))
             p.goto(self.srv.url + "#/p/module/topcon-183"); p.wait_for_timeout(300)
@@ -989,10 +1180,11 @@ class CostSiteTest(unittest.TestCase):
         ctx.route("https://ryanzy21.github.io/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>research</title>"))
         p.goto(self.srv.url); self.unlock(p)
         p.goto(self.srv.url + "#/p/silicon"); p.wait_for_timeout(300)
-        link = p.locator(".rz2003-links a", has_text="产能产量")
-        self.assertEqual(link.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/#/n/" + urllib.parse.quote("pv:silicon", safe="") + "/cap")
-        p.goto(self.srv.url + "#/p/system"); p.wait_for_timeout(300)
-        self.assertEqual(p.locator(".rz2003-links a", has_text="产能产量").count(), 0)   # none there for this one
+        link = p.locator("[data-ryantey2003=sections] a", has_text="产能产量")
+        self.assertEqual(link.get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/#/n/pv:silicon/cap")
+        p.goto(self.srv.url + "#/p/system"); p.wait_for_timeout(300)                   # every 环节 has the four parts there now, this one too
+        self.assertEqual(p.locator("[data-ryantey2003=sections] a", has_text="产能产量").get_attribute("href"), "https://ryanzy21.github.io/ryanzzy-research/#/n/ess:system/cap")
+        self.assertEqual(p.locator("#view a[data-lib=trade]").count(), 0)              # the trade library has no page for a storage system
         p.goto(self.srv.url + "#/p/battery/capacity"); p.wait_for_url("https://ryanzy21.github.io/**", timeout=10000)
         self.assertEqual(p.url, "https://ryanzy21.github.io/ryanzzy-research/#/n/ess:cell/cap")
         self.assertEqual(p.errors, []); ctx.close()
@@ -1006,6 +1198,12 @@ class CostSiteTest(unittest.TestCase):
         size = lambda sel: p.locator(sel).first.bounding_box()                          # big enough for a finger
         self.assertGreaterEqual(size("#nav a")["height"], 44); self.assertGreaterEqual(size("#nav a.kid:visible")["height"], 44)
         self.assertGreaterEqual(size(".rz2003-caret")["width"], 44); self.assertGreaterEqual(size("#libs a")["height"], 40); self.assertGreaterEqual(size("#menuBtn")["height"], 44)
+        p.goto(self.srv.url + "#/c/pv"); p.wait_for_timeout(300)                        # a 环节 is a card there, each number under its column's name, nothing to slide
+        tb = p.locator("[data-ryantey2003=block]"); self.assertFalse(tb.locator("thead").is_visible())
+        self.assertLessEqual(p.evaluate("(e => e.scrollWidth - e.clientWidth)(document.querySelector('.rz2003-blk'))"), 1)
+        td = tb.locator("tr[data-row=wafer] td"); boxes = [td.nth(i).bounding_box() for i in range(2, 4)]
+        self.assertEqual(boxes[0]["y"], boxes[1]["y"]); self.assertLess(boxes[0]["x"], boxes[1]["x"])
+        self.assertEqual(td.evaluate_all("x => x.slice(2).map(e => getComputedStyle(e, '::before').content)"), ['"%s"' % x for x in ("成本", "较一周前", "现金成本", "SMM 价格", "利润")])
         p.goto(self.srv.url + "#/"); p.wait_for_timeout(300)                            # sliding the sheet sideways keeps the product names
         name = lambda: p.locator("tr[data-prod=n-183] td").first.bounding_box()["x"]
         x = name(); p.evaluate("document.querySelector('.rz2003-tw').scrollLeft = 250"); p.wait_for_timeout(200)
