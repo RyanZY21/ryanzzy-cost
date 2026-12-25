@@ -54,7 +54,31 @@ def bom_product():
             dict({"n": "最新（测试）", "rows": rows, "fold": "t"}, **head), dict({"n": "原表（测试）", "nT": "原表（测试，× 1.13）", "rows": first, "fold": "t0", "plain": 1, "sh": "规格"}, **head)]}]}
 
 
+def cell_product():
+    """A cell (invented numbers): usage ÷ utilisation × price, one material that follows SMM, one typed price, one cost of the factory."""
+    u, a = "元/Wh 不含税", lambda i: "储能!" + i
+    dp = lambda i, g, cash=1: [[a(i), 1], [a(g), 1], [a("CELL"), 1], [a("CELLGAP"), -1]] + ([[a("CELLCASH"), 1]] if cash else [])
+    ed = lambda k, f, x0, yv, i, g, e=1, cash=1, **more: dict({"k": a(k), "f": f, "x0": x0, "e": e, "yv": yv, "m": a(i), "dp": dp(i, g, cash), "d": "2026-12-11"}, **more)
+    kp = lambda n, v, i: {"n": n, "v": v, "u": u, "d": "2026-12-11", "id": a(i), "tax": 1.13}
+    rows = [{"g": "正极", "n": "正极合计", "c": 0.12, "d": 0, "b": 1, "id": a("H1")},
+            {"g": "正极", "n": "测试正极", "p": 40000, "pu": "/t", "q": 2000, "qu": "t/GWh", "c": 0.1, "d": 0, "a": 1, "id": a("MC1"), "s": "SMM 测试价", "ed": ed("M1", "q", 2000, 0.1, "MC1", "H1")},
+            {"g": "正极", "n": "测试正极利用率", "q": 80, "qu": "%", "k": 1, "ed": ed("U1", "q", 80, 0.1, "MC1", "H1", -1, lim=[50, 100])},
+            {"g": "正极", "n": "测试导电剂", "p": 100000, "pu": "/t", "q": 200, "qu": "t/GWh", "c": 0.02, "d": 0, "a": 0, "id": a("MC8"), "s": "来源甲", "ed": ed("M8", "q", 200, 0.02, "MC8", "H1"), "ep": ed("N8", "p", 100000, 0.02, "MC8", "H1")},
+            {"g": "制造费用", "n": "制造费用合计", "c": 0.04, "d": 0, "b": 1, "id": a("H2")},
+            {"g": "制造费用", "n": "折旧", "p": 0.04, "pu": "/Wh", "c": 0.04, "d": 0, "a": 0, "id": a("MC15"), "s": "来源甲", "ep": ed("N15", "p", 0.04, 0.04, "MC15", "H2", cash=0)},
+            {"g": "汇总", "n": "完全成本", "c": 0.16, "d": 0, "b": 1, "id": a("CELL")}, {"g": "汇总", "n": "现金成本", "c": 0.12, "d": 0, "b": 1, "id": a("CELLCASH")}]
+    said = [{"g": "正极", "n": "正极合计", "c": 0.11, "b": 1}, {"g": "正极", "n": "测试正极", "p": 44000, "pu": "/t", "q": 2000, "qu": "t/GWh", "c": 0.11, "s": "测试原话"}, {"g": "正极", "n": "测试正极利用率", "q": 80, "qu": "%", "k": 1},
+            {"g": "汇总", "n": "完全成本（逐项相加）", "c": 0.11, "b": 1}, {"g": "汇总", "n": "口头估的总数", "c": 0.1, "k": 1, "s": "测试原话二"}]
+    head = {"ph": "单价（元）", "pct": 1, "open": 1}
+    return {"k": "cell", "n": "测试大电芯", "unit": u, "vat": 1.13, "src": "模型", "blocks": [
+        {"t": "kpi", "items": [kp("完全成本", 0.16, "CELL"), kp("现金成本", 0.12, "CELLCASH"), {"n": "SMM 价格（测试电芯）", "v": 0.15, "u": u, "d": "2026-12-11", "tax": 1.13}, dict(kp("利润（价格 − 成本）", -0.01, "CELLGAP"), tax=None)]},
+        {"t": "line", "n": "成本和价格（测试）", "u": u, "f": "日", "s": [{"n": "完全成本", "p": [["2026-12-04", 0.17], ["2026-12-11", 0.16]]}, {"n": "SMM 价格（测试电芯）", "p": [["2026-12-04", 0.15], ["2026-12-11", 0.15]]}]},
+        {"t": "break", "n": "成本拆分（测试电芯，2026-12-11）", "u": u, "bars": 1, "dl": "较 2026-12-04", "tabs": [
+            dict({"n": "最新（测试）", "rows": rows, "fold": "c"}, **head), dict({"n": "另一种价格（测试）", "rows": said, "fold": "c0", "plain": 1, "sh": "说明"}, **head)]}]}
+
+
 BOM_PRODUCT = bom_product()
+CELL_PRODUCT = cell_product()
 DOC = {
     "generator": RT2003 + "-cost-library", "updated": "2026-12-16", "model": "光伏成本模型", "applied": {"工作表6!E35": "2026-12-23T03:00:00.000Z"},
     "sites": {"research": "https://ryanzy21.github.io/ryanzzy-research/", "trade": "https://ryanzy21.github.io/ryanzzy-trade/", "cost": "https://ryanzy21.github.io/ryanzzy-cost/"},
@@ -110,7 +134,7 @@ DOC = {
                         {"t": "fall", "n": "从硅料到组件售价（测试）", "u": "元/W", "steps": [{"n": "硅料", "v": 0.053}, {"n": "硅片利润", "v": -0.031}, {"n": "组件材料与加工", "v": 0.67}], "total": {"n": "组件价格", "v": 0.6945}},
                         {"t": "table", "n": "各公司毛利率（测试）", "cols": ["公司", "代码", "毛利率 %"], "rows": [["测试组件A", "999001", 8.0], ["测试组件B", "999002", -12.34]], "link": {"col": 0, "code": 1}},
                         {"t": "table", "n": "分企业产能（测试）", "cols": ["企业", "产能（MWh/月）"], "rows": [["测试甲", 1000], ["测试乙", 950.0], ["测试丙", 66.0]]}]}]},
-        {"k": "system", "n": "储能系统", "chain": "ess", "node": "ess:system", "products": [BOM_PRODUCT]}]}
+        {"k": "system", "n": "储能系统", "chain": "ess", "node": "ess:system", "products": [BOM_PRODUCT, CELL_PRODUCT]}]}
 
 
 def b64(x):
@@ -423,6 +447,57 @@ class CostSiteTest(unittest.TestCase):
             text = "".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
         for x in ("每套（元）", "单价（元）", "测试标签", "测试规格"):
             self.assertIn(x, text)
+        self.assertEqual(p.errors, [])
+        ctx.close()
+
+    def test_cell_by_usage_and_utilisation(self):
+        """ryantey2003 · a cell item by item: groups open from the start, utilisation as a line of its own, typed
+        prices, a second read-only tab; every change moves the full cost, the cash cost only without the write-off."""
+        api, store, calls = self.cloud({})
+        ctx = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        ctx.route("https://ryanzzy-mcp.rtrtayj.workers.dev/cost/**", api)
+        p = self.page(ctx=ctx); p.goto(self.srv.url); self.unlock(p)
+        p.goto(self.srv.url + "#/p/system/cell"); p.wait_for_timeout(300)
+        kpi = lambda i: p.locator(".rz2003-kpi").nth(i).inner_text()
+        row = lambda n: p.locator("tr:visible", has=p.locator("td:first-child", has_text=n)).first
+        cells = lambda n: [" ".join(x.split()) for x in row(n).locator("td").all_inner_texts()]
+        self.assertEqual(p.locator("tr.sub:visible").count(), 4)                          # open without a click
+        self.assertEqual(cells("测试正极")[1:4], ["40,000/t", "2,000t/GWh", "0.1000"])
+        self.assertEqual(cells("测试正极利用率")[1:5], ["", "80.00%", "", ""])             # a utilisation has no cost of its own
+        self.assertEqual(cells("折旧")[1:4], ["0.0400/Wh", "", "0.0400"]); self.assertIn("持稳", cells("折旧")[6])
+        self.assertIn("75%", cells("正极合计")[5])
+        p.click("[data-foldg='c:正极']"); p.wait_for_timeout(200)
+        self.assertEqual(p.locator("tr.sub:visible").count(), 1)                          # folded by hand it stays folded
+        p.click("[data-foldg='c:正极']"); p.wait_for_timeout(200)
+        p.locator(".rz2003-tabs [data-tab]").nth(1).click(); p.wait_for_timeout(200)
+        self.assertIn("测试原话", cells("测试正极")[-1]); self.assertEqual(cells("口头估的总数")[3], "0.1000"); self.assertEqual(p.locator(".rz2003-chip:visible").count(), 0)
+        with p.expect_download() as d:                                                    # the units go along to Excel, the numbers stay numbers
+            p.locator(".rz2003-block", has=p.locator("table.pct")).locator("[data-xl]").first.click()
+        with zipfile.ZipFile(d.value.path()) as z:
+            text = "".join(z.read(n).decode("utf-8", "ignore") for n in z.namelist() if n.endswith(".xml"))
+        for x in ("价格单位", "元/t", "元/Wh", "t/GWh", "<v>40000</v>", "<v>2000</v>"):
+            self.assertIn(x, text)
+        self.assertEqual(p.inner_text("[data-edit]"), "改单耗 / 单价")
+        p.click("[data-edit]"); p.fill("#edPw", "admin-pw"); p.press("#edPw", "Enter"); p.wait_for_timeout(400)
+        self.assertEqual(p.locator("input.rz2003-ed").count(), 5)
+        def put(k, v):
+            box = p.locator('input.rz2003-ed[data-ek="储能!%s"]' % k); box.fill(v); box.press("Enter"); p.wait_for_timeout(350)
+        put("U1", "0.9")                                    # a fraction typed where a percentage goes
+        self.assertIn("利用率按 % 填，请输入 50 到 100", p.inner_text("#edState")); self.assertNotIn("储能!U1", store["edits"])
+        put("U1", "100")                                    # 2000 t ÷ 100% instead of ÷ 80%
+        self.assertEqual(cells("测试正极")[3], "0.0800"); self.assertIn("0.1400", kpi(0)); self.assertIn("0.1000", kpi(1)); self.assertIn("0.0100", kpi(3))
+        put("M1", "2500")                                   # and more of it: 40,000 × 2,500 ÷ 100%
+        self.assertEqual(cells("测试正极")[3], "0.1000"); self.assertIn("0.1600", kpi(0))
+        put("N15", "0.01")                                  # the write-off is in the full cost only
+        self.assertIn("0.1300", kpi(0)); self.assertIn("0.1200", kpi(1))
+        self.assertIn("单价已改 · 原 0.04", cells("折旧")[0])
+        put("M8", "100"); self.assertIn("单耗已改 · 原 200", cells("测试导电剂")[0])
+        self.assertEqual(sorted(store["edits"]), ["储能!M1", "储能!M8", "储能!N15", "储能!U1"]); self.assertIn("单耗", store["edits"]["储能!M8"]["n"])
+        p.locator('[data-tax="1"]').first.click(); p.wait_for_timeout(250)
+        self.assertEqual(p.input_value('input[data-ek="储能!U1"]'), "100"); self.assertEqual(p.input_value('input[data-ek="储能!N15"]'), "0.0113")   # a percentage has no VAT, a cost has
+        p.click("[data-edit]"); p.set_viewport_size({"width": 390, "height": 844}); p.wait_for_timeout(300)   # on a phone the cost is seen without scrolling sideways
+        box = p.locator("table.pct").first.evaluate("t => { const c = t.querySelector('td.cv').getBoundingClientRect(), w = t.closest('.rz2003-tw').getBoundingClientRect(); return [c.right, w.right]; }")
+        self.assertLessEqual(box[0], box[1])
         self.assertEqual(p.errors, [])
         ctx.close()
 
